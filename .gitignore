@@ -1,0 +1,30 @@
+# ---- Compiled output ----
+*.o
+*.obj
+*.exe
+*.out
+*.app
+invoice_desk
+*_tests
+bin/
+obj/
+build/
+Debug/
+Release/
+x64/
+cmake-build-*/
+
+# ---- IDE / editor files (each member's own settings) ----
+.vscode/
+.idea/
+.vs/
+*.layout
+*.depend
+*.cbp.bak
+*.user
+*.suo
+
+# ---- OS junk ----
+.DS_Store
+Thumbs.db
+desktop.ini

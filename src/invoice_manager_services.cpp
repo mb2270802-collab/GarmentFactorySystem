@@ -1,0 +1,78 @@
+// =====================================================================
+//  invoice_manager_services.cpp  -  InvoiceManager PART B:
+//  payments, receipts, suppliers, pending view and the four reports
+//  OWNER: Hala Mohamed                      Branch: feature/manager-services
+//
+//  STUB created by the Team Leader so the project compiles. NOTHING here is
+//  implemented: every action fails with STUB_MSG and every query returns
+//  "not found" / empty.
+//  TODO(Hala): replace each body with the logic in invoice_manager.h.
+//
+//  PART A (constructor, add/find/edit/delete, Undo, shared helpers) is in
+//  src/invoice_manager.cpp (owner: Mostafa Mohamed). Do NOT redefine any
+//  Part A function here; call the shared helpers instead:
+//    validate, isValidInvoiceID, roundMoney, isPaid,
+//    isPending, removeFromPending, syncPending
+//
+//  HELPERS defined here (owner: Hala), also callable from Part A:
+//    moveToFront, undoHistoryUsesSupplier
+// =====================================================================
+#include "../include/invoice_manager.h"
+#include "../include/sorting.h"
+
+static const string STUB_MSG = "[STUB] Not implemented yet (InvoiceManager Part B).";
+
+// ---------------- payments ----------------
+
+Invoice InvoiceManager::nextPendingInvoice() const {
+    return Invoice();   // invoiceID "" means the queue is empty
+}
+
+bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) {
+    (void)amount; (void)method;
+    lastMessage = STUB_MSG;
+    return false;
+}
+
+const PaymentReceipt& InvoiceManager::getLastReceipt() const { return lastReceipt; }
+
+// Shared by both parts: both parts WRITE lastMessage; this getter only reads it.
+const string& InvoiceManager::getLastMessage() const { return lastMessage; }
+
+// ---------------- suppliers ----------------
+
+bool InvoiceManager::addSupplier(const Supplier& s) {
+    (void)s;
+    lastMessage = STUB_MSG;
+    return false;
+}
+
+bool InvoiceManager::removeSupplier(const string& supplierID) {
+    (void)supplierID;
+    lastMessage = STUB_MSG;
+    return false;
+}
+
+Supplier InvoiceManager::findSupplier(const string& supplierID) const {
+    (void)supplierID;
+    return Supplier();  // supplierID "" means not found
+}
+
+void InvoiceManager::displaySuppliers() const       { std::cout << STUB_MSG << "\n"; }
+
+// ---------------- pending view and reports ----------------
+
+void InvoiceManager::showPendingInvoices()          { std::cout << STUB_MSG << "\n"; }
+void InvoiceManager::showReports() const            { std::cout << STUB_MSG << "\n"; }
+void InvoiceManager::showAllInvoices() const        { std::cout << STUB_MSG << "\n"; }
+void InvoiceManager::showInvoicesPreorder() const   { std::cout << STUB_MSG << "\n"; }
+void InvoiceManager::showInvoicesPostorder() const  { std::cout << STUB_MSG << "\n"; }
+void InvoiceManager::showAlgorithmReport() const    { std::cout << STUB_MSG << "\n"; }
+
+// ---------------- helpers (owner: Hala, callable by both parts) ----------------
+
+// moveToFront - APPROVED behavior (see include/invoice_manager.h):
+//   present -> move to the FRONT, others keep their relative order |
+//   absent -> do nothing (never inserts, never duplicates).
+void InvoiceManager::moveToFront(const string& invoiceID) { (void)invoiceID; }
+bool InvoiceManager::undoHistoryUsesSupplier(const string& supplierID) { (void)supplierID; return false; }
