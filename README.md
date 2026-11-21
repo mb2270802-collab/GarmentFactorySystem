@@ -12,16 +12,15 @@ course algorithm (Merge Sort) are implemented manually, with no STL containers.
 
 ## Team
 
-Practical section: _TODO: number_ (all six members are confirmed to be registered in this same section)
+Practical section: *7205*
 
 | # | Full name | University ID | Module(s) | Branch | Main files |
 |---|---|---|---|---|---|
 | 1 | Mostafa Mohamed (Team Leader) | _ID_ | InvoiceManager Part A (invoice CRUD, validation, edit, delete, Undo); main program, integration, shared interfaces, documentation, PR review | `feature/leader-invoices` | `src/invoice_manager.cpp`, `src/main.cpp`, `include/models.h`, public header sections, docs |
 | 2 | Wadaa Mahmoud | _ID_ | Stack + Merge Sort | `feature/stack-sorting` | `src/stack.cpp`, `src/sorting.cpp` |
-| 3 | Mohamed Adel | _ID_ | Queue | `feature/queue` | `src/queue.cpp` |
-| 4 | Dmianah Amgad | _ID_ | Singly Linked List / SupplierList | `feature/linkedlist` | `src/linkedlist.cpp` |
-| 5 | Mohra Adel | _ID_ | Binary Search Tree / InvoiceBST | `feature/bst` | `src/bst.cpp` |
-| 6 | Hala Mohamed | _ID_ | InvoiceManager Part B (payments, receipts, suppliers, pending view, four reports) | `feature/manager-services` | `src/invoice_manager_services.cpp` |
+| 3 | Dmianah Amgad | _ID_ | Singly Linked List / SupplierList + Queue | `feature/linkedlist`, `feature/queue` | `src/linkedlist.cpp`, `src/queue.cpp` |
+| 4 | Mohra Adel | _ID_ | Binary Search Tree / InvoiceBST | `feature/bst` | `src/bst.cpp` |
+| 5 | Hala Mohamed | _ID_ | InvoiceManager Part B (payments, receipts, suppliers, pending view, four reports) | `feature/manager-services` | `src/invoice_manager_services.cpp` |
 
 Full file ownership: [`docs/MODULES.md`](docs/MODULES.md). Nobody commits directly to `main`: every member works on
 their own branch and opens a Pull Request; Mostafa reviews and merges ([`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md)).
@@ -103,7 +102,7 @@ postorder) · **4** outstanding balances (Merge Sort).
 2. **Edit (administrative correction):** the menu shows old → new values and asks for confirmation; the manager validates (`0 ≤ paid ≤ total`), pushes the old copy to the Stack, recalculates the remaining amount, updates the BST and syncs the Queue. Edits that change nothing are rejected. A corrected paid amount is **not** a payment: no receipt is produced.
 3. **Pay (menu 8):** pay the oldest pending invoice. A partial payment moves it to the rear of the Queue; a full payment removes it. Cash may exceed the balance: only the balance is applied and the rest is change (SALES: returned to the customer; PURCHASE: returned to the factory by the supplier). Electronic payments may not exceed the balance. A receipt is shown. A failed payment changes nothing.
 4. **Delete:** only for Paid invoices; the old copy goes to the Stack.
-5. **Undo:** restores the newest snapshot (replace, or re-insert after a delete) and syncs the Queue.
+5. **Undo:** restores the newest full Invoice snapshot. The target ID is removed from the Queue if present; if the restored invoice is unpaid, it is enqueued at the rear. Paid invoices remain outside the Queue. The relative order of all other Queue entries is preserved. If Undo fails, the original BST, Queue, Stack and lastReceipt remain unchanged.
 
 ## Big-O summary
 
@@ -114,7 +113,8 @@ postorder) · **4** outstanding balances (Merge Sort).
 | Supplier insert / remove / search / display | O(s) |
 | BST insert / search / remove | O(h): O(log n) for random IDs, **O(n) for our sequential IDs** (see Limitations) |
 | BST inorder / preorder / postorder / toArray | O(n) |
-| Queue sync after edit / undo / delete (rotation) | O(p) |
+| Queue synchronization after edit | O(p) |
+| Queue restoration during Undo | O(p) |
 | View pending invoices | O(p · h) |
 | Supplier deletion check (invoices + undo history) | O(n + u) |
 | Merge Sort (report 4) | O(n log n) time, O(n) extra memory |
