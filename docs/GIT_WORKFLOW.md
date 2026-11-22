@@ -75,7 +75,7 @@ git checkout main
 git pull origin main
 git checkout feature/stack-sorting
 git merge main                          # fix conflicts if any, then:
-g++ -std=c++11 -Wall -Wextra src/*.cpp -o invoice_desk   # whole project must compile
+g++ -std=c++11 -Wall -Wextra -pedantic -Iinclude src/*.cpp -o invoice_desk   # whole project must compile
 git push
 ```
 
