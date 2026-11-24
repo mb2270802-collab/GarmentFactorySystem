@@ -21,7 +21,7 @@
 
 #include "models.h"
 
-class Queue {
+struct Queue {
 public:
     Queue();                       // creates an empty queue
     ~Queue();                      // frees every node
