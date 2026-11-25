@@ -1,30 +1,41 @@
-// stack.cpp  -  STUB created by Team Leader so the project compiles.
-// TODO(Wadaa - Stack): replace every function body with the real
-// linked-node implementation. Keep the signatures exactly as in stack.h.
+// stack.cpp - Manual linked-node Stack of Invoice snapshots (LIFO) for Undo.
 #include "../include/stack.h"
 
 Stack::Stack() : topNode(nullptr), count(0) {}
 
 Stack::~Stack() {
-    // TODO: delete all nodes
-    topNode = nullptr;
+    while (topNode != nullptr) {
+        Node* next = topNode->next;   // save next before deleting
+        delete topNode;
+        topNode = next;
+    }
     count = 0;
 }
 
 void Stack::push(const Invoice& inv) {
-    (void)inv; // TODO: create a node and put it on top
+    Node* node = new Node;
+    node->data = inv;                 // full copy of all fields
+    node->next = topNode;
+    topNode = node;
+    ++count;
 }
 
 bool Stack::pop(Invoice& out) {
-    (void)out; // TODO
-    return false;
+    if (topNode == nullptr) return false;
+    Node* old = topNode;
+    out = old->data;
+    topNode = old->next;
+    delete old;
+    --count;
+    return true;
 }
 
 bool Stack::peek(Invoice& out) const {
-    (void)out; // TODO
-    return false;
+    if (topNode == nullptr) return false;
+    out = topNode->data;
+    return true;
 }
 
-bool Stack::isEmpty() const { return true; }  // TODO
+bool Stack::isEmpty() const { return topNode == nullptr; }
 
-int Stack::size() const { return 0; }         // TODO
+int Stack::size() const { return count; }
