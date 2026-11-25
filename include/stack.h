@@ -1,20 +1,21 @@
 // =====================================================================
-//  stack.h  -  Manual Stack of Invoice snapshots (LIFO) used for UNDO
-//  OWNER: Wadaa Mahmoud (Stack)      Branch: feature/stack-sorting
+//  stack.h - Manual Stack of Invoice snapshots (LIFO) used for UNDO
+//  OWNER: Wadaa Mahmoud (Stack)
+//  IMPLEMENTATION: Manually implemented linked-node Stack
 //
 //  Before InvoiceManager edits an invoice, it pushes a FULL COPY of the
 //  old invoice here. undoLastCorrection() pops the newest copy back.
 //
-//  RULES FOR THE OWNER:
-//   - The PUBLIC section is frozen. Do not change names/params/returns.
-//   - You own the PRIVATE section: linked nodes (default below) or a
-//     dynamic array (new[]/delete[]) are both allowed by the PDF.
+//  TEAM RULES:
+//   - Follow A10: all manually implemented Data Structures use struct
+//     instead of class, while preserving explicit public/private sections.
+//   - The team-approved class-to-struct convention change is allowed.
+//   - Do not change public API names, parameters, or return types
+//     without team approval.
+//   - Keep internal nodes and pointers private.
+//   - Use a manually implemented linked structure (not a dynamic array).
 //   - No std::stack / std::vector / std::list.
 //   - The stack stores FULL Invoice copies, never pointers.
-//   - If you choose an array: a dynamic array must GROW when full
-//     (allocate bigger, copy, delete[] old). A fixed array is not allowed
-//     here because push() returns void and cannot report "full".
-//     Either way, add a test that pushes past the initial capacity.
 //
 //  Required complexity: push, pop, peek, isEmpty, size -> O(1)
 // =====================================================================
