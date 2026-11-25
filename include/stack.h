@@ -23,7 +23,7 @@
 
 #include "models.h"
 
-class Stack {
+struct Stack {
 public:
     Stack();                       // creates an empty stack
     ~Stack();                      // frees every node (no memory leaks)
