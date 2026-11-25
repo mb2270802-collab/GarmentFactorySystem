@@ -9,7 +9,6 @@
 //  TEAM RULES:
 //   - Follow A10: all manually implemented Data Structures use struct
 //     instead of class, while preserving explicit public/private sections.
-//   - The team-approved class-to-struct convention change is allowed.
 //   - Do not change public API names, parameters, or return types
 //     without team approval.
 //   - Keep internal nodes and pointers private.
