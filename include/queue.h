@@ -6,15 +6,13 @@
 //  lives in one place (the BST). The oldest pending invoice is served
 //  first by processPendingInvoice().
 //
-//  RULES FOR THE OWNER:
-//   - The PUBLIC section is frozen. You own the PRIVATE section.
-//   - You MAY switch the private section to a circular array if you
-//     prefer; it must GROW when full (enqueue() returns void, so it
-//     cannot report "full"). Add a test that wraps around the end of
-//     the array and one that grows past the initial capacity.
-//   - No std::queue / std::deque / std::list / std::vector.
-//
-//  Required complexity: enqueue, dequeue, front, isEmpty, size -> O(1)
+//  IMPLEMENTATION NOTES:
+//   - The Queue uses a manually implemented linked structure.
+//   - Keep internal nodes and pointers private.
+//   - Do not change public API declarations without team approval.
+//   - The team-approved class-to-struct convention is allowed.
+//   - Do not use std::queue / std::deque / std::list / std::vector.
+//   - Preserve FIFO behavior and the required O(1) complexity.
 // =====================================================================
 #ifndef QUEUE_H
 #define QUEUE_H
