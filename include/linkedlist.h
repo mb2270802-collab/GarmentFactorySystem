@@ -14,50 +14,51 @@
 //  Expected complexity: insert O(n) (duplicate check), remove O(n),
 //                       search O(n), display O(n), size/isEmpty O(1)
 // =====================================================================
+
 #ifndef LINKEDLIST_H
 #define LINKEDLIST_H
 
 #include "models.h"
 
-class SupplierList {
+struct SupplierList {
 public:
-    SupplierList();                // creates an empty list
-    ~SupplierList();               // frees every node
+    // Constructor: creates an empty list
+    SupplierList();
 
-    // Appends s at the END of the list (keeps insertion order).
-    // Returns false if a supplier with the same supplierID already exists.
+    // Destructor: frees all nodes
+    ~SupplierList();
+
+    // Adds a supplier at the end of the list
     bool insert(const Supplier& s);
 
-    // Deletes the supplier with this ID (head, middle or tail).
-    // Returns false if the ID is not found (or the list is empty).
+    // Deletes a supplier using its ID
     bool remove(const string& supplierID);
 
-    // Copies the matching supplier into 'result'.
-    // Returns false (result unchanged) if not found.
+    // Searches for a supplier using its ID
     bool search(const string& supplierID, Supplier& result) const;
 
-    // Prints all suppliers with printSupplier() from models.h,
-    // or "No suppliers." if the list is empty.
+    // Displays all suppliers
     void display() const;
 
-    // ---- additions: count / empty-state info (official spec, section 04) ----
-
-    // Number of suppliers. O(1) (keep 'count' updated in insert/remove).
+    // Returns the number of suppliers
     int size() const;
 
-    // True if the list has no suppliers.
+    // Checks whether the list is empty
     bool isEmpty() const;
 
+    // Prevents copying the list
     SupplierList(const SupplierList&) = delete;
     SupplierList& operator=(const SupplierList&) = delete;
 
 private:
     struct Node {
         Supplier data;
-        Node*    next;
+        Node* next;
     };
-    Node* head;                    // nullptr when empty
-    int   count;
+
+    Node* head;
+    int count;
 };
 
-#endif // LINKEDLIST_H
+#endif // LINKEDLIST_H 
+

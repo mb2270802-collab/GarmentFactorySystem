@@ -1,35 +1,146 @@
-// linkedlist.cpp  -  STUB created by Team Leader so the project compiles.
-// TODO(Dmianah - SupplierList): replace every function body with the real
-// implementation. Keep the signatures exactly as in linkedlist.h.
-#include "../include/linkedlist.h"
 
+#include "../include/linkedlist.h"
+#include <iostream>
+using namespace std;
+
+// Constructor
 SupplierList::SupplierList() : head(nullptr), count(0) {}
 
+// Destructor
 SupplierList::~SupplierList() {
-    // TODO: delete all nodes
+    Node* current = head;
+
+    while (current != nullptr) {
+        Node* nextNode = current->next;
+        delete current;
+        current = nextNode;
+    }
+
     head = nullptr;
     count = 0;
 }
 
-bool SupplierList::insert(const Supplier& s) {
-    (void)s; // TODO: reject duplicate ID, append at end
-    return false;
+// Check if list is empty
+bool SupplierList::isEmpty() const {
+    return count == 0;
 }
 
-bool SupplierList::remove(const string& supplierID) {
-    (void)supplierID; // TODO: handle head / middle / tail
-    return false;
+// Return list size
+int SupplierList::size() const {
+    return count;
 }
 
-bool SupplierList::search(const string& supplierID, Supplier& result) const {
-    (void)supplierID; (void)result; // TODO
-    return false;
-}
-
+// Display all suppliers
 void SupplierList::display() const {
-    std::cout << "[STUB] SupplierList::display() not implemented yet.\n";
+    if (isEmpty()) {
+        cout << "Supplier List is empty." << endl;
+        return;
+    }
+
+    cout << "Supplier List:" << endl;
+
+    Node* current = head;
+
+    while (current != nullptr) {
+        cout << "Supplier ID: " << current->data.supplierID << endl;
+        cout << "Name: " << current->data.name << endl;
+        cout << "Phone: " << current->data.phone << endl;
+        cout << "-------------------" << endl;
+
+        current = current->next;
+    }
 }
 
-int SupplierList::size() const { return 0; }        // TODO: return count
+// Search for supplier by ID
+bool SupplierList::search(
+    const string& supplierID,
+    Supplier& result
+) const {
+    Node* current = head;
 
-bool SupplierList::isEmpty() const { return true; } // TODO
+    while (current != nullptr) {
+        if (current->data.supplierID == supplierID) {
+            result = current->data;
+            return true;
+        }
+
+        current = current->next;
+    }
+
+    return false;
+}
+
+// Insert supplier at the end
+bool SupplierList::insert(const Supplier& s) {
+    // Reject duplicate supplier ID
+    Node* current = head;
+
+    while (current != nullptr) {
+        if (current->data.supplierID == s.supplierID) {
+            cout << "Duplicate supplier ID found: "
+                 << s.supplierID << endl;
+            return false;
+        }
+
+        current = current->next;
+    }
+
+    // Create new node
+    Node* newNode = new Node{s, nullptr};
+
+    // Insert into empty list
+    if (head == nullptr) {
+        head = newNode;
+    } else {
+        current = head;
+
+        while (current->next != nullptr) {
+            current = current->next;
+        }
+
+        current->next = newNode;
+    }
+
+    count++;
+    return true;
+}
+
+// Remove supplier by ID
+bool SupplierList::remove(const string& supplierID) {
+    if (head == nullptr) {
+        return false;
+    }
+
+    // Remove head
+    if (head->data.supplierID == supplierID) {
+        Node* temp = head;
+        head = head->next;
+
+        delete temp;
+        count--;
+
+        return true;
+    }
+
+    // Search for node to remove
+    Node* current = head;
+
+    while (current->next != nullptr) {
+        if (current->next->data.supplierID == supplierID) {
+            Node* temp = current->next;
+
+            current->next = temp->next;
+
+            delete temp;
+            count--;
+
+            return true;
+        }
+
+        current = current->next;
+    }
+
+    return false;
+}
+
+
