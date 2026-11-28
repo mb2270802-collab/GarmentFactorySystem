@@ -27,15 +27,15 @@ static const string STUB_MSG = "[STUB] Not implemented yet (InvoiceManager Part 
  Invoice InvoiceManager::nextPendingInvoice() const {
     string frontID;
     if (!pending.front(frontID)) {
-        return Invoice();            
+        return Invoice();
     }
 
     Invoice result;
     if (!invoices.search(frontID, result)) {
-        return Invoice();          
+        return Invoice();
     }
 
-    return result;              
+    return result;
 }
 
 bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) {
@@ -62,12 +62,13 @@ bool InvoiceManager::removeSupplier(const string& supplierID) {
     lastMessage = STUB_MSG;
     return false;
 }
-
 Supplier InvoiceManager::findSupplier(const string& supplierID) const {
-    (void)supplierID;
-    return Supplier();  // supplierID "" means not found
+    Supplier result;
+    if (!suppliers.search(supplierID, result)) {
+    return Supplier();
+    }
+    return result;
 }
-
 void InvoiceManager::displaySuppliers() const       { std::cout << STUB_MSG << "\n"; }
 
 // ---------------- pending view and reports ----------------
@@ -87,26 +88,26 @@ void InvoiceManager::showAlgorithmReport() const    { std::cout << STUB_MSG << "
 void InvoiceManager::moveToFront(const string& invoiceID) {
     int n = pending.size();
     bool found = false;
-    
+
     for (int i = 0; i < n; i++) {
         string id;
         pending.dequeue(id);
         if (id == invoiceID) {
-            found = true;           
+            found = true;
         } else {
-            pending.enqueue(id);    
+            pending.enqueue(id);
         }
     }
 
-    
+
     if (!found) {
         return;
     }
 
-    
+
     pending.enqueue(invoiceID);
 
-     
+
     for (int i = 0; i < n - 1; i++) {
         string id;
         pending.dequeue(id);
