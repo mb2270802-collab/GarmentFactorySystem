@@ -166,8 +166,27 @@ void InvoiceManager::showInvoicesPostorder() const {
     invoices.postorder();
 }
 
+void InvoiceManager::showAlgorithmReport() const {
+    int n = invoices.size();
+    if (n == 0) {
+        std::cout << "No invoices to rank.\n";
+        return;
+    }
 
-void InvoiceManager::showAlgorithmReport() const    { std::cout << STUB_MSG << "\n"; }
+    Invoice* arr = new Invoice[n];
+    n = invoices.toArray(arr, n);
+
+    mergeSortByRemaining(arr, n);
+
+    std::cout << "=== Report 4: Invoices ranked by remaining balance (Merge Sort) ===\n";
+    printInvoiceTableHeader();
+    for (int i = 0; i < n; i++) {
+        std::cout << "#" << (i + 1) << " ";
+        printInvoiceRow(arr[i]);
+    }
+
+    delete[] arr;
+}
 
 // ---------------- helpers (owner: Hala, callable by both parts) ----------------
 
