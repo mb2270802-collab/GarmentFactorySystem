@@ -150,9 +150,23 @@ void InvoiceManager::showPendingInvoices() {
     }
 }
 void InvoiceManager::showReports() const            { std::cout << STUB_MSG << "\n"; }
-void InvoiceManager::showAllInvoices() const        { std::cout << STUB_MSG << "\n"; }
-void InvoiceManager::showInvoicesPreorder() const   { std::cout << STUB_MSG << "\n"; }
-void InvoiceManager::showInvoicesPostorder() const  { std::cout << STUB_MSG << "\n"; }
+
+void InvoiceManager::showAllInvoices() const {
+    std::cout << "=== Report 2: All invoices sorted by ID ===\n";
+    invoices.inorder();
+}
+
+void InvoiceManager::showInvoicesPreorder() const {
+    std::cout << "=== Report 3a: Preorder (Root, Left, Right) ===\n";
+    invoices.preorder();
+}
+
+void InvoiceManager::showInvoicesPostorder() const {
+    std::cout << "=== Report 3b: Postorder (Left, Right, Root) ===\n";
+    invoices.postorder();
+}
+
+
 void InvoiceManager::showAlgorithmReport() const    { std::cout << STUB_MSG << "\n"; }
 
 // ---------------- helpers (owner: Hala, callable by both parts) ----------------
