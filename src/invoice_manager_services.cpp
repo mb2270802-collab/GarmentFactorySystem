@@ -52,9 +52,19 @@ const string& InvoiceManager::getLastMessage() const { return lastMessage; }
 // ---------------- suppliers ----------------
 
 bool InvoiceManager::addSupplier(const Supplier& s) {
-    (void)s;
-    lastMessage = STUB_MSG;
-    return false;
+
+    if (s.supplierID.empty() || s.name.empty() || s.phone.empty()) {
+        lastMessage = "Supplier ID, name and phone must not be empty.";
+        return false;
+    }
+
+    if (!suppliers.insert(s)) {
+        lastMessage = "A supplier with this ID already exists.";
+        return false;
+    }
+
+    lastMessage = "Supplier added.";
+    return true;
 }
 
 bool InvoiceManager::removeSupplier(const string& supplierID) {
