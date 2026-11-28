@@ -37,11 +37,76 @@ static const string STUB_MSG = "[STUB] Not implemented yet (InvoiceManager Part 
 
     return result;
 }
-
 bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) {
-    (void)amount; (void)method;
-    lastMessage = STUB_MSG;
-    return false;
+    string frontID;
+    if (!pending.front(frontID)) {
+        lastMessage = "No pending invoices to process.";
+        return false;
+    }
+
+    Invoice oldInv;
+    if (!invoices.search(frontID, oldInv)) {
+        lastMessage = "The first pending invoice was not found in storage.";
+        return false;
+    }
+
+    amount = roundMoney(amount);
+    double balance = oldInv.remainingAmount;
+
+    if (amount < MONEY_EPS) {
+        lastMessage = "Payment amount must be greater than zero.";
+        return false;
+    }
+    if (method == PAYMENT_ELECTRONIC && amount - balance >= MONEY_EPS) {
+        lastMessage = "Electronic payment cannot exceed the remaining balance.";
+        return false;
+    }
+
+    double applied = amount;
+    double change = 0;
+    if (amount > balance) {
+        applied = balance;
+        change = roundMoney(amount - balance);
+    }
+
+    Invoice newInv = oldInv;
+    newInv.paidAmount = roundMoney(oldInv.paidAmount + applied);
+    newInv.remainingAmount = roundMoney(oldInv.totalAmount - newInv.paidAmount);
+
+    undoStack.push(oldInv);
+
+    Invoice scratch;
+    if (!invoices.remove(frontID)) {
+        undoStack.pop(scratch);
+        lastMessage = "Payment failed: could not update the invoice.";
+        return false;
+    }
+    if (!invoices.insert(newInv)) {
+        invoices.insert(oldInv);
+        undoStack.pop(scratch);
+        lastMessage = "Payment failed: could not update the invoice.";
+        return false;
+    }
+
+    string removed;
+    pending.dequeue(removed);
+    bool paid = isPaid(newInv);
+    if (!paid) {
+        pending.enqueue(frontID);
+    }
+
+    lastReceipt.invoiceID       = frontID;
+    lastReceipt.method          = method;
+    lastReceipt.amountReceived  = amount;
+    lastReceipt.amountApplied   = applied;
+    lastReceipt.changeReturned  = change;
+    lastReceipt.remainingBefore = balance;
+    lastReceipt.remainingAfter  = newInv.remainingAmount;
+    lastReceipt.fullyPaid       = paid;
+
+    lastMessage = paid ? "Payment accepted. Invoice fully paid."
+                       : "Payment accepted. Invoice partially paid.";
+    return true;
 }
 
 const PaymentReceipt& InvoiceManager::getLastReceipt() const { return lastReceipt; }
