@@ -79,7 +79,9 @@ Supplier InvoiceManager::findSupplier(const string& supplierID) const {
     }
     return result;
 }
-void InvoiceManager::displaySuppliers() const       { std::cout << STUB_MSG << "\n"; }
+ void InvoiceManager::displaySuppliers() const {
+    suppliers.display();
+}
 
 // ---------------- pending view and reports ----------------
 
