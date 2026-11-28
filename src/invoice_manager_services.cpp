@@ -84,5 +84,33 @@ void InvoiceManager::showAlgorithmReport() const    { std::cout << STUB_MSG << "
 // moveToFront - APPROVED behavior (see include/invoice_manager.h):
 //   present -> move to the FRONT, others keep their relative order |
 //   absent -> do nothing (never inserts, never duplicates).
-void InvoiceManager::moveToFront(const string& invoiceID) { (void)invoiceID; }
+void InvoiceManager::moveToFront(const string& invoiceID) {
+    int n = pending.size();
+    bool found = false;
+    
+    for (int i = 0; i < n; i++) {
+        string id;
+        pending.dequeue(id);
+        if (id == invoiceID) {
+            found = true;           
+        } else {
+            pending.enqueue(id);    
+        }
+    }
+
+    
+    if (!found) {
+        return;
+    }
+
+    
+    pending.enqueue(invoiceID);
+
+     
+    for (int i = 0; i < n - 1; i++) {
+        string id;
+        pending.dequeue(id);
+        pending.enqueue(id);
+    }
+}
 bool InvoiceManager::undoHistoryUsesSupplier(const string& supplierID) { (void)supplierID; return false; }
