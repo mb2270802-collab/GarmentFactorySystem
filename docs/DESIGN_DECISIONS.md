@@ -18,6 +18,7 @@ All decisions below are **final**; change one only after a team meeting.
 | A7 | Every manager action stores a user-facing result in `lastMessage` (`getLastMessage()`). |
 | A8 | `InvoiceBST::size()` and `InvoiceBST::toArray()` give the manager a sorted copy of all invoices. |
 | A9 | `models.h` holds the type constants and the shared print helpers. |
+| A10 | **Data Structure convention:** All manually implemented Data Structures (`Queue`, `Stack`, `SupplierList`, and `InvoiceBST`) use `struct` instead of `class`, as agreed by the team. Explicit `public:` and `private:` access sections must be preserved. Internal nodes, pointers, and implementation details must remain private. Any forward declaration must consistently use `struct`. |
 
 ## B. Business rules ✅
 
