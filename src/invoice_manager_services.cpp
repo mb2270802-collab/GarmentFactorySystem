@@ -68,9 +68,47 @@ bool InvoiceManager::addSupplier(const Supplier& s) {
 }
 
 bool InvoiceManager::removeSupplier(const string& supplierID) {
-    (void)supplierID;
-    lastMessage = STUB_MSG;
-    return false;
+
+    Supplier existing;
+    if (!suppliers.search(supplierID, existing)) {
+        lastMessage = "Supplier not found.";
+        return false;
+    }
+
+
+    int n = invoices.size();
+    if (n > 0) {
+        Invoice* arr = new Invoice[n];
+        n = invoices.toArray(arr, n);
+
+        bool used = false;
+        for (int i = 0; i < n; i++) {
+            if (arr[i].type == TYPE_PURCHASE && arr[i].partyID == supplierID) {
+                used = true;
+                break;
+            }
+        }
+        delete[] arr;
+
+        if (used) {
+            lastMessage = "Cannot remove: a purchase invoice uses this supplier.";
+            return false;
+        }
+    }
+
+    if (undoHistoryUsesSupplier(supplierID)) {
+        lastMessage = "Cannot remove: the undo history uses this supplier.";
+        return false;
+    }
+
+
+    if (!suppliers.remove(supplierID)) {
+        lastMessage = "Supplier not found.";
+        return false;
+    }
+
+    lastMessage = "Supplier removed.";
+    return true;
 }
 Supplier InvoiceManager::findSupplier(const string& supplierID) const {
     Supplier result;
