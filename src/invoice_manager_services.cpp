@@ -149,7 +149,53 @@ void InvoiceManager::showPendingInvoices() {
         pending.enqueue(id);
     }
 }
-void InvoiceManager::showReports() const            { std::cout << STUB_MSG << "\n"; }
+    void InvoiceManager::showReports() const {
+    std::cout << "=== Report 1: Summary and system status ===\n";
+
+    // ---- حالة النظام ----
+    int n = invoices.size();
+    if (n == 0) std::cout << "Invoices stored  : No invoices\n";
+    else        std::cout << "Invoices stored  : " << n << "\n";
+
+    if (pending.isEmpty()) std::cout << "Pending invoices : Queue is empty\n";
+    else                   std::cout << "Pending invoices : " << pending.size() << "\n";
+
+    if (suppliers.isEmpty()) std::cout << "Suppliers        : No suppliers\n";
+    else                     std::cout << "Suppliers        : " << suppliers.size() << "\n";
+
+    Invoice latest;
+    if (!undoStack.peek(latest)) {
+        std::cout << "Undo records     : Nothing to undo\n";
+    } else {
+        std::cout << "Undo records     : " << undoStack.size()
+                  << " (latest snapshot: " << latest.invoiceID << ")\n";
+    }
+
+    // ---- الفلوس ----
+    double totalSales = 0, totalPurchase = 0, receivables = 0, payables = 0;
+
+    if (n > 0) {
+        Invoice* arr = new Invoice[n];
+        n = invoices.toArray(arr, n);
+
+        for (int i = 0; i < n; i++) {
+            if (arr[i].type == TYPE_SALES) {
+                totalSales += arr[i].totalAmount;
+                if (!isPaid(arr[i])) receivables += arr[i].remainingAmount;
+            } else if (arr[i].type == TYPE_PURCHASE) {
+                totalPurchase += arr[i].totalAmount;
+                if (!isPaid(arr[i])) payables += arr[i].remainingAmount;
+            }
+        }
+        delete[] arr;
+    }
+
+    std::cout << std::fixed << std::setprecision(2);
+    std::cout << "Total SALES      : " << totalSales    << " EGP\n";
+    std::cout << "Total PURCHASE   : " << totalPurchase << " EGP\n";
+    std::cout << "Receivables      : " << receivables   << " EGP\n";
+    std::cout << "Payables         : " << payables      << " EGP\n";
+}
 
 void InvoiceManager::showAllInvoices() const {
     std::cout << "=== Report 2: All invoices sorted by ID ===\n";
