@@ -24,8 +24,18 @@ static const string STUB_MSG = "[STUB] Not implemented yet (InvoiceManager Part 
 
 // ---------------- payments ----------------
 
-Invoice InvoiceManager::nextPendingInvoice() const {
-    return Invoice();   // invoiceID "" means the queue is empty
+ Invoice InvoiceManager::nextPendingInvoice() const {
+    string frontID;
+    if (!pending.front(frontID)) {
+        return Invoice();            
+    }
+
+    Invoice result;
+    if (!invoices.search(frontID, result)) {
+        return Invoice();          
+    }
+
+    return result;              
 }
 
 bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) {
