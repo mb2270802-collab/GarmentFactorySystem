@@ -126,4 +126,22 @@ void InvoiceManager::moveToFront(const string& invoiceID) {
         pending.enqueue(id);
     }
 }
-bool InvoiceManager::undoHistoryUsesSupplier(const string& supplierID) { (void)supplierID; return false; }
+bool InvoiceManager::undoHistoryUsesSupplier(const string& supplierID) {
+    Stack temp;
+    bool found = false;
+    Invoice snap;
+
+    while (undoStack.pop(snap)) {
+        if (snap.type == TYPE_PURCHASE && snap.partyID == supplierID) {
+            found = true;
+        }
+        temp.push(snap);
+    }
+
+
+    while (temp.pop(snap)) {
+        undoStack.push(snap);
+    }
+
+    return found;
+}
