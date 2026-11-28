@@ -123,7 +123,32 @@ Supplier InvoiceManager::findSupplier(const string& supplierID) const {
 
 // ---------------- pending view and reports ----------------
 
-void InvoiceManager::showPendingInvoices()          { std::cout << STUB_MSG << "\n"; }
+void InvoiceManager::showPendingInvoices() {
+    if (pending.isEmpty()) {
+        std::cout << "No pending invoices.\n";
+        return;
+    }
+
+
+    string frontID;
+    pending.front(frontID);
+    std::cout << "Next to process: " << frontID << "\n";
+
+    printInvoiceTableHeader();
+
+    int n = pending.size();
+    for (int i = 0; i < n; i++) {
+        string id;
+        pending.dequeue(id);
+
+        Invoice inv;
+        if (invoices.search(id, inv)) {
+            printInvoiceRow(inv);
+        }
+
+        pending.enqueue(id);
+    }
+}
 void InvoiceManager::showReports() const            { std::cout << STUB_MSG << "\n"; }
 void InvoiceManager::showAllInvoices() const        { std::cout << STUB_MSG << "\n"; }
 void InvoiceManager::showInvoicesPreorder() const   { std::cout << STUB_MSG << "\n"; }
