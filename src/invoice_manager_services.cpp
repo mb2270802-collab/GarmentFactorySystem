@@ -3,10 +3,9 @@
 //  payments, receipts, suppliers, pending view and the four reports
 //  OWNER: Hala Mohamed                      Branch: feature/manager-services
 //
-//  STUB created by the Team Leader so the project compiles. NOTHING here is
-//  implemented: every action fails with STUB_MSG and every query returns
-//  "not found" / empty.
-//  TODO(Hala): replace each body with the logic in invoice_manager.h.
+//  Implemented by Hala: payment processing, receipts, suppliers, the pending
+//  view and the four reports. The behavior follows the contract documented in
+//  include/invoice_manager.h.
 //
 //  PART A (constructor, add/find/edit/delete, Undo, shared helpers) is in
 //  src/invoice_manager.cpp (owner: Mostafa Mohamed). Do NOT redefine any
@@ -20,10 +19,8 @@
 #include "../include/invoice_manager.h"
 #include "../include/sorting.h"
 
-static const string STUB_MSG = "[STUB] Not implemented yet (InvoiceManager Part B).";
 
 // ---------------- payments ----------------
-
  Invoice InvoiceManager::nextPendingInvoice() const {
     string frontID;
     if (!pending.front(frontID)) {
@@ -37,6 +34,7 @@ static const string STUB_MSG = "[STUB] Not implemented yet (InvoiceManager Part 
 
     return result;
 }
+
 bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) {
     string frontID;
     if (!pending.front(frontID)) {
@@ -175,6 +173,7 @@ bool InvoiceManager::removeSupplier(const string& supplierID) {
     lastMessage = "Supplier removed.";
     return true;
 }
+
 Supplier InvoiceManager::findSupplier(const string& supplierID) const {
     Supplier result;
     if (!suppliers.search(supplierID, result)) {
@@ -182,7 +181,8 @@ Supplier InvoiceManager::findSupplier(const string& supplierID) const {
     }
     return result;
 }
- void InvoiceManager::displaySuppliers() const {
+
+void InvoiceManager::displaySuppliers() const {
     suppliers.display();
 }
 
@@ -214,10 +214,10 @@ void InvoiceManager::showPendingInvoices() {
         pending.enqueue(id);
     }
 }
-    void InvoiceManager::showReports() const {
+
+void InvoiceManager::showReports() const {
     std::cout << "=== Report 1: Summary and system status ===\n";
 
-    // ---- حالة النظام ----
     int n = invoices.size();
     if (n == 0) std::cout << "Invoices stored  : No invoices\n";
     else        std::cout << "Invoices stored  : " << n << "\n";
@@ -236,7 +236,6 @@ void InvoiceManager::showPendingInvoices() {
                   << " (latest snapshot: " << latest.invoiceID << ")\n";
     }
 
-    // ---- الفلوس ----
     double totalSales = 0, totalPurchase = 0, receivables = 0, payables = 0;
 
     if (n > 0) {
@@ -333,6 +332,7 @@ void InvoiceManager::moveToFront(const string& invoiceID) {
         pending.enqueue(id);
     }
 }
+
 bool InvoiceManager::undoHistoryUsesSupplier(const string& supplierID) {
     Stack temp;
     bool found = false;
