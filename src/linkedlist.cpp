@@ -4,7 +4,7 @@
 using namespace std;
 
 // Constructor
-SupplierList::SupplierList() : head(nullptr), count(0) {}
+SupplierList::SupplierList() : head(nullptr), count(0),tail(nullptr) {}
 
 // Destructor
 SupplierList::~SupplierList() {
@@ -42,9 +42,7 @@ void SupplierList::display() const {
     Node* current = head;
 
     while (current != nullptr) {
-        cout << "Supplier ID: " << current->data.supplierID << endl;
-        cout << "Name: " << current->data.name << endl;
-        cout << "Phone: " << current->data.phone << endl;
+       printSupplier(current->data);
         cout << "-------------------" << endl;
 
         current = current->next;
@@ -52,10 +50,7 @@ void SupplierList::display() const {
 }
 
 // Search for supplier by ID
-bool SupplierList::search(
-    const string& supplierID,
-    Supplier& result
-) const {
+bool SupplierList::search( const string& supplierID, Supplier& result) const {
     Node* current = head;
 
     while (current != nullptr) {
@@ -77,8 +72,7 @@ bool SupplierList::insert(const Supplier& s) {
 
     while (current != nullptr) {
         if (current->data.supplierID == s.supplierID) {
-            cout << "Duplicate supplier ID found: "
-                 << s.supplierID << endl;
+          
             return false;
         }
 
@@ -86,19 +80,14 @@ bool SupplierList::insert(const Supplier& s) {
     }
 
     // Create new node
-    Node* newNode = new Node{s, nullptr};
-
+    Node* newNode = new Node{s, nullptr}; //next is nullptr because it will be the last node
     // Insert into empty list
     if (head == nullptr) {
         head = newNode;
+        tail=newNode;
     } else {
-        current = head;
-
-        while (current->next != nullptr) {
-            current = current->next;
-        }
-
-        current->next = newNode;
+     tail->next = newNode;
+        tail=newNode;
     }
 
     count++;

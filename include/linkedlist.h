@@ -47,16 +47,18 @@ public:
     bool isEmpty() const;
 
     // Prevents copying the list
-    SupplierList(const SupplierList&) = delete;
-    SupplierList& operator=(const SupplierList&) = delete;
+    SupplierList(const SupplierList&) = delete;     //SupplierList list2 = list1; // error
+    SupplierList& operator=(const SupplierList&) = delete;   //list2 = list1; // error
 
 private:
     struct Node {
         Supplier data;
         Node* next;
+
     };
 
     Node* head;
+    Node* tail;
     int count;
 };
 
