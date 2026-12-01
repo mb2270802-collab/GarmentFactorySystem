@@ -1,10 +1,13 @@
 
 #include "../include/linkedlist.h"
+
 #include <iostream>
+
 using namespace std;
 
 // Constructor
-SupplierList::SupplierList() : head(nullptr), count(0),tail(nullptr) {}
+SupplierList::SupplierList()
+    : head(nullptr), tail(nullptr), count(0) {}
 
 // Destructor
 SupplierList::~SupplierList() {
@@ -17,6 +20,7 @@ SupplierList::~SupplierList() {
     }
 
     head = nullptr;
+    tail = nullptr;
     count = 0;
 }
 
@@ -33,24 +37,22 @@ int SupplierList::size() const {
 // Display all suppliers
 void SupplierList::display() const {
     if (isEmpty()) {
-        cout << "Supplier List is empty." << endl;
+        cout << "No suppliers." << endl;
         return;
     }
-
-    cout << "Supplier List:" << endl;
 
     Node* current = head;
 
     while (current != nullptr) {
-       printSupplier(current->data);
-        cout << "-------------------" << endl;
-
+        printSupplier(current->data);
         current = current->next;
     }
 }
 
 // Search for supplier by ID
-bool SupplierList::search( const string& supplierID, Supplier& result) const {
+bool SupplierList::search(
+    const string& supplierID, Supplier& result) const {
+
     Node* current = head;
 
     while (current != nullptr) {
@@ -67,30 +69,28 @@ bool SupplierList::search( const string& supplierID, Supplier& result) const {
 
 // Insert supplier at the end
 bool SupplierList::insert(const Supplier& s) {
-    // Reject duplicate supplier ID
     Node* current = head;
 
+    // Reject duplicate supplier IDs.
     while (current != nullptr) {
         if (current->data.supplierID == s.supplierID) {
-          
             return false;
         }
 
         current = current->next;
     }
 
-    // Create new node
-    Node* newNode = new Node{s, nullptr}; //next is nullptr because it will be the last node
-    // Insert into empty list
+    Node* newNode = new Node{s, nullptr};
+
     if (head == nullptr) {
         head = newNode;
-        tail=newNode;
+        tail = newNode;
     } else {
-     tail->next = newNode;
-        tail=newNode;
+        tail->next = newNode;
+        tail = newNode;
     }
 
-    count++;
+    ++count;
     return true;
 }
 
@@ -100,36 +100,45 @@ bool SupplierList::remove(const string& supplierID) {
         return false;
     }
 
-    // Remove head
+    // Case 1: Remove head.
     if (head->data.supplierID == supplierID) {
-        Node* temp = head;
+        Node* removedNode = head;
         head = head->next;
 
-        delete temp;
-        count--;
+        // If the list became empty, tail must also be nullptr.
+        if (head == nullptr) {
+            tail = nullptr;
+        }
+
+        delete removedNode;
+        --count;
 
         return true;
     }
 
-    // Search for node to remove
-    Node* current = head;
+    // Case 2: Remove middle or tail.
+    Node* previous = head;
+    Node* current = head->next;
 
-    while (current->next != nullptr) {
-        if (current->next->data.supplierID == supplierID) {
-            Node* temp = current->next;
+    while (current != nullptr) {
+        if (current->data.supplierID == supplierID) {
+            previous->next = current->next;
 
-            current->next = temp->next;
+            // If the removed node was tail, update tail.
+            if (current == tail) {
+                tail = previous;
+            }
 
-            delete temp;
-            count--;
+            delete current;
+            --count;
 
             return true;
         }
 
+        previous = current;
         current = current->next;
     }
 
+    // Supplier ID was not found.
     return false;
 }
-
-
