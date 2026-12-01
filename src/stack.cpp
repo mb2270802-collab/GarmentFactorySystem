@@ -13,10 +13,7 @@ Stack::~Stack() {
 }
 
 void Stack::push(const Invoice& inv) {
-    Node* node = new Node;
-    node->data = inv;                 // full copy of all fields
-    node->next = topNode;
-    topNode = node;
+    topNode = new Node{inv, topNode};   // full copy of all fields; topNode changes only if new succeeds
     ++count;
 }
 
