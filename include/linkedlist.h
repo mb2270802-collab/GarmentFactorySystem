@@ -14,12 +14,13 @@
 //  Expected complexity: insert O(n) (duplicate check), remove O(n),
 //                       search O(n), display O(n), size/isEmpty O(1)
 // =====================================================================
+
 #ifndef LINKEDLIST_H
 #define LINKEDLIST_H
 
 #include "models.h"
 
-class SupplierList {
+struct SupplierList {
 public:
     SupplierList();                // creates an empty list
     ~SupplierList();               // frees every node
@@ -48,16 +49,21 @@ public:
     // True if the list has no suppliers.
     bool isEmpty() const;
 
-    SupplierList(const SupplierList&) = delete;
-    SupplierList& operator=(const SupplierList&) = delete;
+    // Prevents copying the list
+    SupplierList(const SupplierList&) = delete;     //SupplierList list2 = list1; // error
+    SupplierList& operator=(const SupplierList&) = delete;   //list2 = list1; // error
 
 private:
     struct Node {
         Supplier data;
-        Node*    next;
+        Node* next;
+
     };
+
     Node* head;                    // nullptr when empty
-    int   count;
+    Node* tail;                    // last node; nullptr when empty
+    int count;
 };
 
-#endif // LINKEDLIST_H
+#endif // LINKEDLIST_H 
+
