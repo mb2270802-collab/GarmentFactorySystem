@@ -1,11 +1,7 @@
-// queue_tests.cpp  -  OWNER: Mohamed Adel (Queue)
-// Case IDs match tests/TEST_CASES.md (record the actual result there).
-// Compile command: see tests/README.md
 #include "test_utils.h"
 #include "../include/queue.h"
 #include <sstream>
 
-// "INV-007" for i = 7 (i must be 1..999).
 static std::string idOf(int i) {
     std::ostringstream os;
     os << "INV-" << (i < 100 ? "0" : "") << (i < 10 ? "0" : "") << i;
@@ -15,7 +11,6 @@ static std::string idOf(int i) {
 int main() {
     std::cout << "=== queue_tests ===\n";
 
-    // QU-01 [Empty] dequeue() on a new queue -> false, out unchanged, no crash
     {
         Queue q;
         std::string out = "UNCHANGED";
@@ -24,7 +19,6 @@ int main() {
         CHECK(q.isEmpty() && q.size() == 0, "QU-01 queue is still empty");
     }
 
-    // QU-02 [Empty] front() on a new queue -> false, out unchanged, no crash
     {
         Queue q;
         std::string out = "UNCHANGED";
@@ -32,7 +26,6 @@ int main() {
         CHECK(out == "UNCHANGED", "QU-02 out is unchanged");
     }
 
-    // QU-03 [Single] enqueue A; front; dequeue
     {
         Queue q;
         std::string out;
@@ -47,7 +40,6 @@ int main() {
         CHECK(!q.front(out) && out == "UNCHANGED", "QU-03 front fails again after it became empty");
     }
 
-    // QU-04 [Normal] enqueue A, B, C; dequeue x3 -> A, B, C (FIFO)
     {
         Queue q;
         std::string a, b, c;
@@ -58,7 +50,6 @@ int main() {
         CHECK(q.isEmpty() && q.size() == 0, "QU-04 empty at the end");
     }
 
-    // QU-05 [Boundary] enqueue A; dequeue; enqueue B; front -> B (head/tail reset)
     {
         Queue q;
         std::string out;
@@ -72,7 +63,6 @@ int main() {
         CHECK(q.dequeue(x) && q.dequeue(y) && x == "INV-002" && y == "INV-003", "QU-05 B then C: links are correct after refill");
     }
 
-    // QU-06 [Normal] enqueue A,B,C; rotate size() times (dequeue + enqueue) -> order still A, B, C
     {
         Queue q;
         q.enqueue("INV-001"); q.enqueue("INV-002"); q.enqueue("INV-003");
@@ -85,7 +75,6 @@ int main() {
         CHECK(ok && a == "INV-001" && b == "INV-002" && c == "INV-003", "QU-06 order still A, B, C");
     }
 
-    // QU-07 [Boundary] empty-and-refill cycles: head and tail reset every time the last element leaves
     {
         Queue q;
         bool ok = true;
@@ -99,11 +88,10 @@ int main() {
             if (!q.isEmpty() || q.size() != 0 || q.front(out) || out != "UNCHANGED") ok = false;
         }
         CHECK(ok, "QU-07 three empty/refill cycles: FIFO each time, empty state correct each time");
-        q.enqueue("INV-100");   // leave one element: the destructor must free it (check with -fsanitize=address)
+        q.enqueue("INV-100");
         CHECK(q.size() == 1, "QU-07 size 1 before the destructor runs");
     }
 
-    // QU-08 [Boundary/stress] many enqueue/dequeue operations: FIFO order kept
     {
         Queue q;
         for (int i = 1; i <= 999; ++i) q.enqueue(idOf(i));
@@ -112,7 +100,7 @@ int main() {
         std::string out;
         for (int i = 1; i <= 500; ++i) if (!q.dequeue(out) || out != idOf(i)) ok = false;
         CHECK(ok && q.size() == 499, "QU-08 first 500 dequeues in FIFO order, size 499");
-        for (int i = 1; i <= 300; ++i) q.enqueue(idOf(i));   // interleave: add 300 more at the rear
+        for (int i = 1; i <= 300; ++i) q.enqueue(idOf(i));
         CHECK(q.size() == 799, "QU-08 size 799 after 300 more enqueues");
         for (int i = 501; i <= 999; ++i) if (!q.dequeue(out) || out != idOf(i)) ok = false;
         for (int i = 1; i <= 300; ++i) if (!q.dequeue(out) || out != idOf(i)) ok = false;
