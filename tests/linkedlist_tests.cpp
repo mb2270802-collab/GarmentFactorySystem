@@ -137,26 +137,45 @@ int main() {
           "LL-07: Check supplier order");
 
 
-    // LL-08: Insert and remove one supplier, then insert again
+    // LL-08: Remove the ONLY node, then insert again (fresh list)
+    SupplierList singleList;
+
+    CHECK(singleList.insert(createSupplier("SUP-10", "Single", "01077777777")) == true,
+          "LL-08: Insert the only supplier");
+    CHECK(singleList.size() == 1, "LL-08: Size is 1");
+
+    CHECK(singleList.remove("SUP-10") == true, "LL-08: Remove the only supplier");
+    CHECK(singleList.isEmpty() == true, "LL-08: List is empty after removal");
+    CHECK(singleList.size() == 0, "LL-08: Size is 0 after removal");
+    CHECK(singleList.search("SUP-10", result) == false, "LL-08: Removed supplier not found");
+
+    CHECK(singleList.insert(createSupplier("SUP-11", "Again", "01088888888")) == true,
+          "LL-08: Insert after removing the only node");
+    CHECK(singleList.size() == 1, "LL-08: Size is 1 after reinsertion");
+    CHECK(singleList.search("SUP-11", result) == true && result.name == "Again",
+          "LL-08: Search finds the reinserted supplier");
+
+
+    // Setup for LL-09 and LL-10: remove the tail of a 2-node list, then insert again
     Supplier s4 = createSupplier(
         "SUP-04", "Omar", "01055555555"
     );
 
-    CHECK(list.insert(s4) == true, "LL-08: Insert supplier");
-    CHECK(list.size() == 2, "LL-08: Check size");
+    CHECK(list.insert(s4) == true, "LL-09 setup: Insert supplier");
+    CHECK(list.size() == 2, "LL-09 setup: Check size");
 
-    CHECK(list.remove("SUP-04") == true, "LL-08: Remove supplier");
-    CHECK(list.size() == 1, "LL-08: Check size after removal");
-    CHECK(list.isEmpty() == false, "LL-08: List still has one supplier");
+    CHECK(list.remove("SUP-04") == true, "LL-09 setup: Remove supplier");
+    CHECK(list.size() == 1, "LL-09 setup: Check size after removal");
+    CHECK(list.isEmpty() == false, "LL-09 setup: List still has one supplier");
 
     Supplier s5 = createSupplier(
         "SUP-05", "Nour", "01066666666"
     );
 
-    CHECK(list.insert(s5) == true, "LL-08: Insert after removing a node");
-    CHECK(list.size() == 2, "LL-08: Check size after reinsertion");
+    CHECK(list.insert(s5) == true, "LL-09 setup: Insert after removing a node");
+    CHECK(list.size() == 2, "LL-09 setup: Check size after reinsertion");
 
-    CHECK(list.search("SUP-05", result) == true, "LL-08: Search reinserted supplier");
+    CHECK(list.search("SUP-05", result) == true, "LL-09 setup: Search reinserted supplier");
 
 
     // LL-09: Remove missing supplier

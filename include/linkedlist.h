@@ -22,28 +22,31 @@
 
 struct SupplierList {
 public:
-    // Constructor: creates an empty list
-    SupplierList();
+    SupplierList();                // creates an empty list
+    ~SupplierList();               // frees every node
 
-    // Destructor: frees all nodes
-    ~SupplierList();
-
-    // Adds a supplier at the end of the list
+    // Appends s at the END of the list (keeps insertion order).
+    // Returns false if a supplier with the same supplierID already exists.
     bool insert(const Supplier& s);
 
-    // Deletes a supplier using its ID
+    // Deletes the supplier with this ID (head, middle or tail).
+    // Returns false if the ID is not found (or the list is empty).
     bool remove(const string& supplierID);
 
-    // Searches for a supplier using its ID
+    // Copies the matching supplier into 'result'.
+    // Returns false (result unchanged) if not found.
     bool search(const string& supplierID, Supplier& result) const;
 
-    // Displays all suppliers
+    // Prints all suppliers with printSupplier() from models.h,
+    // or "No suppliers." if the list is empty.
     void display() const;
 
-    // Returns the number of suppliers
+    // ---- additions: count / empty-state info (official spec, section 04) ----
+
+    // Number of suppliers. O(1) (keep 'count' updated in insert/remove).
     int size() const;
 
-    // Checks whether the list is empty
+    // True if the list has no suppliers.
     bool isEmpty() const;
 
     // Prevents copying the list
@@ -57,8 +60,8 @@ private:
 
     };
 
-    Node* head;
-    Node* tail;
+    Node* head;                    // nullptr when empty
+    Node* tail;                    // last node; nullptr when empty
     int count;
 };
 
