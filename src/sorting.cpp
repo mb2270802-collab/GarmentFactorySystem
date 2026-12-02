@@ -1,33 +1,31 @@
+// sorting.cpp - Merge Sort by remainingAmount, LARGEST first, stable.
 #include "../include/sorting.h"
 
-static void merge(Invoice arr[], Invoice temp[], int left, int mid, int right) {
-    int i = left, j = mid, k = left;
-    while (i < mid && j < right) {
+// Merges sorted arr[lo..mid-1] and arr[mid..hi-1] using tmp (same size as arr).
+// On a tie (difference below MONEY_EPS) the element from the LEFT half is taken first.
+static void mergeHalves(Invoice arr[], Invoice tmp[], int lo, int mid, int hi) {
+    int i = lo, j = mid, k = lo;
+    while (i < mid && j < hi) {
         double diff = arr[j].remainingAmount - arr[i].remainingAmount;
-        if (diff > MONEY_EPS) temp[k++] = arr[j++];
-        else                  temp[k++] = arr[i++];
+        if (diff > MONEY_EPS) tmp[k++] = arr[j++];   // right is strictly larger
+        else                  tmp[k++] = arr[i++];   // left larger or tie
     }
-    while (i < mid)   temp[k++] = arr[i++];
-    while (j < right) temp[k++] = arr[j++];
-    for (int p = left; p < right; ++p) arr[p] = temp[p];
+    while (i < mid) tmp[k++] = arr[i++];
+    while (j < hi)  tmp[k++] = arr[j++];
+    for (int p = lo; p < hi; ++p) arr[p] = tmp[p];
 }
 
-static void mergeSortHelper(Invoice arr[], Invoice temp[], int left, int right) {
-    if (right - left <= 1) return;
-    int mid = left + (right - left) / 2;
-    mergeSortHelper(arr, temp, left, mid);
-    mergeSortHelper(arr, temp, mid, right);
-    merge(arr, temp, left, mid, right);
+static void sortRange(Invoice arr[], Invoice tmp[], int lo, int hi) {
+    if (hi - lo <= 1) return;
+    int mid = lo + (hi - lo) / 2;
+    sortRange(arr, tmp, lo, mid);
+    sortRange(arr, tmp, mid, hi);
+    mergeHalves(arr, tmp, lo, mid, hi);
 }
 
 void mergeSortByRemaining(Invoice arr[], int n) {
     if (arr == nullptr || n <= 1) return;
-    Invoice* temp = new Invoice[n];
-    try {
-        mergeSortHelper(arr, temp, 0, n);
-    } catch (...) {
-        delete[] temp;
-        throw;
-    }
-    delete[] temp;
+    Invoice* tmp = new Invoice[n];
+    sortRange(arr, tmp, 0, n);
+    delete[] tmp;
 }
