@@ -4,6 +4,8 @@ Every case has an ID that also appears as a `TODO` in its test file.
 When a module is implemented, run its test file and fill in **Actual result** and **Outcome** (PASS / FAIL).
 Categories follow the official guide, section 09: Normal, Empty, Boundary & single item, Invalid data, Integration, Algorithm.
 
+**H3 (report formatting):** every monetary value displayed in a report has exactly two decimal places (e.g. 100.00, 25.50, 12.35). It is checked by IM-33.
+
 ## Ownership of the IM cases
 
 Every IM case belongs to exactly **one** file (41 in total):
@@ -125,12 +127,16 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | IM-30 | Integration | edit INV-001 partyID SUP-01 -> SUP-02; remove SUP-01 | rejected (undo history references SUP-01); undo stack size and top unchanged | _not run yet (module not implemented)_ | PENDING |
 | IM-31 | Normal | remove an unused supplier | true; supplier count decreases | _not run yet (module not implemented)_ | PENDING |
 | IM-32 | Invalid | add supplier with duplicate ID / empty name | rejected | _not run yet (module not implemented)_ | PENDING |
-| IM-33 | Normal | Report 1 after the scenario | counts match BST/Queue/Stack/List sizes; receivables/payables correct | _not run yet (module not implemented)_ | PENDING |
+| IM-33 | Normal | Report 1 after the scenario | counts match BST/Queue/Stack/List sizes; receivables/payables correct; every money value printed with exactly two decimals, e.g. 15000.00 (H3) | _not run yet (module not implemented)_ | PENDING |
 | IM-34 | Empty | all 4 reports on an empty system | each prints a clear 'no data' message | _not run yet (module not implemented)_ | PENDING |
 | IM-35 | Normal | Report 4 (Merge Sort) then Report 2 | report 4 largest balance first; report 2 still sorted by ID (BST untouched) | _not run yet (module not implemented)_ | PENDING |
 | IM-39 | Normal | PURCHASE invoice, balance 7000, cash 7500 | applied 7000, change 500 (returned to the factory by the supplier), Paid (D4) | _not run yet (module not implemented)_ | PENDING |
 | IM-40 | Integration | queue A,B,C; electronic overpayment on A (rejected) | queue still A,B,C in the same order; undo stack and lastReceipt unchanged (D3 atomic) | _not run yet (module not implemented)_ | PENDING |
 | IM-41 | Integration | after a successful partial payment on A (queue B,C,A): undo | A's balance restored; queue B,C,A (A stays at the rear, D3) | _not run yet (module not implemented)_ | PENDING |
+| IM-45 | Normal | Queue A (balance 7000), B (balance 4000). Cash 10000 on A, then electronic 1500 on B; check every PaymentReceipt field after each payment | Cash: invoiceID INV-001, method cash, received 10000, applied 7000, change 3000, remainingBefore 7000, remainingAfter 0, fullyPaid true. Electronic: invoiceID INV-002, method electronic, received 1500 = applied 1500, change 0, remainingBefore 4000, remainingAfter 2500, fullyPaid false | _not run yet (module not implemented)_ | PENDING |
+| IM-46 | Invalid | After a successful cash payment of 2000 on A (queue B, A): pay 0 (cash), then electronic 99999 | both rejected; lastReceipt is still the earlier successful one (every field); invoice B and queue B, A unchanged; the next undo is the successful payment (A back to balance 7000) | _not run yet (module not implemented)_ | PENDING |
+| IM-47 | Normal | Add INV-002, INV-001, INV-003 (in this order); print Report 3 preorder and postorder | preorder INV-002, INV-001, INV-003; postorder INV-001, INV-003, INV-002 | _not run yet (module not implemented)_ | PENDING |
+| IM-48 | Integration | Add INV-001 (1000/0), INV-002 (9000/0), INV-003 (500/500, Paid); cash 300 on the front (queue INV-002, INV-001; one undo record); run Reports 1, 2, 3 (pre and post) and 4 | all three invoices unchanged (Report 4 sorted a copy); queue still INV-002, INV-001; lastReceipt unchanged; undo still works (INV-001 back to balance 1000) | _not run yet (module not implemented)_ | PENDING |
 
 ### Console menu - manual tests (src/main.cpp)
 

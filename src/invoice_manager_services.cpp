@@ -19,9 +19,13 @@
 #include "../include/invoice_manager.h"
 #include "../include/sorting.h"
 
+#include <iomanip>
+#include <iostream>
+#include <sstream>
+#include <string>
 
 // ---------------- payments ----------------
- Invoice InvoiceManager::nextPendingInvoice() const {
+Invoice InvoiceManager::nextPendingInvoice() const {
     string frontID;
     if (!pending.front(frontID)) {
         return Invoice();
@@ -138,7 +142,6 @@ bool InvoiceManager::removeSupplier(const string& supplierID) {
         return false;
     }
 
-
     int n = invoices.size();
     if (n > 0) {
         Invoice* arr = new Invoice[n];
@@ -164,7 +167,6 @@ bool InvoiceManager::removeSupplier(const string& supplierID) {
         return false;
     }
 
-
     if (!suppliers.remove(supplierID)) {
         lastMessage = "Supplier not found.";
         return false;
@@ -177,7 +179,7 @@ bool InvoiceManager::removeSupplier(const string& supplierID) {
 Supplier InvoiceManager::findSupplier(const string& supplierID) const {
     Supplier result;
     if (!suppliers.search(supplierID, result)) {
-    return Supplier();
+        return Supplier();
     }
     return result;
 }
@@ -193,7 +195,6 @@ void InvoiceManager::showPendingInvoices() {
         std::cout << "No pending invoices.\n";
         return;
     }
-
 
     string frontID;
     pending.front(frontID);
@@ -254,11 +255,19 @@ void InvoiceManager::showReports() const {
         delete[] arr;
     }
 
+    // Save the caller's stream formatting so fixed/setprecision(2)
+    // do not leak into later output; restored right after the totals.
+    const std::ios::fmtflags savedFlags = std::cout.flags();
+    const std::streamsize savedPrecision = std::cout.precision();
+
     std::cout << std::fixed << std::setprecision(2);
     std::cout << "Total SALES      : " << totalSales    << " EGP\n";
     std::cout << "Total PURCHASE   : " << totalPurchase << " EGP\n";
     std::cout << "Receivables      : " << receivables   << " EGP\n";
     std::cout << "Payables         : " << payables      << " EGP\n";
+
+    std::cout.flags(savedFlags);
+    std::cout.precision(savedPrecision);
 }
 
 void InvoiceManager::showAllInvoices() const {
@@ -276,7 +285,37 @@ void InvoiceManager::showInvoicesPostorder() const {
     invoices.postorder();
 }
 
+// Report 4 helper: runs a print function, captures what it writes to cout,
+// and re-emits every line behind a fixed-width rank column (kRankWidth).
+// 'rankLabel' goes on the first line only; later lines get blank padding.
+// The table's own columns therefore never shift, whatever the rank width.
+static const int kRankWidth = 6;
+
+template <typename PrintFn>
+static void printWithRankColumn(const std::string& rankLabel, PrintFn printFn) {
+    std::ostringstream captured;
+    captured.copyfmt(std::cout);                  // keep the same number formatting
+    std::streambuf* original = std::cout.rdbuf(captured.rdbuf());
+    printFn();
+    std::cout.rdbuf(original);
+
+    const std::ios::fmtflags savedFlags = std::cout.flags();
+
+    std::istringstream lines(captured.str());
+    std::string line;
+    bool first = true;
+    while (std::getline(lines, line)) {
+        std::string prefix = first ? rankLabel : std::string();
+        std::cout << std::left << std::setw(kRankWidth) << prefix << line << "\n";
+        first = false;
+    }
+
+    std::cout.flags(savedFlags);   // do not leave left/right alignment changed
+}
+
 void InvoiceManager::showAlgorithmReport() const {
+    std::cout << "=== Report 4: Invoices ranked by remaining balance (Merge Sort) ===\n";
+
     int n = invoices.size();
     if (n == 0) {
         std::cout << "No invoices to rank.\n";
@@ -288,11 +327,10 @@ void InvoiceManager::showAlgorithmReport() const {
 
     mergeSortByRemaining(arr, n);
 
-    std::cout << "=== Report 4: Invoices ranked by remaining balance (Merge Sort) ===\n";
-    printInvoiceTableHeader();
+    printWithRankColumn("", [this]() { printInvoiceTableHeader(); });
     for (int i = 0; i < n; i++) {
-        std::cout << "#" << (i + 1) << " ";
-        printInvoiceRow(arr[i]);
+        std::string label = "#" + std::to_string(i + 1);
+        printWithRankColumn(label, [this, &arr, i]() { printInvoiceRow(arr[i]); });
     }
 
     delete[] arr;
@@ -317,14 +355,11 @@ void InvoiceManager::moveToFront(const string& invoiceID) {
         }
     }
 
-
     if (!found) {
         return;
     }
 
-
     pending.enqueue(invoiceID);
-
 
     for (int i = 0; i < n - 1; i++) {
         string id;
@@ -344,7 +379,6 @@ bool InvoiceManager::undoHistoryUsesSupplier(const string& supplierID) {
         }
         temp.push(snap);
     }
-
 
     while (temp.pop(snap)) {
         undoStack.push(snap);
