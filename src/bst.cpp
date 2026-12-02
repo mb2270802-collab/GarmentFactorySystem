@@ -1,4 +1,5 @@
 #include "../include/bst.h"
+#include <utility>
 
 // Constructor
 InvoiceBST::InvoiceBST() : root(nullptr), count(0) {}
@@ -12,10 +13,7 @@ InvoiceBST::~InvoiceBST() {
 
 // Insert
 bool InvoiceBST::insert(const Invoice& inv) {
-    Node* newNode = new Node;
-    newNode->data = inv;
-    newNode->left = nullptr;
-    newNode->right = nullptr;
+    Node* newNode = new Node{inv, nullptr, nullptr};
 
     if (root == nullptr) {
         root = newNode;
@@ -121,7 +119,7 @@ bool InvoiceBST::remove(const string& invoiceID) {
             successor = &((*successor)->left);
         }
 
-        nodeToDelete->data = (*successor)->data;
+        std::swap(nodeToDelete->data, (*successor)->data);
 
         Node* successorNode = *successor;
         *successor = successorNode->right;
