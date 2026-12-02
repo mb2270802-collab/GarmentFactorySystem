@@ -59,7 +59,8 @@ int main() {
     // ST-03 [Single] push A; peek; pop
     {
         Stack s;
-        Invoice a = makeInv("INV-001", 1000, 200), out;
+        Invoice a = makeInv("INV-001", 1000, 200);
+        Invoice out;
         s.push(a);
         CHECK(!s.isEmpty() && s.size() == 1, "ST-03 size 1 after one push");
         CHECK(s.peek(out) && sameInv(out, a), "ST-03 peek returns A");
@@ -74,8 +75,13 @@ int main() {
     // ST-04 [Normal] push A, B, C; pop x3 -> C, B, A; size 3,2,1,0
     {
         Stack s;
-        Invoice a = makeInv("INV-001", 100, 0), b = makeInv("INV-002", 200, 0), c = makeInv("INV-003", 300, 0), out;
-        s.push(a); s.push(b); s.push(c);
+        Invoice a = makeInv("INV-001", 100, 0);
+        Invoice b = makeInv("INV-002", 200, 0);
+        Invoice c = makeInv("INV-003", 300, 0);
+        Invoice out;
+        s.push(a);
+        s.push(b);
+        s.push(c);
         CHECK(s.size() == 3, "ST-04 size 3 after three pushes");
         CHECK(s.pop(out) && sameInv(out, c) && s.size() == 2, "ST-04 first pop is C, size 2");
         CHECK(s.pop(out) && sameInv(out, b) && s.size() == 1, "ST-04 second pop is B, size 1");
@@ -89,22 +95,33 @@ int main() {
         Invoice x = makeInv("INV-004", 12000, 5000);
         const Invoice original = x;
         s.push(x);
-        x.totalAmount = 15000; x.paidAmount = 1; x.remainingAmount = 14999;
-        x.partyID = "CHANGED"; x.date = "2030-01-01"; x.type = TYPE_PURCHASE;
+        x.totalAmount = 15000;
+        x.paidAmount = 1;
+        x.remainingAmount = 14999;
+        x.partyID = "CHANGED";
+        x.date = "2030-01-01";
+        x.type = TYPE_PURCHASE;
         Invoice out;
-        CHECK(s.peek(out) && sameInv(out, original), "ST-05 peek shows the old values (independent copy)");
+        CHECK(s.peek(out) && sameInv(out, original),
+              "ST-05 peek shows the old values (independent copy)");
         CHECK(s.pop(out) && sameInv(out, original), "ST-05 pop returns all 7 old fields");
     }
 
     // ST-06 [Boundary] reuse after becoming empty: push A, B; pop both; push C; peek
     {
         Stack s;
-        Invoice a = makeInv("INV-001", 100, 0), b = makeInv("INV-002", 200, 0), c = makeInv("INV-003", 300, 0), out;
-        s.push(a); s.push(b);
-        bool p1 = s.pop(out), p2 = s.pop(out);
+        Invoice a = makeInv("INV-001", 100, 0);
+        Invoice b = makeInv("INV-002", 200, 0);
+        Invoice c = makeInv("INV-003", 300, 0);
+        Invoice out;
+        s.push(a);
+        s.push(b);
+        bool p1 = s.pop(out);
+        bool p2 = s.pop(out);
         CHECK(p1 && p2 && s.isEmpty() && s.size() == 0, "ST-06 empty after popping both");
         s.push(c);
-        CHECK(s.size() == 1 && s.peek(out) && sameInv(out, c), "ST-06 stack works again: peek gives C, size 1");
+        CHECK(s.size() == 1 && s.peek(out) && sameInv(out, c),
+              "ST-06 stack works again: peek gives C, size 1");
         s.push(a);  // leave 2 items inside: the destructor must free them (check with -fsanitize=address)
         CHECK(s.size() == 2, "ST-06 size 2 before the destructor runs");
     }
@@ -122,14 +139,17 @@ int main() {
         }
         CHECK(lifoOK, "ST-07 first 500 pops come out in exact reverse order with all fields");
         CHECK(s.size() == 499, "ST-07 size 499 after 500 pops");
-        for (int i = 500; i <= 700; ++i) s.push(makeInv(idOf(i), i * 10.0, i * 1.0));   // push 201 again
+        for (int i = 500; i <= 700; ++i) {             // push 201 again
+            s.push(makeInv(idOf(i), i * 10.0, i * 1.0));
+        }
         CHECK(s.size() == 700, "ST-07 size 700 after pushing 201 more");
         for (int i = 700; i >= 1; --i) {
             if (!s.pop(out) || !sameInv(out, makeInv(idOf(i), i * 10.0, i * 1.0))) lifoOK = false;
         }
         CHECK(lifoOK, "ST-07 all remaining items popped in LIFO order, none lost");
         out = SENTINEL;
-        CHECK(s.isEmpty() && !s.pop(out) && sameInv(out, SENTINEL), "ST-07 empty at the end; extra pop fails");
+        CHECK(s.isEmpty() && !s.pop(out) && sameInv(out, SENTINEL),
+              "ST-07 empty at the end; extra pop fails");
     }
 
     return testSummary();

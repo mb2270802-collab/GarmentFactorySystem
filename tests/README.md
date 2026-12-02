@@ -8,8 +8,8 @@ in `TEST_CASES.md`.
 
 | File | Owner | Module | Case IDs | Must cover |
 |---|---|---|---|---|
-| `stack_tests.cpp` | Wadaa Mahmoud | Stack | ST-01 … ST-06 | empty pop/peek, one element, LIFO order, full independent copy, growth (array version) |
-| `sorting_tests.cpp` | Wadaa Mahmoud | Merge Sort | SO-01 … SO-07 | n = 0 / 1, descending order, already sorted, reversed, stability on ties, odd / even sizes |
+| `stack_tests.cpp` | Wadaa Mahmoud | Stack | ST-01 … ST-07 | empty pop/peek, one element, LIFO order, full independent copy, reuse after becoming empty, 999-item LIFO stress |
+| `sorting_tests.cpp` | Wadaa Mahmoud | Merge Sort | SO-01 … SO-10 | n = 0 / 1, descending order, already sorted, reversed, stability on ties, odd / even sizes, full records move together, 12-item and 999-item stability |
 | `queue_tests.cpp` | Mohamed Adel | Queue | QU-01 … QU-07 | empty dequeue/front, one element, FIFO order, refill after empty, rotation, wrap/grow (array version) |
 | `linkedlist_tests.cpp` | Dmianah Amgad | SupplierList | LL-01 … LL-08 | empty list, size/isEmpty, duplicate ID, missing ID, remove head / middle / tail / only element |
 | `bst_tests.cpp` | Mohra Adel | InvoiceBST | BS-01 … BS-11 | missing / duplicate ID, root-only tree, remove leaf / one child / two children / root, toArray, inorder / preorder / postorder, sequential-ID chain |

@@ -19,14 +19,17 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 
 ### Stack — Wadaa Mahmoud (tests/stack_tests.cpp)
 
+> **Actual results in this table:** review run on 2026-12-02 in the team leader's session, with AI assistance (Claude Code): `g++ -std=c++11 -Wall -Wextra -pedantic -Werror`, also under AddressSanitizer/UBSan. **Wadaa Mahmoud has not yet confirmed these results with her own run.**
+
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
-| ST-01 | Empty | pop() on a new stack | returns false, out unchanged, no crash | _not run yet (module not implemented)_ | PENDING |
-| ST-02 | Empty | peek() on a new stack | returns false, no crash | _not run yet (module not implemented)_ | PENDING |
-| ST-03 | Single | push A; peek; pop | peek gives A and size stays 1; pop gives A; then isEmpty()==true, size()==0 | _not run yet (module not implemented)_ | PENDING |
-| ST-04 | Normal | push A, B, C; pop x3 | pops C, B, A (LIFO); size 3,2,1,0 | _not run yet (module not implemented)_ | PENDING |
-| ST-05 | Normal | push X; change the original X; pop | popped copy has the OLD values (full independent copy) | _not run yet (module not implemented)_ | PENDING |
-| ST-06 | Boundary | (array version only) push more items than the initial capacity | all pushes kept, popped in LIFO order | _not run yet (module not implemented)_ | PENDING |
+| ST-01 | Empty | pop() on a new stack | returns false, out unchanged, no crash | 3/3 CHECKs passed (review run; owner confirmation pending) | PASS |
+| ST-02 | Empty | peek() on a new stack | returns false, no crash | 3/3 CHECKs passed (review run; owner confirmation pending) | PASS |
+| ST-03 | Single | push A; peek; pop | peek gives A and size stays 1; pop gives A; then isEmpty()==true, size()==0 | 6/6 CHECKs passed (review run; owner confirmation pending) | PASS |
+| ST-04 | Normal | push A, B, C; pop x3 | pops C, B, A (LIFO); size 3,2,1,0 | 5/5 CHECKs passed (review run; owner confirmation pending) | PASS |
+| ST-05 | Normal | push X; change the original X; pop | popped copy has the OLD values (full independent copy) | 2/2 CHECKs passed (review run; owner confirmation pending) | PASS |
+| ST-06 | Boundary | push A, B; pop both; push C; peek; push A (2 items left for the destructor) | both pops true, then empty; peek gives C, size 1; size 2 before the destructor; no leak under AddressSanitizer | 3/3 CHECKs passed (review run; owner confirmation pending) | PASS |
+| ST-07 | Boundary | push 999 items; pop 500; push 201; pop all 700; one extra pop | LIFO order with all fields kept; sizes 999, 499, 700, 0; extra pop returns false, out unchanged | 6/6 CHECKs passed (review run; owner confirmation pending) | PASS |
 
 ### Queue — Mohamed Adel (tests/queue_tests.cpp)
 
@@ -71,15 +74,20 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 
 ### Merge Sort, Algorithm category — Wadaa Mahmoud (tests/sorting_tests.cpp)
 
+> **Actual results in this table:** review run on 2026-12-02 in the team leader's session, with AI assistance (Claude Code): `g++ -std=c++11 -Wall -Wextra -pedantic -Werror`, also under AddressSanitizer/UBSan. **Wadaa Mahmoud has not yet confirmed these results with her own run.**
+
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
-| SO-01 | Empty | mergeSortByRemaining(arr, 0) | no crash, nothing changes | _not run yet (module not implemented)_ | PENDING |
-| SO-02 | Single | one invoice | unchanged | _not run yet (module not implemented)_ | PENDING |
-| SO-03 | Normal | balances 500, 9000, 1200, 0, 3000 | 9000, 3000, 1200, 500, 0 (largest first) | _not run yet (module not implemented)_ | PENDING |
-| SO-04 | Boundary | already sorted descending | unchanged | _not run yet (module not implemented)_ | PENDING |
-| SO-05 | Boundary | sorted ascending | fully reversed to descending | _not run yet (module not implemented)_ | PENDING |
-| SO-06 | Normal | ties: INV-001=700, INV-002=700, INV-003=900 | INV-003, INV-001, INV-002 (stable: ties keep ID order) | _not run yet (module not implemented)_ | PENDING |
-| SO-07 | Boundary | odd count (5) and even count (6) | both correctly sorted | _not run yet (module not implemented)_ | PENDING |
+| SO-01 | Empty | mergeSortByRemaining(arr, 0) | no crash, nothing changes | 1/1 CHECK passed (review run; owner confirmation pending) | PASS |
+| SO-02 | Single | one invoice | unchanged | 1/1 CHECK passed (review run; owner confirmation pending) | PASS |
+| SO-03 | Normal | balances 500, 9000, 1200, 0, 3000 | 9000, 3000, 1200, 500, 0 (largest first) | 2/2 CHECKs passed (review run; owner confirmation pending) | PASS |
+| SO-04 | Boundary | already sorted descending | unchanged | 1/1 CHECK passed (review run; owner confirmation pending) | PASS |
+| SO-05 | Boundary | sorted ascending | fully reversed to descending | 2/2 CHECKs passed (review run; owner confirmation pending) | PASS |
+| SO-06 | Normal | ties: INV-001=700, INV-002=700, INV-003=900 | INV-003, INV-001, INV-002 (stable: ties keep ID order) | 1/1 CHECK passed (review run; owner confirmation pending) | PASS |
+| SO-07 | Boundary | odd count (5) and even count (6) | both correctly sorted | 2/2 CHECKs passed (review run; owner confirmation pending) | PASS |
+| SO-08 | Algorithm | 4 invoices with different type, party, totals and date; balances 100, 400, 300, 200 | INV-002, INV-003, INV-004, INV-001; every field moves together with its invoice | 1/1 CHECK passed (review run; owner confirmation pending) | PASS |
+| SO-09 | Algorithm | 12 invoices, balances 500, 900, 500, 0, 900, 500, 0, 900, 250, 500, 0, 250 | 002, 005, 008, 001, 003, 006, 010, 009, 012, 004, 007, 011 (ties keep their original order) | 1/1 CHECK passed (review run; owner confirmation pending) | PASS |
+| SO-10 | Algorithm | 999 invoices, pseudo-random balances (only 50 values, many ties) | descending and stable; every ID exactly once; total balance unchanged | 2/2 CHECKs passed (review run; owner confirmation pending) | PASS |
 
 ### InvoiceManager Part A: invoices, validation, Undo — Mostafa Mohamed (tests/integration_tests.cpp)
 

@@ -56,7 +56,7 @@ All decisions below are **final**; change one only after a team meeting.
 | D4 | **Cash change for both types.** Cash overpayment is allowed for SALES and PURCHASE; electronic overpayment is rejected. `amountApplied ≤ balance`, `changeReturned = amountReceived − amountApplied`. SALES: the factory returns the change to the **customer**. PURCHASE: the **supplier** returns the change to the **factory**. | `models.h`, `invoice_manager.h` |
 | D5 | **paidAmount correction through Edit (with safeguards).** It is an administrative correction, not a payment. The manager validates `0 ≤ paid ≤ total` and recalculates the remaining amount. main.cpp **shows old → new values and asks for confirmation**. The full old snapshot is pushed to Undo before modifying. Queue membership is synced. The correction is atomic, and **no receipt is created and lastReceipt is untouched**. A failed correction changes nothing (data structures and Undo). | `main.cpp` (confirmation), `invoice_manager.h` (editInvoice) |
 | D6 | **Four reports**, checked against the official guide (see table E). | `main.cpp`, `invoice_manager.h` |
-| D7 | **Merge Sort** by remaining balance, **largest first**, **stable** on ties; separate `sorting.h/.cpp`; to be implemented by the team. | `sorting.h` |
+| D7 | **Merge Sort** by remaining balance, **largest first**, **stable** on ties; separate `sorting.h/.cpp`; implemented by Wadaa Mahmoud (rationale and complexity: section H). | `sorting.h`, `src/sorting.cpp` |
 | D8 | **Folder structure** stays `include/ src/ tests/ docs/`. The official layout is "Recommended", not mandatory. | — |
 
 ## G. Shared Queue helpers ✅ (final, approved)
@@ -90,7 +90,7 @@ the guide requires is missing.
 | 3 Tree traversals | BST preorder **and** postorder | R5 "preorder or postorder" (both shown) |
 | 4 Outstanding balances | all invoices ranked by Merge Sort, largest balance first | R6; §09 "show searching/sorting output"; §11 demo |
 
-Not a report but also required: **search** (menu 2, BST search) and the **algorithm explanation** (report section 8 and `sorting.h`).
+Not a report but also required: **search** (menu 2, BST search) and the **algorithm explanation** (report section 8 and section H below).
 
 ## F. Administration
 
@@ -101,3 +101,38 @@ Not a report but also required: **search** (menu 2, BST search) and the **algori
 | F3 | Member names and module ownership, including Sorting. | ✅ final; see `docs/MODULES.md` and `docs/GIT_WORKFLOW.md` |
 | F4 | Idea #66 registration/approval and the required AI-use acknowledgement. | ⏳ the team will ask the instructor |
 | F5 | **Undo and the Queue (approved).** When Undo restores a snapshot: 1) restore the invoice in the BST; 2) remove its ID from the Queue if present; 3) unpaid → enqueue at the **rear**; 4) paid → keep it out of the Queue; 5) other entries keep their relative order; 6) atomic: on any failure restore the exact original BST, Queue order, Stack and lastReceipt. An undone unpaid invoice therefore always returns to the rear, even if its ID was elsewhere in the Queue (B,C,A,D → undo A → B,C,D,A). `syncPending` is unchanged: Undo removes the target first, then calls it (or an equivalent safe implementation). | ✅ approved; satisfies D3 |
+
+## H. Stack and Merge Sort: implementation notes ✅
+
+These notes were comments in `include/stack.h` and `include/sorting.h` before the comment cleanup. They are kept
+here so the explanation is not lost.
+
+**Stack** (`include/stack.h`, `src/stack.cpp`, owner Wadaa Mahmoud)
+
+- Manually implemented linked-node Stack (LIFO), not a dynamic array. No `std::stack` / `std::vector` / `std::list`.
+- Role: Undo. Before InvoiceManager changes an invoice, it pushes a **full copy** of the old invoice;
+  `undoLastCorrection()` restores the newest copy. The Stack stores full `Invoice` copies, never pointers.
+- `push` puts a copy on top. `pop` removes the top invoice and copies it into `out`; `peek` copies it without
+  removing it. Both return `false` and leave `out` unchanged if the stack is empty.
+- Complexity: push, pop, peek, isEmpty, size → **O(1)**. The destructor frees every node.
+- A4: copying is disabled (copy constructor and `operator=` are deleted) because the Stack owns raw pointers.
+  A10: `struct` with explicit `public:` / `private:` sections; the nodes and pointers are private.
+- `push` is exception-safe: `topNode` changes only if `new Node{...}` succeeds.
+
+**Merge Sort** (`include/sorting.h`, `src/sorting.cpp`, owner Wadaa Mahmoud)
+
+- `mergeSortByRemaining(arr, n)` sorts `arr[0 .. n-1]` **in place** by `remainingAmount`, **largest first**
+  (descending). `n <= 1` (including 0) or a null array: nothing to do, no crash.
+- Kept separate from InvoiceManager (B6). InvoiceManager only calls it on the array it gets from
+  `InvoiceBST::toArray()` (report 4).
+- Why Merge Sort (official R6, "explain the choice"):
+  - **O(n log n)** in every case (best, average, worst); no bad input order.
+  - **Stable:** invoices with the same remaining balance keep their order. `toArray()` returns them sorted by
+    ID, so ties stay in ID order. On a tie (difference not above `MONEY_EPS`) the element from the left half
+    is taken first.
+  - The BST already gives fast search by ID, so a sorting algorithm adds something new: ranking invoices by
+    money still owed.
+- Cost: **O(n)** extra memory for the temporary array used while merging. It is allocated with `new[]` and
+  freed with `delete[]`, also if an exception occurs while sorting.
+- Implemented by hand: divide, sort both halves recursively (`mergeSortHelper`), merge (`merge`). Both helpers
+  are `static` in `sorting.cpp`. No `std::sort` / `std::stable_sort` / `std::vector` / any library sort.
