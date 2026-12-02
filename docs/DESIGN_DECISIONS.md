@@ -100,3 +100,10 @@ Not a report but also required: **search** (menu 2, BST search) and the **algori
 | F3 | Member names and module ownership, including Sorting. | ✅ final; see `docs/MODULES.md` and `docs/GIT_WORKFLOW.md` |
 | F4 | Idea #66 registration/approval and the required AI-use acknowledgement. | ⏳ the team will ask the instructor |
 | F5 | **Undo and the Queue (approved).** When Undo restores a snapshot: 1) restore the invoice in the BST; 2) remove its ID from the Queue if present; 3) unpaid → enqueue at the **rear**; 4) paid → keep it out of the Queue; 5) other entries keep their relative order; 6) atomic: on any failure restore the exact original BST, Queue order, Stack and lastReceipt. An undone unpaid invoice therefore always returns to the rear, even if its ID was elsewhere in the Queue (B,C,A,D → undo A → B,C,D,A). `syncPending` is unchanged: Undo removes the target first, then calls it (or an equivalent safe implementation). | ✅ approved; satisfies D3 |
+
+
+## H. BST toArray — H1 clarification ✅
+
+| # | Decision |
+|---|---|
+| H1 | If `capacity <= 0`, `toArray` copies nothing, leaves `arr` untouched, and returns `0`. |

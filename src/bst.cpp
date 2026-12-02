@@ -12,9 +12,6 @@ InvoiceBST::~InvoiceBST() {
 
 // Insert
 bool InvoiceBST::insert(const Invoice& inv) {
-    std::cout << "DEBUG INSERT: ID = " << inv.invoiceID << std::endl;
-    std::cout << "DEBUG INSERT: root = " << root << std::endl;
-
     Node* newNode = new Node;
     newNode->data = inv;
     newNode->left = nullptr;
@@ -39,9 +36,9 @@ bool InvoiceBST::insert(const Invoice& inv) {
             current = current->right;
         }
         else {
-            std::cout << "DEBUG: DUPLICATE FOUND!" << std::endl;
+
             delete newNode;
-            return false;
+    return false;
         }
     }
 
