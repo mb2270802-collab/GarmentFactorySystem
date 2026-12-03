@@ -1,5 +1,6 @@
 #include "test_utils.h"
 #include "../include/queue.h"
+#include <iostream>
 #include <sstream>
 
 static std::string idOf(int i) {
@@ -68,7 +69,12 @@ int main() {
         q.enqueue("INV-001"); q.enqueue("INV-002"); q.enqueue("INV-003");
         int n = q.size();
         std::string id;
-        for (int i = 0; i < n; ++i) { q.dequeue(id); q.enqueue(id); }
+        bool rotated = true;
+        for (int i = 0; i < n; ++i) {
+            if (!q.dequeue(id)) { rotated = false; break; }
+            q.enqueue(id);
+        }
+        CHECK(rotated, "QU-06 every dequeue during the rotation succeeded");
         CHECK(q.size() == 3, "QU-06 size still 3 after a full rotation");
         std::string a, b, c;
         bool ok = q.dequeue(a) && q.dequeue(b) && q.dequeue(c);

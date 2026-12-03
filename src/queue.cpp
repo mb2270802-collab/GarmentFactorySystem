@@ -13,9 +13,7 @@ Queue::~Queue() {
 }
 
 void Queue::enqueue(const string& invoiceID) {
-    Node* node = new Node;
-    node->invoiceID = invoiceID;
-    node->next = nullptr;
+    Node* node = new Node{invoiceID, nullptr};
 
     if (tail == nullptr) {
         head = node;
