@@ -19,6 +19,7 @@
 #include "../include/invoice_manager.h"
 #include "../include/sorting.h"
 
+#include <cmath>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
@@ -49,6 +50,11 @@ bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) 
     Invoice oldInv;
     if (!invoices.search(frontID, oldInv)) {
         lastMessage = "The first pending invoice was not found in storage.";
+        return false;
+    }
+
+    if (!std::isfinite(amount)) {
+        lastMessage = "Invalid amount.";
         return false;
     }
 
