@@ -1,12 +1,13 @@
 #include "../include/bst.h"
 #include <utility>
+
 InvoiceBST::InvoiceBST() : root(nullptr), count(0) {}
+
 InvoiceBST::~InvoiceBST() {
     destroy(root);
     root = nullptr;
     count = 0;
 }
-
 
 bool InvoiceBST::insert(const Invoice& inv) {
     if (root == nullptr) {
@@ -45,6 +46,7 @@ bool InvoiceBST::insert(const Invoice& inv) {
     count++;
     return true;
 }
+
 bool InvoiceBST::search(const string& invoiceID, Invoice& result) const {
     Node* current = root;
 
@@ -63,11 +65,12 @@ bool InvoiceBST::search(const string& invoiceID, Invoice& result) const {
 
     return false;
 }
+
 bool InvoiceBST::remove(const string& invoiceID) {
     Node** current = &root;
+
     while (*current != nullptr &&
            (*current)->data.invoiceID != invoiceID) {
-
         if (invoiceID < (*current)->data.invoiceID) {
             current = &((*current)->left);
         }
@@ -75,14 +78,15 @@ bool InvoiceBST::remove(const string& invoiceID) {
             current = &((*current)->right);
         }
     }
+
     if (*current == nullptr) {
         return false;
     }
 
     Node* nodeToDelete = *current;
+
     if (nodeToDelete->left == nullptr &&
         nodeToDelete->right == nullptr) {
-
         *current = nullptr;
     }
     else if (nodeToDelete->left == nullptr) {
@@ -112,6 +116,7 @@ bool InvoiceBST::remove(const string& invoiceID) {
     count--;
     return true;
 }
+
 void InvoiceBST::inorder() const {
     if (root == nullptr) {
         std::cout << "No invoices.\n";
@@ -121,6 +126,7 @@ void InvoiceBST::inorder() const {
     printInvoiceTableHeader();
     inorderRec(root);
 }
+
 void InvoiceBST::preorder() const {
     if (root == nullptr) {
         std::cout << "No invoices.\n";
@@ -130,6 +136,7 @@ void InvoiceBST::preorder() const {
     printInvoiceTableHeader();
     preorderRec(root);
 }
+
 void InvoiceBST::postorder() const {
     if (root == nullptr) {
         std::cout << "No invoices.\n";
@@ -139,9 +146,11 @@ void InvoiceBST::postorder() const {
     printInvoiceTableHeader();
     postorderRec(root);
 }
+
 int InvoiceBST::size() const {
     return count;
 }
+
 int InvoiceBST::toArray(Invoice arr[], int capacity) const {
     if (capacity <= 0 || arr == nullptr) {
         return 0;
@@ -152,6 +161,7 @@ int InvoiceBST::toArray(Invoice arr[], int capacity) const {
 
     return index;
 }
+
 void InvoiceBST::destroy(Node* node) {
     if (node == nullptr) {
         return;
@@ -162,6 +172,7 @@ void InvoiceBST::destroy(Node* node) {
 
     delete node;
 }
+
 void InvoiceBST::inorderRec(Node* node) const {
     if (node == nullptr) {
         return;
@@ -171,6 +182,7 @@ void InvoiceBST::inorderRec(Node* node) const {
     printInvoiceRow(node->data);
     inorderRec(node->right);
 }
+
 void InvoiceBST::preorderRec(Node* node) const {
     if (node == nullptr) {
         return;
@@ -180,6 +192,7 @@ void InvoiceBST::preorderRec(Node* node) const {
     preorderRec(node->left);
     preorderRec(node->right);
 }
+
 void InvoiceBST::postorderRec(Node* node) const {
     if (node == nullptr) {
         return;
@@ -189,12 +202,8 @@ void InvoiceBST::postorderRec(Node* node) const {
     postorderRec(node->right);
     printInvoiceRow(node->data);
 }
-void InvoiceBST::toArrayRec(
-    Node* node,
-    Invoice arr[],
-    int capacity,
-    int& index
-) const {
+
+void InvoiceBST::toArrayRec(Node* node, Invoice arr[], int capacity, int& index) const {
     if (node == nullptr || index >= capacity) {
         return;
     }
@@ -208,4 +217,3 @@ void InvoiceBST::toArrayRec(
 
     toArrayRec(node->right, arr, capacity, index);
 }
-
