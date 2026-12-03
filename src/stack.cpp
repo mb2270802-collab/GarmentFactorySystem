@@ -1,11 +1,10 @@
-// stack.cpp - Manual linked-node Stack of Invoice snapshots (LIFO) for Undo.
 #include "../include/stack.h"
 
 Stack::Stack() : topNode(nullptr), count(0) {}
 
 Stack::~Stack() {
     while (topNode != nullptr) {
-        Node* next = topNode->next;   // save next before deleting
+        Node* next = topNode->next;
         delete topNode;
         topNode = next;
     }
@@ -13,26 +12,34 @@ Stack::~Stack() {
 }
 
 void Stack::push(const Invoice& inv) {
-    topNode = new Node{inv, topNode};   // full copy of all fields; topNode changes only if new succeeds
+    topNode = new Node{inv, topNode};
     ++count;
 }
 
 bool Stack::pop(Invoice& out) {
-    if (topNode == nullptr) return false;
-    Node* old = topNode;
-    out = old->data;
-    topNode = old->next;
-    delete old;
+    if (topNode == nullptr) {
+        return false;
+    }
+    Node* top = topNode;
+    out = top->data;
+    topNode = top->next;
+    delete top;
     --count;
     return true;
 }
 
 bool Stack::peek(Invoice& out) const {
-    if (topNode == nullptr) return false;
+    if (topNode == nullptr) {
+        return false;
+    }
     out = topNode->data;
     return true;
 }
 
-bool Stack::isEmpty() const { return topNode == nullptr; }
+bool Stack::isEmpty() const {
+    return topNode == nullptr;
+}
 
-int Stack::size() const { return count; }
+int Stack::size() const {
+    return count;
+}
