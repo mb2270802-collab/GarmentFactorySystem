@@ -1,4 +1,3 @@
-
 #include "test_utils.h"
 #include "../include/linkedlist.h"
 
@@ -8,7 +7,6 @@
 
 using namespace std;
 
-// Helper function to create a Supplier
 Supplier createSupplier(string id, string name, string phone) {
     Supplier s;
 
@@ -19,7 +17,6 @@ Supplier createSupplier(string id, string name, string phone) {
     return s;
 }
 
-// Helper function to capture display output
 string captureDisplay(SupplierList& list) {
     ostringstream output;
     streambuf* oldCout = cout.rdbuf(output.rdbuf());
@@ -35,14 +32,12 @@ int main() {
     SupplierList list;
     Supplier result;
 
-    // LL-01: Empty list
     CHECK(list.isEmpty() == true, "LL-01: Empty list");
     CHECK(list.size() == 0, "LL-01: Empty size");
     CHECK(list.search("SUP-01", result) == false, "LL-01: Search empty list");
     CHECK(list.remove("SUP-01") == false, "LL-01: Remove from empty list");
 
 
-    // LL-02: Insert one supplier
     Supplier s1 = createSupplier(
         "SUP-01", "Ahmed", "01011111111"
     );
@@ -57,7 +52,6 @@ int main() {
     CHECK(result.phone == "01011111111", "LL-02: Check supplier phone");
 
 
-    // LL-03: Duplicate ID
     Supplier duplicate = createSupplier(
         "SUP-01", "Mohamed", "01022222222"
     );
@@ -66,32 +60,28 @@ int main() {
     CHECK(list.size() == 1, "LL-03: Size unchanged");
 
 
-    // LL-04: Search for missing supplier
     result.supplierID = "UNCHANGED";
 
     CHECK(list.search("SUP-99", result) == false, "LL-04: Search missing supplier");
     CHECK(result.supplierID == "UNCHANGED", "LL-04: Result unchanged");
 
 
-    // Insert second supplier
     Supplier s2 = createSupplier(
         "SUP-02", "Mariam", "01033333333"
     );
 
-    CHECK(list.insert(s2) == true, "Insert second supplier");
-    CHECK(list.size() == 2, "Check size after second insert");
+    CHECK(list.insert(s2) == true, "LL-05 setup: Insert second supplier");
+    CHECK(list.size() == 2, "LL-05 setup: Check size after second insert");
 
 
-    // Insert third supplier
     Supplier s3 = createSupplier(
         "SUP-03", "Sara", "01044444444"
     );
 
-    CHECK(list.insert(s3) == true, "Insert third supplier");
-    CHECK(list.size() == 3, "Check size after third insert");
+    CHECK(list.insert(s3) == true, "LL-05 setup: Insert third supplier");
+    CHECK(list.size() == 3, "LL-05 setup: Check size after third insert");
 
 
-    // LL-05: Remove HEAD
     CHECK(list.remove("SUP-01") == true, "LL-05: Remove head");
     CHECK(list.size() == 2, "LL-05: Check size");
     CHECK(list.search("SUP-01", result) == false, "LL-05: Head removed");
@@ -99,14 +89,12 @@ int main() {
     CHECK(list.search("SUP-03", result) == true, "LL-05: Third supplier exists");
 
 
-    // LL-06: Remove MIDDLE
     CHECK(list.remove("SUP-02") == true, "LL-06: Remove middle");
     CHECK(list.size() == 1, "LL-06: Check size");
     CHECK(list.search("SUP-02", result) == false, "LL-06: Middle removed");
     CHECK(list.search("SUP-03", result) == true, "LL-06: Remaining supplier exists");
 
 
-    // LL-07: Remove TAIL, then insert D
     SupplierList tailList;
 
     CHECK(tailList.insert(createSupplier("A", "Alpha", "111")) == true,
@@ -137,7 +125,6 @@ int main() {
           "LL-07: Check supplier order");
 
 
-    // LL-08: Remove the ONLY node, then insert again (fresh list)
     SupplierList singleList;
 
     CHECK(singleList.insert(createSupplier("SUP-10", "Single", "01077777777")) == true,
@@ -156,7 +143,6 @@ int main() {
           "LL-08: Search finds the reinserted supplier");
 
 
-    // Setup for LL-09 and LL-10: remove the tail of a 2-node list, then insert again
     Supplier s4 = createSupplier(
         "SUP-04", "Omar", "01055555555"
     );
@@ -178,13 +164,11 @@ int main() {
     CHECK(list.search("SUP-05", result) == true, "LL-09 setup: Search reinserted supplier");
 
 
-    // LL-09: Remove missing supplier
     CHECK(list.remove("SUP-99") == false, "LL-09: Remove missing supplier");
     CHECK(list.size() == 2, "LL-09: Size unchanged");
     CHECK(list.search("SUP-05", result) == true, "LL-09: Existing supplier remains");
 
 
-    // LL-10: Display Verification
     string displayOutput = captureDisplay(list);
 
     CHECK(displayOutput.find("SUP-03") != string::npos,
@@ -208,7 +192,6 @@ int main() {
           "LL-10: Check empty list display");
 
 
-    // LL-11: Remove Tail Then Insert Regression Test
     SupplierList regressionList;
 
     CHECK(regressionList.insert(createSupplier("A", "Alpha", "111")) == true,

@@ -69,7 +69,7 @@ int main() {
     {
         Queue q;
         q.enqueue("INV-001"); q.enqueue("INV-002"); q.enqueue("INV-003");
-        int n = q.size();
+        const int n = q.size();
         string id;
         bool rotated = true;
         for (int i = 0; i < n; ++i) {

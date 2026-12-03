@@ -1,6 +1,3 @@
-// bst_tests.cpp  -  OWNER: Mohra Adel (Binary Search Tree / InvoiceBST)
-// Case IDs match tests/TEST_CASES.md (record the actual result there).
-// Compile command: see tests/README.md
 #include "test_utils.h"
 #include "../include/bst.h"
 #include <cmath>
@@ -21,19 +18,16 @@ static bool sameInv(const Invoice& a, const Invoice& b) {
            std::fabs(a.remainingAmount - b.remainingAmount) < 1e-9 && a.date == b.date;
 }
 
-// "INV-007" for i = 7 (i must be 1..999).
 static std::string idOf(int i) {
     std::ostringstream os;
     os << "INV-" << (i < 100 ? "0" : "") << (i < 10 ? "0" : "") << i;
     return os.str();
 }
 
-// Inserts INV-<n> for each number in nums (with values derived from n).
 static void insertAll(InvoiceBST& t, const int nums[], int count) {
     for (int i = 0; i < count; ++i) t.insert(makeInv(idOf(nums[i]), nums[i] * 100.0, nums[i] * 10.0));
 }
 
-// The invoice IDs in the order they appear in text, as "INV-001,INV-002,".
 static std::string idsInOrder(const std::string& text) {
     std::string result;
     for (std::string::size_type p = text.find("INV-"); p != std::string::npos; p = text.find("INV-", p + 4)) {
@@ -42,7 +36,6 @@ static std::string idsInOrder(const std::string& text) {
     return result;
 }
 
-// Prints one traversal (0 = inorder, 1 = preorder, 2 = postorder) into a string.
 static std::string capture(const InvoiceBST& t, int which) {
     std::ostringstream buf;
     std::streambuf* old = std::cout.rdbuf(buf.rdbuf());
@@ -51,9 +44,8 @@ static std::string capture(const InvoiceBST& t, int which) {
     return buf.str();
 }
 
-// Copies the tree with toArray and returns the IDs as "INV-001,INV-002,".
 static std::string arrayIds(const InvoiceBST& t) {
-    int n = t.size();
+    const int n = t.size();
     if (n <= 0) return "";
     Invoice* arr = new Invoice[n];
     int got = t.toArray(arr, n);
@@ -67,7 +59,6 @@ int main() {
     std::cout << "=== bst_tests ===\n";
     const Invoice SENTINEL = makeInv("UNCHANGED", 1, 0);
 
-    // BS-01 [Empty/Invalid] search INV-999 on an empty tree, then on a tree with 3 invoices
     {
         InvoiceBST t;
         Invoice out = SENTINEL;
@@ -78,7 +69,6 @@ int main() {
         CHECK(t.size() == 3, "BS-01 size 3");
     }
 
-    // BS-02 [Invalid] insert INV-001 twice
     {
         InvoiceBST t;
         Invoice a = makeInv("INV-001", 1000, 0), other = makeInv("INV-001", 5, 5), out;
@@ -87,7 +77,6 @@ int main() {
         CHECK(t.size() == 1 && t.search("INV-001", out) && sameInv(out, a), "BS-02 size stays 1, original kept");
     }
 
-    // BS-03 [Single] root-only tree: insert INV-001; remove INV-001
     {
         InvoiceBST t;
         Invoice out = SENTINEL;
@@ -98,14 +87,8 @@ int main() {
         CHECK(t.insert(makeInv("INV-002", 1, 0)) && t.size() == 1, "BS-03 tree usable again after becoming empty");
     }
 
-    // Tree used by BS-04..BS-07:        INV-050
-    //                                  /        \.
-    //                             INV-030      INV-070
-    //                             /     \           \.
-    //                        INV-020  INV-040      INV-080
     const int base[] = {50, 30, 70, 20, 40, 80};
 
-    // BS-04 [Boundary] remove a LEAF (INV-020)
     {
         InvoiceBST t; insertAll(t, base, 6);
         Invoice out;
@@ -114,7 +97,6 @@ int main() {
         CHECK(arrayIds(t) == "INV-030,INV-040,INV-050,INV-070,INV-080,", "BS-04 others found, inorder still sorted");
     }
 
-    // BS-05 [Boundary] remove a node with ONE child (INV-070 has only right child INV-080)
     {
         InvoiceBST t; insertAll(t, base, 6);
         Invoice out;
@@ -123,7 +105,6 @@ int main() {
         CHECK(arrayIds(t) == "INV-020,INV-030,INV-040,INV-050,INV-080,", "BS-05 inorder still sorted");
     }
 
-    // BS-06 [Boundary] remove a node with TWO children (INV-030: successor INV-040 is a leaf)
     {
         InvoiceBST t; insertAll(t, base, 6);
         CHECK(t.remove("INV-030") && t.size() == 5, "BS-06 remove two-child node true, size 5");
@@ -132,7 +113,6 @@ int main() {
               "BS-06 replaced by inorder successor INV-040 (preorder 50,40,20,70,80)");
     }
 
-    // BS-07 [Boundary] remove the ROOT of a 5-node tree
     {
         InvoiceBST t;
         const int five[] = {50, 30, 70, 20, 80};
@@ -144,7 +124,6 @@ int main() {
         CHECK(arrayIds(t) == "INV-020,INV-030,INV-070,INV-080,", "BS-07 inorder still sorted");
     }
 
-    // BS-08 [Normal] insert INV-003, INV-001, INV-002; toArray -> sorted by ID, full records
     {
         InvoiceBST t;
         const int nums[] = {3, 1, 2};
@@ -156,7 +135,6 @@ int main() {
         CHECK(sameInv(arr[1], makeInv("INV-002", 200, 20)), "BS-08 copied records keep every field");
     }
 
-    // BS-09 [Boundary] toArray with capacity smaller than size()
     {
         InvoiceBST t;
         const int nums[] = {3, 1, 2, 5, 4};
@@ -170,7 +148,6 @@ int main() {
         CHECK(t.size() == 5, "BS-09 tree unchanged (size 5)");
     }
 
-    // BS-10 [Normal] insert INV-002, INV-001, INV-003; print the three traversals
     {
         InvoiceBST t;
         const int nums[] = {2, 1, 3};
@@ -184,7 +161,6 @@ int main() {
         CHECK(idsInOrder(capture(big, 2)) == "INV-020,INV-040,INV-030,INV-080,INV-070,INV-050,", "BS-10 postorder of the 6-node tree");
     }
 
-    // BS-11 [Boundary] insert INV-001..INV-010 in increasing order (chain)
     {
         InvoiceBST t;
         bool ok = true;
@@ -196,7 +172,6 @@ int main() {
         CHECK(idsInOrder(capture(t, 1)) == idsInOrder(capture(t, 0)), "BS-11 chain: preorder equals inorder (every node goes right)");
     }
 
-    // BS-12 [Invalid] removing a nonexistent ID changes nothing
     {
         InvoiceBST t; insertAll(t, base, 6);
         CHECK(!t.remove("INV-999") && !t.remove("INV-045") && !t.remove(""), "BS-12 remove of missing IDs returns false");
@@ -209,7 +184,6 @@ int main() {
         CHECK(idsInOrder(capture(t, 1)) == "INV-050,INV-030,INV-020,INV-040,INV-070,INV-080,", "BS-12 shape unchanged (same preorder)");
     }
 
-    // BS-13 [Boundary] toArray with capacity 0 and negative capacity -> copies nothing, returns 0
     {
         InvoiceBST t; insertAll(t, base, 6);
         Invoice arr[2];
@@ -220,7 +194,6 @@ int main() {
         CHECK(t.size() == 6, "BS-13 tree unchanged");
     }
 
-    // BS-14 [Empty] traversals and toArray on an empty tree
     {
         InvoiceBST t;
         std::string in = capture(t, 0), pre = capture(t, 1), post = capture(t, 2);
@@ -233,8 +206,6 @@ int main() {
         CHECK(t.size() == 0, "BS-14 size 0");
     }
 
-    // BS-15 [Boundary] two children where the inorder successor is the IMMEDIATE right child
-    // Tree: INV-050 / INV-030 (left) / INV-070 (right, no left child) / INV-080
     {
         InvoiceBST t;
         const int nums[] = {50, 30, 70, 80};
