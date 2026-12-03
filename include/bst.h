@@ -1,3 +1,4 @@
+
 // =====================================================================
 //  bst.h  -  Manual Binary Search Tree of Invoices (key = invoiceID)
 //  OWNER: Mohra Adel (InvoiceBST)    Branch: feature/bst
@@ -24,8 +25,7 @@
 #define BST_H
 
 #include "models.h"
-
-class InvoiceBST {
+struct InvoiceBST {
 public:
     InvoiceBST();                  // creates an empty tree
     ~InvoiceBST();                 // frees every node (post-order delete)
@@ -67,6 +67,8 @@ public:
 
     // Copies the invoices in INORDER (sorted by ID) into arr[0..capacity-1].
     // Returns how many were copied (never more than capacity).
+    // capacity <= 0 -> copies nothing, does not touch arr, returns 0
+    // (clarification H1 in docs/DESIGN_DECISIONS.md; tested by BS-13).
     // Usage by InvoiceManager:
     //     int n = bst.size();
     //     Invoice* arr = new Invoice[n];
