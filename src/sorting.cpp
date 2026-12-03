@@ -37,7 +37,7 @@ static void mergeSort(Invoice arr[], Invoice temp[], int left, int right) {
     if (right - left <= 1) {
         return;
     }
-    int mid = (left + right) / 2;
+    int mid = left + (right - left) / 2;
     mergeSort(arr, temp, left, mid);
     mergeSort(arr, temp, mid, right);
     merge(arr, temp, left, mid, right);
@@ -48,6 +48,13 @@ void mergeSortByRemaining(Invoice arr[], int n) {
         return;
     }
     Invoice* temp = new Invoice[n];
-    mergeSort(arr, temp, 0, n);
+
+    try {
+        mergeSort(arr, temp, 0, n);
+    } catch (...) {
+        delete[] temp;
+        throw;
+    }
+
     delete[] temp;
 }
