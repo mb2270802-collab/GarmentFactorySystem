@@ -1,14 +1,3 @@
-// integration_tests.cpp  -  OWNER: Mostafa Mohamed (InvoiceManager Part A: invoices, validation, Undo)
-// Case IDs match tests/TEST_CASES.md (record the actual result there).
-// Compile command: see tests/README.md (links BOTH manager parts and all modules).
-//
-// How the tests observe state through the PUBLIC interface only:
-//  - Queue order : pendingOrder() reads showPendingInvoices() (Part B) - the IDs printed
-//                  after the "Next to process: <ID>" line. Empty queue -> "".
-//  - Undo stack  : there is no public size(). "Undo stack unchanged" is proved by behavior:
-//                  the next undoLastCorrection() must undo the last SUCCESSFUL change
-//                  (or return false when there was none).
-// Cross-part: cases that call Part B functions are marked [needs Part B] below.
 #include "test_utils.h"
 #include "../include/invoice_manager.h"
 #include <cmath>
@@ -37,7 +26,6 @@ static bool sameInv(const Invoice& a, const Invoice& b) {
 
 static bool notFound(const InvoiceManager& m, const std::string& id) { return m.findInvoice(id).invoiceID.empty(); }
 
-// Queue order as "INV-001,INV-002," read from showPendingInvoices() [needs Part B].
 static std::string pendingOrder(InvoiceManager& m) {
     std::ostringstream buf;
     std::streambuf* old = std::cout.rdbuf(buf.rdbuf());
@@ -62,7 +50,6 @@ static bool receiptEmpty(const InvoiceManager& m) {
 int main() {
     std::cout << "=== integration_tests (InvoiceManager Part A) ===\n";
 
-    // IM-01 [Invalid] add with total = -100
     {
         InvoiceManager m;
         CHECK(!m.addInvoice(sales("INV-001", -100, 0)), "IM-01 negative total rejected");
@@ -70,19 +57,16 @@ int main() {
         CHECK(!m.getLastMessage().empty(), "IM-01 message explains the rejection");
     }
 
-    // IM-02 [Invalid] add with paid = -1
     {
         InvoiceManager m;
         CHECK(!m.addInvoice(sales("INV-001", 1000, -1)) && notFound(m, "INV-001"), "IM-02 negative paid rejected, nothing stored");
     }
 
-    // IM-03 [Invalid] add with paid 6000 > total 5000
     {
         InvoiceManager m;
         CHECK(!m.addInvoice(sales("INV-001", 5000, 6000)) && notFound(m, "INV-001"), "IM-03 paid > total rejected, nothing stored");
     }
 
-    // IM-04 [Invalid] add INV-001 twice
     {
         InvoiceManager m;
         Invoice first = sales("INV-001", 1000, 0);
@@ -92,7 +76,6 @@ int main() {
         CHECK(sameInv(m.findInvoice("INV-001"), stored), "IM-04 the first invoice is kept unchanged");
     }
 
-    // IM-05 [Invalid] malformed IDs: INV-1, INV-0001, ABC-001, INV-01A (and empty)
     {
         InvoiceManager m;
         const char* bad[] = {"INV-1", "INV-0001", "ABC-001", "INV-01A", ""};
@@ -103,14 +86,12 @@ int main() {
         CHECK(m.addInvoice(sales("INV-999", 1, 0)), "IM-05 boundary ID INV-999 accepted");
     }
 
-    // IM-06 [Invalid] add PURCHASE with partyID SUP-99 (not registered)
     {
         InvoiceManager m;
         CHECK(!m.addInvoice(inv("INV-001", TYPE_PURCHASE, "SUP-99", 1000, 0)), "IM-06 PURCHASE with unknown supplier rejected");
         CHECK(notFound(m, "INV-001"), "IM-06 nothing stored");
     }
 
-    // IM-07 [Invalid] add with date 2026/11/20 or empty
     {
         InvoiceManager m;
         CHECK(!m.addInvoice(inv("INV-001", TYPE_SALES, "CUST-01", 1000, 0, "2026/11/20")), "IM-07 date 2026/11/20 rejected");
@@ -120,7 +101,6 @@ int main() {
         CHECK(notFound(m, "INV-001") && notFound(m, "INV-002") && notFound(m, "INV-003") && notFound(m, "INV-004"), "IM-07 none stored");
     }
 
-    // IM-08 [Normal] total 12000, paid 5000, remaining typed as 1 -> stored remaining 7000
     {
         InvoiceManager m;
         Invoice x = sales("INV-001", 12000, 5000);
@@ -131,7 +111,6 @@ int main() {
         CHECK(near(s.totalAmount, 12000) && near(s.paidAmount, 5000) && s.date == "2026-11-20", "IM-08 other fields stored as given");
     }
 
-    // IM-09 [Normal] unpaid INV-001 is pending, fully paid INV-002 is not [needs Part B]
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-001", 12000, 5000));
@@ -139,7 +118,6 @@ int main() {
         CHECK(pendingOrder(m) == "INV-001,", "IM-09 queue holds only the unpaid INV-001");
     }
 
-    // IM-10 [Invalid] edit with identical values -> 'No changes'; undo stack unchanged
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-001", 12000, 5000));
@@ -153,7 +131,6 @@ int main() {
         CHECK(!m.undoLastCorrection(), "IM-10 stack empty afterwards (add is not undoable)");
     }
 
-    // IM-11 [Normal] edit total 12000 -> 15000; undo
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-001", 12000, 5000));
@@ -166,7 +143,6 @@ int main() {
         CHECK(sameInv(m.findInvoice("INV-001"), before), "IM-11 after undo: total 12000, remaining 7000 again");
     }
 
-    // IM-12 [Integration] edit INV-001 paid -> 12000 (Paid); then undo [needs Part B for the queue view]
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-001", 12000, 5000));
@@ -178,7 +154,6 @@ int main() {
         CHECK(pendingOrder(m) == "INV-002,INV-001,", "IM-12 undo: back in the queue at the REAR");
     }
 
-    // IM-13 [Invalid] delete an invoice with remaining > 0
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-001", 12000, 5000));
@@ -189,7 +164,6 @@ int main() {
         CHECK(!m.undoLastCorrection(), "IM-13 no undo record was left");
     }
 
-    // IM-14 [Normal] delete a Paid invoice
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-002", 3000, 3000));
@@ -198,7 +172,6 @@ int main() {
         CHECK(pendingOrder(m) == "", "IM-14 not in the queue [needs Part B]");
     }
 
-    // IM-15 [Integration] delete Paid INV-002; undo -> restored with the same values
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-002", 3000, 3000));
@@ -209,7 +182,6 @@ int main() {
         CHECK(pendingOrder(m) == "", "IM-15 restored Paid invoice stays out of the queue [needs Part B]");
     }
 
-    // IM-16 [Invalid] delete INV-999 (missing); undo stack unchanged
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-001", 12000, 5000));
@@ -220,7 +192,6 @@ int main() {
         CHECK(!m.undoLastCorrection(), "IM-16 nothing else on the stack");
     }
 
-    // IM-17 [Empty] delete / undo / process on an empty system [process needs Part B]
     {
         InvoiceManager m;
         CHECK(!m.deleteInvoice("INV-001") && !m.getLastMessage().empty(), "IM-17 delete on empty system: false + message");
@@ -229,7 +200,6 @@ int main() {
         CHECK(notFound(m, "INV-001"), "IM-17 find on empty system: empty ID");
     }
 
-    // IM-28 [Empty] undo with nothing to undo (adds are not undoable)
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-001", 1000, 0));
@@ -238,7 +208,6 @@ int main() {
         CHECK(!notFound(m, "INV-001"), "IM-28 existing invoice untouched");
     }
 
-    // IM-36 [Invalid] correction paidAmount 13000 on total 12000, and paidAmount -1
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-001", 12000, 5000));
@@ -253,7 +222,6 @@ int main() {
         CHECK(!m.undoLastCorrection(), "IM-36 undo stack unchanged (still empty)");
     }
 
-    // IM-37 [Normal] correction paidAmount 5000 -> 8000 on total 12000 [receipt check needs Part B]
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-001", 12000, 5000));
@@ -263,7 +231,6 @@ int main() {
         CHECK(m.undoLastCorrection() && !m.undoLastCorrection(), "IM-37 exactly one undo record");
     }
 
-    // IM-38 [Integration] correct a Paid invoice: paidAmount 12000 -> 10000 [needs Part B for the queue view]
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-001", 12000, 12000));
@@ -275,7 +242,6 @@ int main() {
         CHECK(pendingOrder(m) == "INV-002,", "IM-38 undo removes it from the queue");
     }
 
-    // IM-42 [Invalid] IDs are unique across PURCHASE and SALES [addSupplier needs Part B]
     {
         InvoiceManager m;
         CHECK(m.addSupplier(sup("SUP-01")), "IM-42 setup: supplier SUP-01 registered");
@@ -287,7 +253,6 @@ int main() {
               "IM-42 SALES with a PURCHASE ID rejected, PURCHASE kept");
     }
 
-    // IM-43 [Boundary] money rounding to 2 decimals and MONEY_EPS
     {
         InvoiceManager m;
         CHECK(m.addInvoice(sales("INV-001", 100.004, 0)), "IM-43 total 100.004 accepted");
@@ -303,7 +268,6 @@ int main() {
         CHECK(pendingOrder(m) == "INV-001,INV-003,", "IM-43 INV-002 (Paid) not queued, INV-003 (0.01) queued [needs Part B]");
     }
 
-    // IM-44 [Integration] edit an unpaid invoice already in the queue: its position does not change [needs Part B]
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-001", 1000, 0));
@@ -314,27 +278,25 @@ int main() {
         CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-44 queue order unchanged: INV-002 stays in the middle");
     }
 
-    // IM-49 [Integration] syncPending: the four approved cases, through the public API [needs Part B]
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-001", 1000, 0));
         m.addInvoice(sales("INV-002", 2000, 0));
         m.addInvoice(sales("INV-003", 3000, 0));
-        m.addInvoice(sales("INV-004", 4000, 0));                       // case 1: unpaid + absent -> rear
+        m.addInvoice(sales("INV-004", 4000, 0));
         CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,INV-004,", "IM-49 case 1: unpaid and absent -> enqueued at the rear");
-        Invoice e = m.findInvoice("INV-002"); e.date = "2026-11-21";  // case 2: unpaid + present -> stays
+        Invoice e = m.findInvoice("INV-002"); e.date = "2026-11-21";
         m.editInvoice(e);
         CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,INV-004,", "IM-49 case 2: unpaid and present -> same position");
-        e = m.findInvoice("INV-002"); e.paidAmount = 2000;            // case 3: paid + present -> removed
+        e = m.findInvoice("INV-002"); e.paidAmount = 2000;
         m.editInvoice(e);
         CHECK(pendingOrder(m) == "INV-001,INV-003,INV-004,", "IM-49 case 3: paid and present -> removed, others keep order");
-        m.addInvoice(sales("INV-005", 500, 500));                      // case 4: paid + absent -> nothing
+        m.addInvoice(sales("INV-005", 500, 500));
         e = m.findInvoice("INV-005"); e.date = "2026-11-22";
         m.editInvoice(e);
         CHECK(pendingOrder(m) == "INV-001,INV-003,INV-004,", "IM-49 case 4: paid and absent -> queue unchanged");
     }
 
-    // IM-50 [Integration] several consecutive Undo operations follow LIFO
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-001", 1000, 0));
@@ -349,7 +311,6 @@ int main() {
         CHECK(!m.undoLastCorrection() && near(m.findInvoice("INV-001").totalAmount, 1000), "IM-50 undo 4 -> nothing to undo");
     }
 
-    // IM-51 [Integration] Undo of an edit restores the values and moves an unpaid invoice to the REAR (F5) [needs Part B]
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-001", 1000, 0));

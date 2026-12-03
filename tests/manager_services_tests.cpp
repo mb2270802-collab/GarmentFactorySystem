@@ -1,14 +1,3 @@
-// manager_services_tests.cpp  -  OWNER: Hala Mohamed (InvoiceManager Part B: payments, suppliers, views, reports)
-// Case IDs match tests/TEST_CASES.md (record the actual result there).
-// Compile command: see tests/README.md (links BOTH manager parts and all modules).
-//
-// How the tests observe state through the PUBLIC interface only:
-//  - Queue order : pendingOrder() reads showPendingInvoices() - the IDs printed after the
-//                  "Next to process: <ID>" line. Empty queue -> "".
-//  - Undo stack  : no public size(). "Undo stack unchanged" is proved by behavior: the next
-//                  undoLastCorrection() must undo the last SUCCESSFUL change (or return false).
-// Cross-part: every case uses addInvoice (Part A) for setup; IM-26, IM-30, IM-40, IM-41,
-// IM-46 and IM-48 also use undoLastCorrection / editInvoice (Part A).
 #include "test_utils.h"
 #include "../include/invoice_manager.h"
 #include <cmath>
@@ -48,7 +37,6 @@ static bool receiptEmpty(const InvoiceManager& m) {
     return r.invoiceID.empty() && near(r.amountReceived, 0) && near(r.amountApplied, 0) && near(r.changeReturned, 0);
 }
 
-// --- output capture (std::cout redirected into a string) ---
 static std::ostringstream g_buf;
 static std::streambuf* g_old = 0;
 static void capStart() { g_buf.str(""); g_buf.clear(); g_old = std::cout.rdbuf(g_buf.rdbuf()); }
@@ -61,7 +49,6 @@ static std::string idsFrom(const std::string& text, std::string::size_type from)
     return result;
 }
 
-// Queue order as "INV-001,INV-002," read from showPendingInvoices().
 static std::string pendingOrder(InvoiceManager& m) {
     capStart(); m.showPendingInvoices(); std::string text = capStop();
     std::string::size_type p = text.find("Next to process:");
@@ -72,7 +59,6 @@ static std::string pendingOrder(InvoiceManager& m) {
 
 static bool has(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
 
-// A (12000/5000 -> balance 7000) and B (4000/0) as SALES; queue A,B.
 static void setupAB(InvoiceManager& m) {
     m.addInvoice(sales("INV-001", 12000, 5000));
     m.addInvoice(sales("INV-002", 4000, 0));
@@ -81,7 +67,6 @@ static void setupAB(InvoiceManager& m) {
 int main() {
     std::cout << "=== manager_services_tests (InvoiceManager Part B) ===\n";
 
-    // IM-18 [Empty] processPendingInvoice with an empty queue
     {
         InvoiceManager m;
         CHECK(m.nextPendingInvoice().invoiceID.empty(), "IM-18 nextPendingInvoice on empty queue: empty ID");
@@ -89,7 +74,6 @@ int main() {
         CHECK(receiptEmpty(m) && !m.getLastMessage().empty(), "IM-18 lastReceipt unchanged; message set");
     }
 
-    // IM-19 [Invalid] pay amount 0 (cash) -> rejected; nothing changes
     {
         InvoiceManager m; setupAB(m);
         Invoice a = m.findInvoice("INV-001");
@@ -100,7 +84,6 @@ int main() {
         CHECK(!m.undoLastCorrection(), "IM-19 no undo record left");
     }
 
-    // IM-20 [Invalid] pay amount -50 (electronic) -> rejected; nothing changes
     {
         InvoiceManager m; setupAB(m);
         Invoice a = m.findInvoice("INV-001");
@@ -109,7 +92,6 @@ int main() {
         CHECK(receiptEmpty(m) && !m.undoLastCorrection(), "IM-20 receipt and undo stack unchanged");
     }
 
-    // IM-21 [Invalid] electronic 8000 on balance 7000 -> rejected (atomic)
     {
         InvoiceManager m; setupAB(m);
         Invoice a = m.findInvoice("INV-001");
@@ -118,7 +100,6 @@ int main() {
         CHECK(receiptEmpty(m) && !m.undoLastCorrection(), "IM-21 receipt and undo stack unchanged");
     }
 
-    // IM-22 [Normal] cash 2000 on balance 7000
     {
         InvoiceManager m; setupAB(m);
         CHECK(m.processPendingInvoice(2000, PAYMENT_CASH), "IM-22 cash 2000 accepted");
@@ -130,7 +111,6 @@ int main() {
         CHECK(m.undoLastCorrection() && !m.undoLastCorrection(), "IM-22 exactly one undo record");
     }
 
-    // IM-23 [Normal] electronic 2000 on balance 7000
     {
         InvoiceManager m; setupAB(m);
         CHECK(m.processPendingInvoice(2000, PAYMENT_ELECTRONIC), "IM-23 electronic 2000 accepted");
@@ -139,7 +119,6 @@ int main() {
         CHECK(pendingOrder(m) == "INV-002,INV-001,", "IM-23 moved to the rear");
     }
 
-    // IM-24 [Normal] electronic 7000 on balance 7000 -> Paid
     {
         InvoiceManager m; setupAB(m);
         CHECK(m.processPendingInvoice(7000, PAYMENT_ELECTRONIC), "IM-24 exact electronic payment accepted");
@@ -148,7 +127,6 @@ int main() {
         CHECK(m.getLastReceipt().fullyPaid, "IM-24 receipt fullyPaid = true");
     }
 
-    // IM-25 [Normal] cash 10000 on balance 7000 -> applied 7000, change 3000, Paid
     {
         InvoiceManager m; setupAB(m);
         CHECK(m.processPendingInvoice(10000, PAYMENT_CASH), "IM-25 cash overpayment accepted");
@@ -159,7 +137,6 @@ int main() {
         CHECK(pendingOrder(m) == "INV-002,", "IM-25 removed from the queue");
     }
 
-    // IM-26 [Integration] after the IM-22 payment: undo
     {
         InvoiceManager m; setupAB(m);
         Invoice before = m.findInvoice("INV-001");
@@ -172,7 +149,6 @@ int main() {
         CHECK(sameReceipt(m.getLastReceipt(), r), "IM-26 undo does not change lastReceipt");
     }
 
-    // IM-27 [Integration] INV-001 then INV-002 pending; partial payment on the front
     {
         InvoiceManager m; setupAB(m);
         CHECK(m.nextPendingInvoice().invoiceID == "INV-001", "IM-27 front is INV-001");
@@ -181,7 +157,6 @@ int main() {
         CHECK(pendingOrder(m) == "INV-002,INV-001,", "IM-27 INV-001 is now last");
     }
 
-    // IM-29 [Invalid] remove SUP-01 used by an active PURCHASE
     {
         InvoiceManager m;
         m.addSupplier(sup("SUP-01"));
@@ -190,7 +165,6 @@ int main() {
         CHECK(m.findSupplier("SUP-01").supplierID == "SUP-01", "IM-29 supplier still registered");
     }
 
-    // IM-30 [Invalid] supplier referenced only by an UNDO snapshot cannot be removed
     {
         InvoiceManager m;
         m.addSupplier(sup("SUP-01")); m.addSupplier(sup("SUP-02", "Nile Threads"));
@@ -203,7 +177,6 @@ int main() {
         CHECK(!m.undoLastCorrection(), "IM-30 undo stack size unchanged (it held exactly one snapshot)");
     }
 
-    // IM-31 [Normal] remove an unused supplier
     {
         InvoiceManager m;
         m.addSupplier(sup("SUP-01")); m.addSupplier(sup("SUP-02", "Nile Threads"));
@@ -211,19 +184,17 @@ int main() {
         CHECK(m.findSupplier("SUP-02").supplierID.empty(), "IM-31 SUP-02 no longer found");
         CHECK(m.findSupplier("SUP-01").supplierID == "SUP-01", "IM-31 SUP-01 still there");
         CHECK(!m.removeSupplier("SUP-02"), "IM-31 removing it again fails");
-        // removeSupplier inspects the undo history: afterwards the Stack must be IDENTICAL (same order)
         m.addSupplier(sup("SUP-03", "Delta Buttons"));
         m.addInvoice(sales("INV-001", 1000, 0));
         m.addInvoice(sales("INV-002", 2000, 0));
-        Invoice e1 = m.findInvoice("INV-001"); e1.totalAmount = 1100; m.editInvoice(e1);   // snapshot 1 (older)
-        Invoice e2 = m.findInvoice("INV-002"); e2.totalAmount = 2200; m.editInvoice(e2);   // snapshot 2 (newer, top)
+        Invoice e1 = m.findInvoice("INV-001"); e1.totalAmount = 1100; m.editInvoice(e1);
+        Invoice e2 = m.findInvoice("INV-002"); e2.totalAmount = 2200; m.editInvoice(e2);
         CHECK(m.removeSupplier("SUP-03"), "IM-31 unused supplier removed while 2 undo snapshots exist");
         CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-002").totalAmount, 2000) && near(m.findInvoice("INV-001").totalAmount, 1100),
               "IM-31 undo stack order kept: first undo restores the NEWER snapshot (INV-002)");
         CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").totalAmount, 1000), "IM-31 second undo restores INV-001");
     }
 
-    // IM-32 [Invalid] add supplier with duplicate ID / empty fields
     {
         InvoiceManager m;
         CHECK(m.addSupplier(sup("SUP-01")), "IM-32 first supplier accepted");
@@ -233,14 +204,13 @@ int main() {
         CHECK(!m.addSupplier(sup("", "No ID")), "IM-32 empty ID rejected");
     }
 
-    // IM-33 [Integration] Report 1 after a scenario: totals, receivables, payables, latest undo ID
     {
         InvoiceManager m;
         m.addSupplier(sup("SUP-01"));
-        m.addInvoice(sales("INV-001", 12000, 5000));                          // receivable 7000
-        m.addInvoice(sales("INV-002", 3000, 3000));                           // Paid
-        m.addInvoice(inv("INV-003", TYPE_PURCHASE, "SUP-01", 4500, 1000));    // payable 3500
-        m.processPendingInvoice(500, PAYMENT_CASH);                           // INV-001 -> 6500; undo record INV-001
+        m.addInvoice(sales("INV-001", 12000, 5000));
+        m.addInvoice(sales("INV-002", 3000, 3000));
+        m.addInvoice(inv("INV-003", TYPE_PURCHASE, "SUP-01", 4500, 1000));
+        m.processPendingInvoice(500, PAYMENT_CASH);
         capStart(); m.showReports(); std::string r = capStop();
         CHECK(has(r, "15000.00"), "IM-33 total SALES 15000.00 shown");
         CHECK(has(r, "4500.00"), "IM-33 total PURCHASE 4500.00 shown");
@@ -253,7 +223,6 @@ int main() {
               "IM-33 no empty-state messages when data exists");
     }
 
-    // IM-34 [Empty] all 4 reports on an empty system
     {
         InvoiceManager m;
         capStart(); m.showReports(); std::string r1 = capStop();
@@ -269,20 +238,18 @@ int main() {
         CHECK(!pv.empty() && !has(pv, "Next to process"), "IM-34 pending view prints an empty-queue message");
     }
 
-    // IM-35 [Algorithm] Report 4 (Merge Sort) then Report 2: the BST is untouched
     {
         InvoiceManager m;
-        m.addInvoice(sales("INV-001", 600, 100));     // balance 500
-        m.addInvoice(sales("INV-002", 9000, 0));      // balance 9000
-        m.addInvoice(sales("INV-003", 1200, 0));      // balance 1200
-        m.addInvoice(sales("INV-004", 700, 700));     // Paid (0)
+        m.addInvoice(sales("INV-001", 600, 100));
+        m.addInvoice(sales("INV-002", 9000, 0));
+        m.addInvoice(sales("INV-003", 1200, 0));
+        m.addInvoice(sales("INV-004", 700, 700));
         capStart(); m.showAlgorithmReport(); std::string r4 = capStop();
         CHECK(idsFrom(r4, 0) == "INV-002,INV-003,INV-001,INV-004,", "IM-35 Report 4: largest balance first, Paid last");
         capStart(); m.showAllInvoices(); std::string r2 = capStop();
         CHECK(idsFrom(r2, 0) == "INV-001,INV-002,INV-003,INV-004,", "IM-35 Report 2 afterwards still sorted by ID");
     }
 
-    // IM-39 [Normal] PURCHASE, balance 7000, cash 7500 -> applied 7000, change 500 (D4)
     {
         InvoiceManager m;
         m.addSupplier(sup("SUP-01"));
@@ -293,7 +260,6 @@ int main() {
         CHECK(std::fabs(m.findInvoice("INV-001").remainingAmount) < MONEY_EPS && pendingOrder(m) == "", "IM-39 Paid and out of the queue");
     }
 
-    // IM-40 [Invalid] queue A,B,C; electronic overpayment on A -> nothing changes (atomic)
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-001", 1000, 0));
@@ -306,7 +272,6 @@ int main() {
         CHECK(receiptEmpty(m) && !m.undoLastCorrection(), "IM-40 lastReceipt and undo stack unchanged");
     }
 
-    // IM-41 [Integration] after a partial payment on A (queue B,C,A): undo -> A restored, queue B,C,A
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-001", 1000, 0));
@@ -319,9 +284,8 @@ int main() {
         CHECK(pendingOrder(m) == "INV-002,INV-003,INV-001,", "IM-41 A stays at the rear (D3/F5)");
     }
 
-    // IM-45 [Normal] every PaymentReceipt field, cash and electronic
     {
-        InvoiceManager m; setupAB(m);   // A balance 7000, B balance 4000
+        InvoiceManager m; setupAB(m);
         CHECK(m.processPendingInvoice(10000, PAYMENT_CASH), "IM-45 cash 10000 on A accepted");
         const PaymentReceipt& c = m.getLastReceipt();
         CHECK(c.invoiceID == "INV-001" && c.method == PAYMENT_CASH, "IM-45 cash: invoiceID and method");
@@ -334,10 +298,9 @@ int main() {
         CHECK(near(e.remainingBefore, 4000) && near(e.remainingAfter, 2500) && !e.fullyPaid, "IM-45 electronic: before 4000, after 2500, not fully paid");
     }
 
-    // IM-46 [Invalid] a rejected payment after a successful one keeps the previous receipt
     {
         InvoiceManager m; setupAB(m);
-        m.processPendingInvoice(2000, PAYMENT_CASH);            // success: queue B, A
+        m.processPendingInvoice(2000, PAYMENT_CASH);
         PaymentReceipt saved = m.getLastReceipt();
         Invoice b = m.findInvoice("INV-002");
         CHECK(!m.processPendingInvoice(0, PAYMENT_CASH), "IM-46 amount 0 rejected");
@@ -347,7 +310,6 @@ int main() {
         CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").remainingAmount, 7000), "IM-46 next undo is the successful payment");
     }
 
-    // IM-47 [Normal] Report 3 prints the correct preorder and postorder
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-002", 200, 0));
@@ -359,13 +321,12 @@ int main() {
         CHECK(idsFrom(post, 0) == "INV-001,INV-003,INV-002,", "IM-47 postorder 001, 003, 002");
     }
 
-    // IM-48 [Integration] running every report does not change the BST, the Queue order or the Stack
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-001", 1000, 0));
         m.addInvoice(sales("INV-002", 9000, 0));
         m.addInvoice(sales("INV-003", 500, 500));
-        m.processPendingInvoice(300, PAYMENT_CASH);   // queue INV-002, INV-001; one undo record
+        m.processPendingInvoice(300, PAYMENT_CASH);
         Invoice a = m.findInvoice("INV-001"), b = m.findInvoice("INV-002"), c = m.findInvoice("INV-003");
         std::string q = pendingOrder(m);
         PaymentReceipt r = m.getLastReceipt();
