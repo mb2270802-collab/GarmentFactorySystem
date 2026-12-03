@@ -9,39 +9,38 @@ struct SupplierList {
 public:
     SupplierList();              
     ~SupplierList();               
+     bool insert(const Supplier& s);
 
-    
-    bool insert(const Supplier& s);
+     bool remove(const string& supplierID);
 
+     bool search(const string& supplierID, Supplier& result) const;
     
-    bool remove(const string& supplierID);
+     void display() const;
+     
+     int size() const;
+    
+     bool isEmpty() const;
 
+     SupplierList(const SupplierList&) = delete;    
+     SupplierList& operator=(const SupplierList&) = delete;   
     
-    bool search(const string& supplierID, Supplier& result) const;
 
-    
-    void display() const;
+     private:
+         struct Node {
+             Supplier data;
+             Node* next;
+     
+         };
+     
+         Node* head;                    
+         Node* tail;                
+         int count;
+     };
+     
+     #endif 
 
    
-    int size() const;
 
-    bool isEmpty() const;
 
    
-    SupplierList(const SupplierList&) = delete;    
-    SupplierList& operator=(const SupplierList&) = delete;   
-
-private:
-    struct Node {
-        Supplier data;
-        Node* next;
-
-    };
-
-    Node* head;                    
-    Node* tail;                
-    int count;
-};
-
-#endif 
-
+     
