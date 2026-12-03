@@ -1,21 +1,16 @@
 #include "../include/bst.h"
 #include <utility>
-
-// Constructor
 InvoiceBST::InvoiceBST() : root(nullptr), count(0) {}
-
-// Destructor
 InvoiceBST::~InvoiceBST() {
     destroy(root);
     root = nullptr;
     count = 0;
 }
 
-// Insert
-bool InvoiceBST::insert(const Invoice& inv) {
-    Node* newNode = new Node{inv, nullptr, nullptr};
 
+bool InvoiceBST::insert(const Invoice& inv) {
     if (root == nullptr) {
+        Node* newNode = new Node{inv, nullptr, nullptr};
         root = newNode;
         count++;
         return true;
@@ -34,11 +29,11 @@ bool InvoiceBST::insert(const Invoice& inv) {
             current = current->right;
         }
         else {
-
-            delete newNode;
-    return false;
+            return false;
         }
     }
+
+    Node* newNode = new Node{inv, nullptr, nullptr};
 
     if (inv.invoiceID < parent->data.invoiceID) {
         parent->left = newNode;
@@ -50,8 +45,6 @@ bool InvoiceBST::insert(const Invoice& inv) {
     count++;
     return true;
 }
-
-// Search
 bool InvoiceBST::search(const string& invoiceID, Invoice& result) const {
     Node* current = root;
 
@@ -70,12 +63,8 @@ bool InvoiceBST::search(const string& invoiceID, Invoice& result) const {
 
     return false;
 }
-
-// Remove
 bool InvoiceBST::remove(const string& invoiceID) {
     Node** current = &root;
-
-    // Find the node
     while (*current != nullptr &&
            (*current)->data.invoiceID != invoiceID) {
 
@@ -86,32 +75,22 @@ bool InvoiceBST::remove(const string& invoiceID) {
             current = &((*current)->right);
         }
     }
-
-    // ID not found
     if (*current == nullptr) {
         return false;
     }
 
     Node* nodeToDelete = *current;
-
-    // Case 1: No children (leaf)
     if (nodeToDelete->left == nullptr &&
         nodeToDelete->right == nullptr) {
 
         *current = nullptr;
     }
-
-    // Case 2: Only right child
     else if (nodeToDelete->left == nullptr) {
         *current = nodeToDelete->right;
     }
-
-    // Case 2: Only left child
     else if (nodeToDelete->right == nullptr) {
         *current = nodeToDelete->left;
     }
-
-    // Case 3: Two children
     else {
         Node** successor = &(nodeToDelete->right);
 
@@ -133,8 +112,6 @@ bool InvoiceBST::remove(const string& invoiceID) {
     count--;
     return true;
 }
-
-// Inorder traversal
 void InvoiceBST::inorder() const {
     if (root == nullptr) {
         std::cout << "No invoices.\n";
@@ -144,8 +121,6 @@ void InvoiceBST::inorder() const {
     printInvoiceTableHeader();
     inorderRec(root);
 }
-
-// Preorder traversal
 void InvoiceBST::preorder() const {
     if (root == nullptr) {
         std::cout << "No invoices.\n";
@@ -155,8 +130,6 @@ void InvoiceBST::preorder() const {
     printInvoiceTableHeader();
     preorderRec(root);
 }
-
-// Postorder traversal
 void InvoiceBST::postorder() const {
     if (root == nullptr) {
         std::cout << "No invoices.\n";
@@ -166,13 +139,9 @@ void InvoiceBST::postorder() const {
     printInvoiceTableHeader();
     postorderRec(root);
 }
-
-// Size
 int InvoiceBST::size() const {
     return count;
 }
-
-// Copy tree into array
 int InvoiceBST::toArray(Invoice arr[], int capacity) const {
     if (capacity <= 0 || arr == nullptr) {
         return 0;
@@ -183,8 +152,6 @@ int InvoiceBST::toArray(Invoice arr[], int capacity) const {
 
     return index;
 }
-
-// Destroy tree
 void InvoiceBST::destroy(Node* node) {
     if (node == nullptr) {
         return;
@@ -195,8 +162,6 @@ void InvoiceBST::destroy(Node* node) {
 
     delete node;
 }
-
-// Inorder: Left - Root - Right
 void InvoiceBST::inorderRec(Node* node) const {
     if (node == nullptr) {
         return;
@@ -206,8 +171,6 @@ void InvoiceBST::inorderRec(Node* node) const {
     printInvoiceRow(node->data);
     inorderRec(node->right);
 }
-
-// Preorder: Root - Left - Right
 void InvoiceBST::preorderRec(Node* node) const {
     if (node == nullptr) {
         return;
@@ -217,8 +180,6 @@ void InvoiceBST::preorderRec(Node* node) const {
     preorderRec(node->left);
     preorderRec(node->right);
 }
-
-// Postorder: Left - Right - Root
 void InvoiceBST::postorderRec(Node* node) const {
     if (node == nullptr) {
         return;
@@ -228,8 +189,6 @@ void InvoiceBST::postorderRec(Node* node) const {
     postorderRec(node->right);
     printInvoiceRow(node->data);
 }
-
-// Copy invoices in inorder
 void InvoiceBST::toArrayRec(
     Node* node,
     Invoice arr[],
