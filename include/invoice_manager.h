@@ -124,6 +124,9 @@ public:
     //   1) restore the invoice in the BST:
     //        invoice still in the BST -> replace it (edit / payment undo)
     //        invoice not in the BST   -> insert it  (delete undo)
+    //      Approved decision 5: if the record came from a DELETE and its ID is
+    //      now used by a NEWER invoice, reject: nothing changes, the record
+    //      stays on the Stack (see DeleteMarks in the private section).
     //   2) remove its ID from the Queue if it is present (removeFromPending);
     //      the other entries keep their relative order
     //   3) unpaid -> enqueue it at the REAR; paid -> keep it out of the Queue
@@ -133,13 +136,15 @@ public:
     // position is not restored (documented limitation). syncPending itself is
     // unchanged: on its own it leaves an unpaid+present invoice in place, which
     // is why Undo removes the target first.
+    // Undo only inspects the top record (peek) until the BST restore has
+    // succeeded, so on any rejection the record simply stays on the Stack.
     // Integrity check BEFORE changing anything: if the snapshot is a PURCHASE
-    // whose supplier no longer exists, reject, push the snapshot back, and
-    // explain. (removeSupplier is designed so this cannot happen; the check
-    // is a safety net.)
-    // Undo is atomic too (R-ATOMIC): if any step fails, restore the exact
-    // original BST, Queue order and Stack (the snapshot goes back on the
-    // Stack). Undo never changes lastReceipt.
+    // whose supplier no longer exists, reject and explain; the record stays
+    // on the Stack. (removeSupplier is designed so this cannot happen; the
+    // check is a safety net.)
+    // Undo is atomic too (R-ATOMIC): if any step fails, the BST, Queue order
+    // and Stack stay exactly as they were (the record is never consumed).
+    // Undo never changes lastReceipt.
     // Returns false if the Stack is empty ("Nothing to undo").
     bool undoLastCorrection();
 
@@ -243,14 +248,45 @@ public:
     void showAlgorithmReport() const;
 
 private:
+    // DeleteMarks (owner: Mostafa, Part A only) - approved decision 5.
+    // Records WHICH undo records were created by deleteInvoice, so Undo can
+    // refuse to restore a deleted invoice over a NEWER invoice with the same ID.
+    // One mark per live DELETE record: the undo-stack depth of that record
+    // (undoStack.size() right after its push) and a full copy of it. Marks are
+    // a LIFO subsequence of undoStack; edit and payment records have no mark.
+    // Stays synchronized because no code removes or replaces an undo record
+    // below the top (Part B's undoHistoryUsesSupplier restores the identical
+    // Stack). deleteInvoice allocates the mark BEFORE changing the BST and
+    // removes it again if the delete fails; undo inspects the top record with
+    // peek and consumes the record and its mark only after the BST restore
+    // succeeded. Manual linked stack, no STL; defined in src/invoice_manager.cpp.
+    struct DeleteMarks {
+    public:
+        DeleteMarks();
+        ~DeleteMarks();                                   // frees every node
+        void push(int depth, const Invoice& snapshot);
+        bool top(int& depth, Invoice& snapshot) const;    // false if empty
+        bool pop();                                       // false if empty
+        void discardDeeperThan(int stackSize);            // drops stale marks
+        DeleteMarks(const DeleteMarks&) = delete;
+        DeleteMarks& operator=(const DeleteMarks&) = delete;
+    private:
+        struct Node {
+            int     depth;
+            Invoice snapshot;
+            Node*   next;
+        };
+        Node* head;                                       // newest mark
+    };
+
     InvoiceBST     invoices;
     Queue          pending;
     Stack          undoStack;
+    DeleteMarks    deleteMarks;     // Part A only; see above
     SupplierList   suppliers;
     string         lastMessage;
     PaymentReceipt lastReceipt;
 
-    // Suggested private helpers (the module owner may add/replace)
     bool   validate(const Invoice& inv);              // R-ID, amounts, supplier...; sets lastMessage
     bool   isValidInvoiceID(const string& id) const;  // R-ID shape only
     double roundMoney(double value) const;            // R-MONEY
