@@ -1,29 +1,24 @@
-// queue.cpp  -  STUB created by Team Leader so the project compiles.
-// TODO(Mohamed - Queue): replace every function body with the real
-// implementation. Keep the signatures exactly as in queue.h.
 #include "../include/queue.h"
 
 Queue::Queue() : head(nullptr), tail(nullptr), count(0) {}
 
 Queue::~Queue() {
-    while (head != nullptr) {    // walk from the front to the back
-        Node* next = head->next; // save next BEFORE deleting the node
-        delete head;             // free the current node
-        head = next;             // move on
+    while (head != nullptr) {
+        Node* next = head->next;
+        delete head;
+        head = next;
     }
-    tail = nullptr;              // no nodes left
+    tail = nullptr;
     count = 0;
 }
 
 void Queue::enqueue(const string& invoiceID) {
-    Node* node = new Node;       // create the new node
-    node->invoiceID = invoiceID; // store the ID
-    node->next = nullptr;        // it will be the last node
+    Node* node = new Node{invoiceID, nullptr};
 
-    if (tail == nullptr) {       // queue was empty: node is head AND tail
+    if (tail == nullptr) {
         head = node;
         tail = node;
-    } else {                     // otherwise link it after the old tail
+    } else {
         tail->next = node;
         tail = node;
     }
@@ -31,32 +26,32 @@ void Queue::enqueue(const string& invoiceID) {
 }
 
 bool Queue::dequeue(string& out) {
-    if (head == nullptr) {       // empty queue: nothing to remove
-        return false;            // 'out' is NOT touched
+    if (head == nullptr) {
+        return false;
     }
-    Node* old = head;            // remember the node we will delete
-    out = old->invoiceID;        // copy the oldest ID to the caller
-    head = old->next;            // move head to the next node (save next BEFORE delete)
-    if (head == nullptr) {       // that was the last element
-        tail = nullptr;          // reset tail too, or it would dangle
+    Node* old = head;
+    out = old->invoiceID;
+    head = old->next;
+    if (head == nullptr) {
+        tail = nullptr;
     }
-    delete old;                  // free the removed node
+    delete old;
     count--;
     return true;
 }
 
 bool Queue::front(string& out) const {
-    if (head == nullptr) {       // empty queue: nothing to copy
-        return false;            // 'out' is NOT touched
+    if (head == nullptr) {
+        return false;
     }
-    out = head->invoiceID;       // copy the oldest ID, do not remove it
+    out = head->invoiceID;
     return true;
 }
 
 bool Queue::isEmpty() const {
-    return count == 0;   // empty exactly when no IDs are waiting
+    return count == 0;
 }
 
 int Queue::size() const {
-    return count;        // count is updated by enqueue/dequeue
+    return count;
 }
