@@ -1,20 +1,22 @@
 #include "test_utils.h"
 #include "../include/queue.h"
 #include <iostream>
+#include <string>
 #include <sstream>
+using namespace std;
 
-static std::string idOf(int i) {
-    std::ostringstream os;
+static string idOf(int i) {
+    ostringstream os;
     os << "INV-" << (i < 100 ? "0" : "") << (i < 10 ? "0" : "") << i;
     return os.str();
 }
 
 int main() {
-    std::cout << "=== queue_tests ===\n";
+    cout << "=== queue_tests ===\n";
 
     {
         Queue q;
-        std::string out = "UNCHANGED";
+        string out = "UNCHANGED";
         CHECK(!q.dequeue(out), "QU-01 dequeue on empty queue returns false");
         CHECK(out == "UNCHANGED", "QU-01 out is unchanged");
         CHECK(q.isEmpty() && q.size() == 0, "QU-01 queue is still empty");
@@ -22,14 +24,14 @@ int main() {
 
     {
         Queue q;
-        std::string out = "UNCHANGED";
+        string out = "UNCHANGED";
         CHECK(!q.front(out), "QU-02 front on empty queue returns false");
         CHECK(out == "UNCHANGED", "QU-02 out is unchanged");
     }
 
     {
         Queue q;
-        std::string out;
+        string out;
         q.enqueue("INV-001");
         CHECK(!q.isEmpty() && q.size() == 1, "QU-03 size 1 after one enqueue");
         CHECK(q.front(out) && out == "INV-001", "QU-03 front gives A");
@@ -43,7 +45,7 @@ int main() {
 
     {
         Queue q;
-        std::string a, b, c;
+        string a, b, c;
         q.enqueue("INV-001"); q.enqueue("INV-002"); q.enqueue("INV-003");
         CHECK(q.size() == 3, "QU-04 size 3");
         bool ok = q.dequeue(a) && q.dequeue(b) && q.dequeue(c);
@@ -53,14 +55,14 @@ int main() {
 
     {
         Queue q;
-        std::string out;
+        string out;
         q.enqueue("INV-001");
         q.dequeue(out);
         q.enqueue("INV-002");
         CHECK(q.size() == 1, "QU-05 size 1 after refill");
         CHECK(q.front(out) && out == "INV-002", "QU-05 front is B (tail was reset when the queue became empty)");
         q.enqueue("INV-003");
-        std::string x, y;
+        string x, y;
         CHECK(q.dequeue(x) && q.dequeue(y) && x == "INV-002" && y == "INV-003", "QU-05 B then C: links are correct after refill");
     }
 
@@ -68,7 +70,7 @@ int main() {
         Queue q;
         q.enqueue("INV-001"); q.enqueue("INV-002"); q.enqueue("INV-003");
         int n = q.size();
-        std::string id;
+        string id;
         bool rotated = true;
         for (int i = 0; i < n; ++i) {
             if (!q.dequeue(id)) { rotated = false; break; }
@@ -76,7 +78,7 @@ int main() {
         }
         CHECK(rotated, "QU-06 every dequeue during the rotation succeeded");
         CHECK(q.size() == 3, "QU-06 size still 3 after a full rotation");
-        std::string a, b, c;
+        string a, b, c;
         bool ok = q.dequeue(a) && q.dequeue(b) && q.dequeue(c);
         CHECK(ok && a == "INV-001" && b == "INV-002" && c == "INV-003", "QU-06 order still A, B, C");
     }
@@ -84,9 +86,9 @@ int main() {
     {
         Queue q;
         bool ok = true;
-        std::string out;
+        string out;
         for (int cycle = 0; cycle < 3; ++cycle) {
-            std::string a = idOf(cycle * 2 + 1), b = idOf(cycle * 2 + 2), x, y;
+            string a = idOf(cycle * 2 + 1), b = idOf(cycle * 2 + 2), x, y;
             q.enqueue(a); q.enqueue(b);
             if (q.size() != 2) ok = false;
             if (!q.dequeue(x) || !q.dequeue(y) || x != a || y != b) ok = false;
@@ -103,7 +105,7 @@ int main() {
         for (int i = 1; i <= 999; ++i) q.enqueue(idOf(i));
         CHECK(q.size() == 999, "QU-08 size 999 after 999 enqueues");
         bool ok = true;
-        std::string out;
+        string out;
         for (int i = 1; i <= 500; ++i) if (!q.dequeue(out) || out != idOf(i)) ok = false;
         CHECK(ok && q.size() == 499, "QU-08 first 500 dequeues in FIFO order, size 499");
         for (int i = 1; i <= 300; ++i) q.enqueue(idOf(i));
