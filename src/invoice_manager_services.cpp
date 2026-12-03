@@ -1,21 +1,3 @@
-// =====================================================================
-//  invoice_manager_services.cpp  -  InvoiceManager PART B:
-//  payments, receipts, suppliers, pending view and the four reports
-//  OWNER: Hala Mohamed                      Branch: feature/manager-services
-//
-//  Implemented by Hala: payment processing, receipts, suppliers, the pending
-//  view and the four reports. The behavior follows the contract documented in
-//  include/invoice_manager.h.
-//
-//  PART A (constructor, add/find/edit/delete, Undo, shared helpers) is in
-//  src/invoice_manager.cpp (owner: Mostafa Mohamed). Do NOT redefine any
-//  Part A function here; call the shared helpers instead:
-//    validate, isValidInvoiceID, roundMoney, isPaid,
-//    isPending, removeFromPending, syncPending
-//
-//  HELPERS defined here (owner: Hala), also callable from Part A:
-//    moveToFront, undoHistoryUsesSupplier
-// =====================================================================
 #include "../include/invoice_manager.h"
 #include "../include/sorting.h"
 
@@ -25,7 +7,8 @@
 #include <sstream>
 #include <string>
 
-// ---------------- payments ----------------
+using namespace std;
+
 Invoice InvoiceManager::nextPendingInvoice() const {
     string frontID;
     if (!pending.front(frontID)) {
@@ -41,6 +24,10 @@ Invoice InvoiceManager::nextPendingInvoice() const {
 }
 
 bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) {
+    if (!isfinite(amount)) {
+        lastMessage = "Invalid amount.";
+        return false;
+    }
     string frontID;
     if (!pending.front(frontID)) {
         lastMessage = "No pending invoices to process.";
@@ -53,10 +40,7 @@ bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) 
         return false;
     }
 
-    if (!std::isfinite(amount)) {
-        lastMessage = "Invalid amount.";
-        return false;
-    }
+
 
     amount = roundMoney(amount);
     double balance = oldInv.remainingAmount;
@@ -119,10 +103,8 @@ bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) 
 
 const PaymentReceipt& InvoiceManager::getLastReceipt() const { return lastReceipt; }
 
-// Shared by both parts: both parts WRITE lastMessage; this getter only reads it.
 const string& InvoiceManager::getLastMessage() const { return lastMessage; }
 
-// ---------------- suppliers ----------------
 
 bool InvoiceManager::addSupplier(const Supplier& s) {
 
@@ -194,17 +176,16 @@ void InvoiceManager::displaySuppliers() const {
     suppliers.display();
 }
 
-// ---------------- pending view and reports ----------------
 
 void InvoiceManager::showPendingInvoices() {
     if (pending.isEmpty()) {
-        std::cout << "No pending invoices.\n";
+        cout << "No pending invoices.\n";
         return;
     }
 
     string frontID;
     pending.front(frontID);
-    std::cout << "Next to process: " << frontID << "\n";
+    cout << "Next to process: " << frontID << "\n";
 
     printInvoiceTableHeader();
 
@@ -223,23 +204,23 @@ void InvoiceManager::showPendingInvoices() {
 }
 
 void InvoiceManager::showReports() const {
-    std::cout << "=== Report 1: Summary and system status ===\n";
+    cout << "=== Report 1: Summary and system status ===\n";
 
     int n = invoices.size();
-    if (n == 0) std::cout << "Invoices stored  : No invoices\n";
-    else        std::cout << "Invoices stored  : " << n << "\n";
+    if (n == 0) cout << "Invoices stored  : No invoices\n";
+    else        cout << "Invoices stored  : " << n << "\n";
 
-    if (pending.isEmpty()) std::cout << "Pending invoices : Queue is empty\n";
-    else                   std::cout << "Pending invoices : " << pending.size() << "\n";
+    if (pending.isEmpty()) cout << "Pending invoices : Queue is empty\n";
+    else                   cout << "Pending invoices : " << pending.size() << "\n";
 
-    if (suppliers.isEmpty()) std::cout << "Suppliers        : No suppliers\n";
-    else                     std::cout << "Suppliers        : " << suppliers.size() << "\n";
+    if (suppliers.isEmpty()) cout << "Suppliers        : No suppliers\n";
+    else                     cout << "Suppliers        : " << suppliers.size() << "\n";
 
     Invoice latest;
     if (!undoStack.peek(latest)) {
-        std::cout << "Undo records     : Nothing to undo\n";
+        cout << "Undo records     : Nothing to undo\n";
     } else {
-        std::cout << "Undo records     : " << undoStack.size()
+        cout << "Undo records     : " << undoStack.size()
                   << " (latest snapshot: " << latest.invoiceID << ")\n";
     }
 
@@ -261,70 +242,60 @@ void InvoiceManager::showReports() const {
         delete[] arr;
     }
 
-    // Save the caller's stream formatting so fixed/setprecision(2)
-    // do not leak into later output; restored right after the totals.
-    const std::ios::fmtflags savedFlags = std::cout.flags();
-    const std::streamsize savedPrecision = std::cout.precision();
+    const ios::fmtflags savedFlags = cout.flags();
+    const streamsize savedPrecision = cout.precision();
 
-    std::cout << std::fixed << std::setprecision(2);
-    std::cout << "Total SALES      : " << totalSales    << " EGP\n";
-    std::cout << "Total PURCHASE   : " << totalPurchase << " EGP\n";
-    std::cout << "Receivables      : " << receivables   << " EGP\n";
-    std::cout << "Payables         : " << payables      << " EGP\n";
+    cout << fixed << setprecision(2);
+    cout << "Total SALES      : " << totalSales    << " EGP\n";
+    cout << "Total PURCHASE   : " << totalPurchase << " EGP\n";
+    cout << "Receivables      : " << receivables   << " EGP\n";
+    cout << "Payables         : " << payables      << " EGP\n";
 
-    std::cout.flags(savedFlags);
-    std::cout.precision(savedPrecision);
+    cout.flags(savedFlags);
+    cout.precision(savedPrecision);
 }
 
 void InvoiceManager::showAllInvoices() const {
-    std::cout << "=== Report 2: All invoices sorted by ID ===\n";
+    cout << "=== Report 2: All invoices sorted by ID ===\n";
     invoices.inorder();
 }
 
 void InvoiceManager::showInvoicesPreorder() const {
-    std::cout << "=== Report 3a: Preorder (Root, Left, Right) ===\n";
+    cout << "=== Report 3a: Preorder (Root, Left, Right) ===\n";
     invoices.preorder();
 }
 
 void InvoiceManager::showInvoicesPostorder() const {
-    std::cout << "=== Report 3b: Postorder (Left, Right, Root) ===\n";
+    cout << "=== Report 3b: Postorder (Left, Right, Root) ===\n";
     invoices.postorder();
 }
 
-// Report 4 helper: runs a print function, captures what it writes to cout,
-// and re-emits every line behind a fixed-width rank column (kRankWidth).
-// 'rankLabel' goes on the first line only; later lines get blank padding.
-// The table's own columns therefore never shift, whatever the rank width.
 static const int kRankWidth = 6;
 
-template <typename PrintFn>
-static void printWithRankColumn(const std::string& rankLabel, PrintFn printFn) {
-    std::ostringstream captured;
-    captured.copyfmt(std::cout);                  // keep the same number formatting
-    std::streambuf* original = std::cout.rdbuf(captured.rdbuf());
-    printFn();
-    std::cout.rdbuf(original);
+static void printWithRank(const string& rankLabel, const string& capturedText) {
+    const ios::fmtflags savedFlags = cout.flags();
+    const streamsize savedPrecision = cout.precision();
 
-    const std::ios::fmtflags savedFlags = std::cout.flags();
-
-    std::istringstream lines(captured.str());
-    std::string line;
+    istringstream lines(capturedText);
+    string line;
     bool first = true;
-    while (std::getline(lines, line)) {
-        std::string prefix = first ? rankLabel : std::string();
-        std::cout << std::left << std::setw(kRankWidth) << prefix << line << "\n";
+
+    while (getline(lines, line)) {
+        string prefix = first ? rankLabel : string();
+        cout << left << setw(kRankWidth) << prefix << line << "\n";
         first = false;
     }
 
-    std::cout.flags(savedFlags);   // do not leave left/right alignment changed
+    cout.flags(savedFlags);
+    cout.precision(savedPrecision);
 }
 
 void InvoiceManager::showAlgorithmReport() const {
-    std::cout << "=== Report 4: Invoices ranked by remaining balance (Merge Sort) ===\n";
+    cout << "=== Report 4: Invoices ranked by remaining balance (Merge Sort) ===\n";
 
     int n = invoices.size();
     if (n == 0) {
-        std::cout << "No invoices to rank.\n";
+        cout << "No invoices to rank.\n";
         return;
     }
 
@@ -333,20 +304,28 @@ void InvoiceManager::showAlgorithmReport() const {
 
     mergeSortByRemaining(arr, n);
 
-    printWithRankColumn("", [this]() { printInvoiceTableHeader(); });
+    ostringstream captured;
+    captured.copyfmt(cout);
+    streambuf* original = cout.rdbuf(captured.rdbuf());
+    printInvoiceTableHeader();
+    cout.rdbuf(original);
+    printWithRank("", captured.str());
+
     for (int i = 0; i < n; i++) {
-        std::string label = "#" + std::to_string(i + 1);
-        printWithRankColumn(label, [this, &arr, i]() { printInvoiceRow(arr[i]); });
+        captured.str("");
+        captured.clear();
+        captured.copyfmt(cout);
+
+        original = cout.rdbuf(captured.rdbuf());
+        printInvoiceRow(arr[i]);
+        cout.rdbuf(original);
+
+        printWithRank("#" + to_string(i + 1), captured.str());
     }
 
     delete[] arr;
 }
 
-// ---------------- helpers (owner: Hala, callable by both parts) ----------------
-
-// moveToFront - APPROVED behavior (see include/invoice_manager.h):
-//   present -> move to the FRONT, others keep their relative order |
-//   absent -> do nothing (never inserts, never duplicates).
 void InvoiceManager::moveToFront(const string& invoiceID) {
     int n = pending.size();
     bool found = false;
