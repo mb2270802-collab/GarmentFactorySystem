@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Build application
         run: g++ -std=c++11 -Wall -Wextra -pedantic -Werror -Iinclude src/*.cpp -o invoice_desk
       - name: Compile public headers independently
@@ -41,7 +43,7 @@ jobs:
             /tmp/${suite}_tests
           done
       - name: Check patch whitespace
-        run: git diff --check
+        run: git diff --check origin/main...HEAD
 
   clang:
     runs-on: ubuntu-latest
