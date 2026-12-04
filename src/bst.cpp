@@ -1,4 +1,3 @@
-
 #include "../include/bst.h"
 #include <utility>
 
@@ -11,13 +10,6 @@ InvoiceBST::~InvoiceBST() {
 }
 
 bool InvoiceBST::insert(const Invoice& inv) {
-    if (root == nullptr) {
-        Node* newNode = new Node{inv, nullptr, nullptr};
-        root = newNode;
-        count++;
-        return true;
-    }
-
     Node* current = root;
     Node* parent = nullptr;
 
@@ -35,7 +27,9 @@ bool InvoiceBST::insert(const Invoice& inv) {
 
     Node* newNode = new Node{inv, nullptr, nullptr};
 
-    if (inv.invoiceID < parent->data.invoiceID) {
+    if (parent == nullptr) {
+        root = newNode;
+    } else if (inv.invoiceID < parent->data.invoiceID) {
         parent->left = newNode;
     } else {
         parent->right = newNode;
@@ -96,12 +90,8 @@ bool InvoiceBST::remove(const string& invoiceID) {
 
         swap(nodeToDelete->data, (*successor)->data);
 
-        Node* successorNode = *successor;
-        *successor = successorNode->right;
-
-        delete successorNode;
-        count--;
-        return true;
+        nodeToDelete = *successor;
+        *successor = nodeToDelete->right;
     }
 
     delete nodeToDelete;
@@ -194,9 +184,7 @@ void InvoiceBST::postorderRec(Node* node) const {
     printInvoiceRow(node->data);
 }
 
-void InvoiceBST::toArrayRec(
-    Node* node, Invoice arr[], int capacity, int& index
-) const {
+void InvoiceBST::toArrayRec(Node* node, Invoice arr[], int capacity, int& index) const {
     if (node == nullptr || index >= capacity) {
         return;
     }

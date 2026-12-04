@@ -1,4 +1,3 @@
-
 #include "../include/invoice_manager.h"
 #include "../include/sorting.h"
 

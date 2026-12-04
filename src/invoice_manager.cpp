@@ -1,4 +1,3 @@
-
 #include "../include/invoice_manager.h"
 
 #include <cmath>
@@ -30,8 +29,7 @@ static bool isValidDate(const string& d) {
         }
     }
 
-    int year = (d[0] - '0') * 1000 + (d[1] - '0') * 100
-             + (d[2] - '0') * 10 + (d[3] - '0');
+    int year = twoDigits(d, 0) * 100 + twoDigits(d, 2);
     int month = twoDigits(d, 5);
     int day = twoDigits(d, 8);
 

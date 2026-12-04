@@ -1,4 +1,3 @@
-
 #include "test_utils.h"
 #include "../include/invoice_manager.h"
 #include <cmath>

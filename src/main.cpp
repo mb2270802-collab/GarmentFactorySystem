@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <iomanip>
 #include <sstream>
@@ -169,11 +168,7 @@ static void addInvoiceUI(InvoiceManager& mgr) {
     inv.invoiceID = toUpper(readNonEmpty("Invoice ID (format INV-001 ... INV-999): "));
     inv.type = readType("Type (P = PURCHASE, S = SALES): ");
 
-    if (inv.type == TYPE_PURCHASE) {
-        inv.partyID = toUpper(readNonEmpty("Supplier ID: "));
-    } else {
-        inv.partyID = toUpper(readNonEmpty("Customer ID: "));
-    }
+    inv.partyID = toUpper(readNonEmpty(inv.type == TYPE_PURCHASE ? "Supplier ID: " : "Customer ID: "));
 
     inv.date = readNonEmpty("Date (YYYY-MM-DD): ");
     inv.totalAmount = readAmount("Total amount (EGP): ");
