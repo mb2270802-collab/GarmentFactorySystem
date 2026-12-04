@@ -8,9 +8,9 @@ public:
     Queue();
     ~Queue();
 
-    void enqueue(const string& invoiceID);
-    bool dequeue(string& out);
-    bool front(string& out) const;
+    void enqueue(const std::string& invoiceID);
+    bool dequeue(std::string& out);
+    bool front(std::string& out) const;
     bool isEmpty() const;
     int size() const;
 
@@ -19,7 +19,7 @@ public:
 
 private:
     struct Node {
-        string invoiceID;
+        std::string invoiceID;
         Node* next;
     };
 
