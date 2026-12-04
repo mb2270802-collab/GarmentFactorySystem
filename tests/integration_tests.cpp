@@ -94,11 +94,23 @@ int main() {
 
     {
         InvoiceManager m;
-        CHECK(!m.addInvoice(inv("INV-001", TYPE_SALES, "CUST-01", 1000, 0, "2026/11/20")), "IM-07 date 2026/11/20 rejected");
+        CHECK(!m.addInvoice(inv("INV-001", TYPE_SALES, "CUST-01", 1000, 0, "2026/11/20")), "IM-07 invalid date format rejected");
         CHECK(!m.addInvoice(inv("INV-002", TYPE_SALES, "CUST-01", 1000, 0, "")), "IM-07 empty date rejected");
         CHECK(!m.addInvoice(inv("INV-003", "RETURN", "CUST-01", 1000, 0)), "IM-07 unknown type rejected");
         CHECK(!m.addInvoice(inv("INV-004", TYPE_SALES, "", 1000, 0)), "IM-07 empty partyID rejected");
-        CHECK(notFound(m, "INV-001") && notFound(m, "INV-002") && notFound(m, "INV-003") && notFound(m, "INV-004"), "IM-07 none stored");
+        CHECK(!m.addInvoice(inv("INV-005", TYPE_SALES, "CUST-01", 1000, 0, "2026-02-29")), "IM-07 non-leap February 29 rejected");
+        CHECK(!m.addInvoice(inv("INV-006", TYPE_SALES, "CUST-01", 1000, 0, "2026-02-31")), "IM-07 February 31 rejected");
+        CHECK(!m.addInvoice(inv("INV-007", TYPE_SALES, "CUST-01", 1000, 0, "2026-04-31")), "IM-07 April 31 rejected");
+        CHECK(!m.addInvoice(inv("INV-008", TYPE_SALES, "CUST-01", 1000, 0, "2026-13-01")), "IM-07 month 13 rejected");
+        CHECK(!m.addInvoice(inv("INV-009", TYPE_SALES, "CUST-01", 1000, 0, "2026-01-00")), "IM-07 day 00 rejected");
+        CHECK(!m.addInvoice(inv("INV-010", TYPE_SALES, "CUST-01", 1000, 0, "0000-01-01")), "IM-07 year 0000 rejected");
+        CHECK(m.addInvoice(inv("INV-011", TYPE_SALES, "CUST-01", 1000, 0, "2024-02-29")), "IM-07 leap-year February 29 accepted");
+        CHECK(m.addInvoice(inv("INV-012", TYPE_SALES, "CUST-01", 1000, 0, "2000-02-29")), "IM-07 century leap year 2000 accepted");
+        CHECK(!m.addInvoice(inv("INV-013", TYPE_SALES, "CUST-01", 1000, 0, "1900-02-29")), "IM-07 century non-leap year 1900 rejected");
+        CHECK(notFound(m, "INV-001") && notFound(m, "INV-002") && notFound(m, "INV-003") &&
+              notFound(m, "INV-004") && notFound(m, "INV-005") && notFound(m, "INV-006") &&
+              notFound(m, "INV-007") && notFound(m, "INV-008") && notFound(m, "INV-009") &&
+              notFound(m, "INV-010") && notFound(m, "INV-013"), "IM-07 invalid invoices are not stored");
     }
 
     {
