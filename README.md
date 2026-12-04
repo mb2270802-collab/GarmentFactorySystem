@@ -7,8 +7,10 @@ A C++ console application that manages purchase and sales invoices for a childre
 garment factory. All data structures (Stack, Queue, Singly Linked List, BST) and the
 course algorithm (Merge Sort) are implemented manually, with no STL containers.
 
-> **Status:** project foundation. The menu (`main.cpp`) works; every module is still a stub
-> that prints `[STUB]` until its owner implements it. See [`docs/MODULES.md`](docs/MODULES.md).
+The application implements invoice management, payments, supplier records, pending-invoice
+processing, and financial reports. It uses the required manually implemented data structures
+and Merge Sort algorithm. Automated tests are documented in [`tests/README.md`](tests/README.md)
+and [`tests/TEST_CASES.md`](tests/TEST_CASES.md).
 
 
 ## Team
@@ -17,12 +19,12 @@ Practical section: **7205**
 
 | # | Full name | University ID | Module(s) | Branch | Main files |
 |---|---|---|---|---|---|
-| 1 | Mostafa Mohamed (Team Leader) | _ID_ | InvoiceManager Part A (invoice CRUD, validation, edit, delete, Undo); main program, integration, shared interfaces, documentation, PR review | `feature/leader-invoices` | `src/invoice_manager.cpp`, `src/main.cpp`, `include/models.h`, public header sections, docs |
-| 2 | Wadaa Mahmoud | _ID_ | Stack + Merge Sort | `feature/stack-sorting` | `src/stack.cpp`, `src/sorting.cpp` |
-| 3 | Mohamed Adel | _ID_ | Queue | `feature/queue` | `src/queue.cpp` |
-| 4 | Dmianah Amgad | _ID_ | Singly Linked List / SupplierList | `feature/linkedlist` | `src/linkedlist.cpp` |
-| 5 | Mohra Adel | _ID_ | Binary Search Tree / InvoiceBST | `feature/bst` | `src/bst.cpp` |
-| 6 | Hala Mohamed | _ID_ | InvoiceManager Part B (payments, receipts, suppliers, pending view, four reports) | `feature/manager-services` | `src/invoice_manager_services.cpp` |
+| 1 | Mostafa Mohamed (Team Leader) | 200071986 | InvoiceManager Part A (invoice CRUD, validation, edit, delete, Undo); main program, integration, shared interfaces, documentation, PR review | `feature/leader-invoices` | `src/invoice_manager.cpp`, `src/main.cpp`, `include/models.h`, public header sections, docs |
+| 2 | Wadaa Mahmoud | 200072058 | Stack + Merge Sort | `feature/stack-sorting` | `src/stack.cpp`, `src/sorting.cpp` |
+| 3 | Mohamed Adel | 200077520 | Queue | `feature/queue` | `src/queue.cpp` |
+| 4 | Dmianah Amgad | 200072057 | Singly Linked List / SupplierList | `feature/linkedlist` | `src/linkedlist.cpp` |
+| 5 | Mohra Adel | 200068618 | Binary Search Tree / InvoiceBST | `feature/bst` | `src/bst.cpp` |
+| 6 | Hala Mohamed | 200069184 | InvoiceManager Part B (payments, receipts, suppliers, pending view, four reports) | `feature/manager-services` | `src/invoice_manager_services.cpp` |
 
 Full file ownership: [`docs/MODULES.md`](docs/MODULES.md). Nobody commits directly to `main`: every member works on their own branch and opens a Pull Request; Mostafa reviews and merges ([`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md)).
 
