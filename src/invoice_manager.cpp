@@ -55,10 +55,6 @@ static bool isValidDate(const string& d) {
     return day <= maxDay;
 }
 
-static bool isFiniteNumber(double v) {
-    return isfinite(v);
-}
-
 static string moneyText(double v) {
     ostringstream ss;
     ss << fixed << setprecision(2) << v;
@@ -339,7 +335,7 @@ bool InvoiceManager::validate(const Invoice& inv) {
         return false;
     }
 
-    if (!isFiniteNumber(inv.totalAmount) || !isFiniteNumber(inv.paidAmount)) {
+    if (!std::isfinite(inv.totalAmount) || !std::isfinite(inv.paidAmount)) {
         lastMessage = "Amounts must be valid numbers.";
         return false;
     }
@@ -399,7 +395,7 @@ bool InvoiceManager::isValidInvoiceID(const string& id) const {
 }
 
 double InvoiceManager::roundMoney(double value) const {
-    if (!isFiniteNumber(value)) {
+    if (!std::isfinite(value)) {
         return value;
     }
 
@@ -454,12 +450,9 @@ void InvoiceManager::removeFromPending(const string& invoiceID) {
 }
 
 void InvoiceManager::syncPending(const Invoice& inv) {
-    bool present = isPending(inv.invoiceID);
-    bool paid = isPaid(inv);
-
-    if (!paid && !present) {
-        pending.enqueue(inv.invoiceID);
-    } else if (paid && present) {
+    if (isPaid(inv)) {
         removeFromPending(inv.invoiceID);
+    } else if (!isPending(inv.invoiceID)) {
+        pending.enqueue(inv.invoiceID);
     }
 }

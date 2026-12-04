@@ -69,7 +69,6 @@ private:
     bool isPaid(const Invoice& inv) const;
     bool isPending(const std::string& invoiceID);
     void removeFromPending(const std::string& invoiceID);
-    void moveToFront(const std::string& invoiceID);
     void syncPending(const Invoice& inv);
     bool undoHistoryUsesSupplier(const std::string& supplierID);
 };

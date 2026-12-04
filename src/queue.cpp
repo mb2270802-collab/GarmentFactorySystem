@@ -8,9 +8,6 @@ Queue::~Queue() {
         delete head;
         head = next;
     }
-
-    tail = nullptr;
-    count = 0;
 }
 
 void Queue::enqueue(const std::string& invoiceID) {
@@ -18,11 +15,11 @@ void Queue::enqueue(const std::string& invoiceID) {
 
     if (tail == nullptr) {
         head = node;
-        tail = node;
     } else {
         tail->next = node;
-        tail = node;
     }
+
+    tail = node;
 
     count++;
 }
