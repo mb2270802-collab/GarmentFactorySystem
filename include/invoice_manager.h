@@ -12,19 +12,19 @@ public:
     InvoiceManager();
 
     bool addInvoice(const Invoice& inv);
-    Invoice findInvoice(const string& invoiceID) const;
+    Invoice findInvoice(const std::string& invoiceID) const;
     bool editInvoice(const Invoice& updated);
-    bool deleteInvoice(const string& invoiceID);
+    bool deleteInvoice(const std::string& invoiceID);
     bool undoLastCorrection();
 
     Invoice nextPendingInvoice() const;
     bool processPendingInvoice(double amount, PaymentMethod method);
     const PaymentReceipt& getLastReceipt() const;
-    const string& getLastMessage() const;
+    const std::string& getLastMessage() const;
 
     bool addSupplier(const Supplier& s);
-    bool removeSupplier(const string& supplierID);
-    Supplier findSupplier(const string& supplierID) const;
+    bool removeSupplier(const std::string& supplierID);
+    Supplier findSupplier(const std::string& supplierID) const;
     void displaySuppliers() const;
 
     void showPendingInvoices();
@@ -60,18 +60,18 @@ private:
     Stack undoStack;
     DeleteMarks deleteMarks;
     SupplierList suppliers;
-    string lastMessage;
+    std::string lastMessage;
     PaymentReceipt lastReceipt;
 
     bool validate(const Invoice& inv);
-    bool isValidInvoiceID(const string& id) const;
+    bool isValidInvoiceID(const std::string& id) const;
     double roundMoney(double value) const;
     bool isPaid(const Invoice& inv) const;
-    bool isPending(const string& invoiceID);
-    void removeFromPending(const string& invoiceID);
-    void moveToFront(const string& invoiceID);
+    bool isPending(const std::string& invoiceID);
+    void removeFromPending(const std::string& invoiceID);
+    void moveToFront(const std::string& invoiceID);
     void syncPending(const Invoice& inv);
-    bool undoHistoryUsesSupplier(const string& supplierID);
+    bool undoHistoryUsesSupplier(const std::string& supplierID);
 };
 
 #endif
