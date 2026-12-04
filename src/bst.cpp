@@ -8,8 +8,6 @@ InvoiceBST::InvoiceBST() : root(nullptr), count(0) {}
 
 InvoiceBST::~InvoiceBST() {
     destroy(root);
-    root = nullptr;
-    count = 0;
 }
 
 bool InvoiceBST::insert(const Invoice& inv) {

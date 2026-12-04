@@ -8,25 +8,18 @@ static void merge(Invoice arr[], Invoice temp[], int left, int mid, int right) {
 
     while (i < mid && j < right) {
         if (arr[j].remainingAmount - arr[i].remainingAmount > MONEY_EPS) {
-            temp[k] = arr[j];
-            j++;
+            temp[k++] = arr[j++];
         } else {
-            temp[k] = arr[i];
-            i++;
+            temp[k++] = arr[i++];
         }
-        k++;
     }
 
     while (i < mid) {
-        temp[k] = arr[i];
-        i++;
-        k++;
+        temp[k++] = arr[i++];
     }
 
     while (j < right) {
-        temp[k] = arr[j];
-        j++;
-        k++;
+        temp[k++] = arr[j++];
     }
 
     for (int p = left; p < right; p++) {
