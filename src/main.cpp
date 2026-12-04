@@ -158,14 +158,6 @@ static void readOptionalAmount(const string& label, double& amount) {
     }
 }
 
-static bool showChange(bool differs, const string& label, const string& from, const string& to) {
-    if (differs) {
-        cout << "  " << label << ": " << from << " -> " << to << "\n";
-    }
-
-    return differs;
-}
-
 static void waitForEnter() {
     readLine("\nPress Enter to continue...");
 }
@@ -250,16 +242,36 @@ static void editInvoiceUI(InvoiceManager& mgr) {
     readOptionalAmount("Total amount", inv.totalAmount);
     readOptionalAmount("Paid amount", inv.paidAmount);
 
+    bool changed = false;
+
     cout << "\nChanges:\n";
 
-    bool changed = false;
-    changed |= showChange(inv.type != before.type, "Type        ", before.type, inv.type);
-    changed |= showChange(inv.partyID != before.partyID, "Party ID    ", before.partyID, inv.partyID);
-    changed |= showChange(inv.date != before.date, "Date        ", before.date, inv.date);
-    changed |= showChange(inv.totalAmount != before.totalAmount, "Total amount",
-                          money(before.totalAmount), money(inv.totalAmount));
-    changed |= showChange(inv.paidAmount != before.paidAmount, "Paid amount ",
-                          money(before.paidAmount), money(inv.paidAmount));
+    if (inv.type != before.type) {
+        cout << "  Type        : " << before.type << " -> " << inv.type << "\n";
+        changed = true;
+    }
+
+    if (inv.partyID != before.partyID) {
+        cout << "  Party ID    : " << before.partyID << " -> " << inv.partyID << "\n";
+        changed = true;
+    }
+
+    if (inv.date != before.date) {
+        cout << "  Date        : " << before.date << " -> " << inv.date << "\n";
+        changed = true;
+    }
+
+    if (inv.totalAmount != before.totalAmount) {
+        cout << "  Total amount: " << money(before.totalAmount)
+             << " -> " << money(inv.totalAmount) << "\n";
+        changed = true;
+    }
+
+    if (inv.paidAmount != before.paidAmount) {
+        cout << "  Paid amount : " << money(before.paidAmount)
+             << " -> " << money(inv.paidAmount) << "\n";
+        changed = true;
+    }
 
     if (changed) {
         cout << "  (the remaining amount will be recalculated automatically)\n";

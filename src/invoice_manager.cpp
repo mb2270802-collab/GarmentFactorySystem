@@ -450,9 +450,12 @@ void InvoiceManager::removeFromPending(const string& invoiceID) {
 }
 
 void InvoiceManager::syncPending(const Invoice& inv) {
-    if (isPaid(inv)) {
-        removeFromPending(inv.invoiceID);
-    } else if (!isPending(inv.invoiceID)) {
+    bool present = isPending(inv.invoiceID);
+    bool paid = isPaid(inv);
+
+    if (!paid && !present) {
         pending.enqueue(inv.invoiceID);
+    } else if (paid && present) {
+        removeFromPending(inv.invoiceID);
     }
 }
