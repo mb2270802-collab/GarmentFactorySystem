@@ -49,10 +49,9 @@ static int twoDigits(const string& s, int pos) {
     return (s[pos] - '0') * 10 + (s[pos + 1] - '0');
 }
 
-// Approved date rule: "YYYY-MM-DD", month 01-12, day 01-31.
-// Leap years and month lengths are NOT checked (approved decision).
 static bool isValidDate(const string& d) {
     if (d.size() != 10) return false;
+
     for (int i = 0; i < 10; i++) {
         if (i == 4 || i == 7) {
             if (d[i] != '-') return false;
@@ -60,9 +59,25 @@ static bool isValidDate(const string& d) {
             return false;
         }
     }
+
+    int year = (d[0] - '0') * 1000 + (d[1] - '0') * 100
+              + (d[2] - '0') * 10 + (d[3] - '0');
     int month = twoDigits(d, 5);
-    int day   = twoDigits(d, 8);
-    return month >= 1 && month <= 12 && day >= 1 && day <= 31;
+    int day = twoDigits(d, 8);
+
+    if (year < 1 || month < 1 || month > 12 || day < 1) return false;
+
+    static const int daysPerMonth[] = {
+        31, 28, 31, 30, 31, 30,
+        31, 31, 30, 31, 30, 31
+    };
+
+    int maxDay = daysPerMonth[month - 1];
+    bool leapYear = (year % 400 == 0) ||
+                    (year % 4 == 0 && year % 100 != 0);
+
+    if (month == 2 && leapYear) maxDay = 29;
+    return day <= maxDay;
 }
 
 // True for a real number (not NaN, not +/- infinity).
@@ -377,7 +392,7 @@ bool InvoiceManager::validate(const Invoice& inv) {
     }
     if (!isValidDate(inv.date)) {
         lastMessage = "Invalid date '" + inv.date
-                    + "': use YYYY-MM-DD with month 01-12 and day 01-31.";
+                    + "': use a valid Gregorian date in YYYY-MM-DD format.";
         return false;
     }
     if (!isFiniteNumber(inv.totalAmount) || !isFiniteNumber(inv.paidAmount)) {

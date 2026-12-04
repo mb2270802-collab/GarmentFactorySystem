@@ -79,7 +79,7 @@ public:
     // Reject (false + message) if:
     //   - invoiceID breaks R-ID, or is already used
     //   - type is not "PURCHASE" or "SALES"
-    //   - partyID or date empty; date not shaped YYYY-MM-DD
+    //   - partyID or date empty; date not a valid Gregorian date in YYYY-MM-DD form (year 0001-9999)
     //   - totalAmount < 0, paidAmount < 0, or paidAmount > totalAmount
     //   - PURCHASE whose partyID is not a registered supplier
     // Then: remaining = total - paid (inv.remainingAmount is ignored),

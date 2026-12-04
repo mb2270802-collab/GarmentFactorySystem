@@ -94,11 +94,31 @@ int main() {
 
     {
         InvoiceManager m;
-        CHECK(!m.addInvoice(inv("INV-001", TYPE_SALES, "CUST-01", 1000, 0, "2026/11/20")), "IM-07 date 2026/11/20 rejected");
+        CHECK(!m.addInvoice(inv("INV-001", TYPE_SALES, "CUST-01", 1000, 0, "2026/11/20")), "IM-07 invalid date format rejected");
+        CHECK(m.getLastMessage().find("valid Gregorian date") != std::string::npos, "IM-07 invalid date format message mentions a valid Gregorian date");
         CHECK(!m.addInvoice(inv("INV-002", TYPE_SALES, "CUST-01", 1000, 0, "")), "IM-07 empty date rejected");
         CHECK(!m.addInvoice(inv("INV-003", "RETURN", "CUST-01", 1000, 0)), "IM-07 unknown type rejected");
         CHECK(!m.addInvoice(inv("INV-004", TYPE_SALES, "", 1000, 0)), "IM-07 empty partyID rejected");
-        CHECK(notFound(m, "INV-001") && notFound(m, "INV-002") && notFound(m, "INV-003") && notFound(m, "INV-004"), "IM-07 none stored");
+        CHECK(!m.addInvoice(inv("INV-005", TYPE_SALES, "CUST-01", 1000, 0, "2026-02-29")), "IM-07 non-leap February 29 rejected");
+        CHECK(!m.addInvoice(inv("INV-006", TYPE_SALES, "CUST-01", 1000, 0, "2026-02-31")), "IM-07 February 31 rejected");
+        CHECK(m.getLastMessage().find("valid Gregorian date") != std::string::npos, "IM-07 invalid date message mentions a valid Gregorian date");
+        CHECK(!m.addInvoice(inv("INV-007", TYPE_SALES, "CUST-01", 1000, 0, "2026-04-31")), "IM-07 April 31 rejected");
+        CHECK(!m.addInvoice(inv("INV-008", TYPE_SALES, "CUST-01", 1000, 0, "2026-13-01")), "IM-07 month 13 rejected");
+        CHECK(!m.addInvoice(inv("INV-009", TYPE_SALES, "CUST-01", 1000, 0, "2026-01-00")), "IM-07 day 00 rejected");
+        CHECK(!m.addInvoice(inv("INV-010", TYPE_SALES, "CUST-01", 1000, 0, "0000-01-01")), "IM-07 year 0000 rejected");
+        CHECK(m.addInvoice(inv("INV-011", TYPE_SALES, "CUST-01", 1000, 0, "2024-02-29")), "IM-07 leap-year February 29 accepted");
+        CHECK(m.addInvoice(inv("INV-012", TYPE_SALES, "CUST-01", 1000, 0, "2000-02-29")), "IM-07 century leap year 2000 accepted");
+        CHECK(!m.addInvoice(inv("INV-013", TYPE_SALES, "CUST-01", 1000, 0, "1900-02-29")), "IM-07 century non-leap year 1900 rejected");
+        CHECK(m.addInvoice(inv("INV-014", TYPE_SALES, "CUST-01", 1000, 0, "2026-04-30")), "IM-07 April 30 accepted");
+        CHECK(m.addInvoice(inv("INV-015", TYPE_SALES, "CUST-01", 1000, 0, "2026-12-31")), "IM-07 December 31 accepted");
+        CHECK(m.addInvoice(inv("INV-016", TYPE_SALES, "CUST-01", 1000, 0, "2026-02-28")), "IM-07 non-leap February 28 accepted");
+        CHECK(m.findInvoice("INV-011").date == "2024-02-29" && m.findInvoice("INV-012").date == "2000-02-29" &&
+              m.findInvoice("INV-014").date == "2026-04-30" && m.findInvoice("INV-015").date == "2026-12-31" &&
+              m.findInvoice("INV-016").date == "2026-02-28", "IM-07 accepted invoices are stored with the entered dates");
+        CHECK(notFound(m, "INV-001") && notFound(m, "INV-002") && notFound(m, "INV-003") &&
+              notFound(m, "INV-004") && notFound(m, "INV-005") && notFound(m, "INV-006") &&
+              notFound(m, "INV-007") && notFound(m, "INV-008") && notFound(m, "INV-009") &&
+              notFound(m, "INV-010") && notFound(m, "INV-013"), "IM-07 invalid invoices are not stored");
     }
 
     {
@@ -322,6 +342,24 @@ int main() {
         CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-51 edit keeps INV-001 at the front");
         CHECK(m.undoLastCorrection() && sameInv(m.findInvoice("INV-001"), before), "IM-51 undo restores every field");
         CHECK(pendingOrder(m) == "INV-002,INV-003,INV-001,", "IM-51 undone unpaid invoice goes to the REAR (approved F5)");
+    }
+
+    {
+        InvoiceManager m;
+        m.addInvoice(sales("INV-001", 1000, 0));
+        m.addInvoice(sales("INV-002", 2000, 0));
+        m.addInvoice(sales("INV-003", 3000, 0));
+        Invoice e = m.findInvoice("INV-002"); e.totalAmount = 2500;
+        CHECK(m.editInvoice(e), "IM-53 setup: one real edit (2000 -> 2500)");
+        Invoice before = m.findInvoice("INV-002");
+        e = before; e.date = "2025-02-29";
+        CHECK(!m.editInvoice(e), "IM-53 edit to non-leap February 29 rejected");
+        CHECK(m.getLastMessage().find("valid Gregorian date") != std::string::npos, "IM-53 message mentions a valid Gregorian date");
+        CHECK(m.findInvoice("INV-002").date == "2026-11-20" && sameInv(m.findInvoice("INV-002"), before), "IM-53 original date and every other field unchanged");
+        CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-53 queue order and contents unchanged [needs Part B]");
+        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-002").totalAmount, 2000),
+              "IM-53 next undo undoes the REAL edit (the rejected edit pushed nothing)");
+        CHECK(!m.undoLastCorrection(), "IM-53 undo stack unchanged (stack empty after the one real undo)");
     }
 
     return testSummary();
