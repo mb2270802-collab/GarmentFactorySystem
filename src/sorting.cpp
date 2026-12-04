@@ -1,4 +1,3 @@
-
 #include "../include/sorting.h"
 
 static void merge(Invoice arr[], Invoice temp[], int left, int mid, int right) {
