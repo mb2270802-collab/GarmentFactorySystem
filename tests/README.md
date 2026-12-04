@@ -1,149 +1,48 @@
-# Invoice Processing Desk - Children's Garment Factory
+# Tests
 
-## Project Overview
+Each test file has **one owner**. Test cases are implemented with checks using
+`CHECK(condition, "name")` from `test_utils.h`. The case IDs and their input, expected result,
+actual result, and outcome are documented in [`TEST_CASES.md`](TEST_CASES.md).
 
-The **Invoice Processing Desk** is a C++ console application developed for a children's garment factory as part of the CS212 (Data Structures) course. It manages purchase and sales invoices, tracks payments, organizes suppliers, and generates financial reports.
+| File | Owner | Module | Case IDs | Must cover |
+|---|---|---|---|---|
+| `stack_tests.cpp` | Wadaa Mahmoud | Stack | ST-01 … ST-07 | empty pop/peek, one element, LIFO order, full independent copy, growth (array version) |
+| `sorting_tests.cpp` | Wadaa Mahmoud | Merge Sort | SO-01 … SO-10 | n = 0 / 1, descending order, already sorted, reversed, stability on ties, odd / even sizes |
+| `queue_tests.cpp` | Mohamed Adel | Queue | QU-01 … QU-08 | empty dequeue/front, one element, FIFO order, refill after empty, rotation, wrap/grow (array version) |
+| `linkedlist_tests.cpp` | Dmianah Amgad | SupplierList | LL-01 … LL-11 | empty list, size/isEmpty, duplicate ID, missing ID, remove head / middle / tail / only element |
+| `bst_tests.cpp` | Mohra Adel | InvoiceBST | BS-01 … BS-15 | missing / duplicate ID, root-only tree, remove leaf / one child / two children / root, toArray, inorder / preorder / postorder, sequential-ID chain |
+| `integration_tests.cpp` | Mostafa Mohamed | InvoiceManager Part A | IM-01…17, IM-28, IM-36…38, IM-42…44, IM-49…51, IM-53 (28) | add validation and ID format, find, edit and paidAmount correction, delete, Undo, queue sync after these |
+| `manager_services_tests.cpp` | Hala Mohamed | InvoiceManager Part B | IM-18…27, IM-29…35, IM-39…41, IM-45…48, IM-52, IM-54, IM-55 (27) | cash and electronic payments, receipts, atomic rollback, supplier operations vs Undo history, pending view, the four reports |
+| `TEST_CASES.md` → UI | Mostafa Mohamed | main.cpp | UI-01 … UI-09 | manual console tests |
 
-## Team Members
+Every IM case is in exactly one file. See `TEST_CASES.md` → "Ownership of the IM cases" for the cases that need
+**both** manager parts before they can pass.
 
-| Member          | University ID | Responsibility                                          |
-| --------------- | ------------- | ------------------------------------------------------- |
-| Mostafa Mohamed | 200071986     | Team Leader, Invoice Management, Integration, Main Menu |
-| Wadaa Mahmoud   | 200072058     | Stack and Merge Sort                                    |
-| Mohamed Adel    | 200077520     | Queue                                                   |
-| Dmianah Amgad   | 200072057     | Supplier Linked List                                    |
-| Mohra Adel      | 200068618     | Invoice Binary Search Tree                              |
-| Hala Mohamed    | 200069184     | Payments, Suppliers, and Reports                        |
+Example check:
 
-## Data Structures and Algorithms
-
-All required data structures are implemented manually without using STL containers:
-
-- **Stack:** Stores invoice snapshots to support Undo operations.
-- **Queue:** Manages pending invoices in FIFO order.
-- **Linked List:** Stores and manages supplier records.
-- **Binary Search Tree (BST):** Stores, searches, and removes invoices using invoice IDs as keys.
-- **Merge Sort:** Sorts invoices by remaining balance in descending order.
-
-## Main Features
-
-- Create, search, edit, and delete invoices.
-- Support both purchase (`PURCHASE`) and sales (`SALES`) invoices.
-- Validate invoice details, dates, amounts, and IDs.
-- Undo supported invoice edits, deletions, and payment operations using a Stack.
-- Track pending invoices using a Queue.
-- Add, search, display, and remove suppliers using a Linked List.
-- Sort invoices by remaining balance using Merge Sort.
-- Process cash and electronic payments with change calculation and receipts.
-- Generate four management and financial reports with two decimal places.
-
-### Invoice ID Format
-
-- Invoice IDs follow the format `INV-001` to `INV-999`.
-- Each ID is unique across both PURCHASE and SALES invoices.
-
-## Project Structure
-```
-GarmentFactorySystem/
-├── include/
-│   ├── models.h
-│   ├── invoice_manager.h
-│   ├── stack.h
-│   ├── queue.h
-│   ├── linkedlist.h
-│   ├── bst.h
-│   └── sorting.h
-├── src/
-│   ├── main.cpp
-│   ├── invoice_manager.cpp
-│   ├── invoice_manager_services.cpp
-│   ├── stack.cpp
-│   ├── queue.cpp
-│   ├── linkedlist.cpp
-│   ├── bst.cpp
-│   └── sorting.cpp
-├── tests/
-│   ├── stack_tests.cpp
-│   ├── sorting_tests.cpp
-│   ├── queue_tests.cpp
-│   ├── linkedlist_tests.cpp
-│   ├── bst_tests.cpp
-│   ├── integration_tests.cpp
-│   ├── manager_services_tests.cpp
-│   ├── test_utils.h
-│   ├── README.md
-│   └── TEST_CASES.md
-├── docs/
-└── README.md
+```cpp
+Stack s;
+Invoice x;
+CHECK(s.pop(x) == false, "ST-01 pop on empty stack returns false");
 ```
 
-## Requirements
+## Compile and run (from the project root folder)
 
-- C++11 compatible compiler (such as GCC / MinGW `g++`).
+Each test file compiles on its own. The two manager test files link **both** manager parts, because
+`InvoiceManager` is one class defined across two `.cpp` files.
 
-## Build and Run
+```bash
+g++ -std=c++11 -Wall -Wextra tests/stack_tests.cpp      src/stack.cpp      -o stack_tests      && ./stack_tests
+g++ -std=c++11 -Wall -Wextra tests/sorting_tests.cpp    src/sorting.cpp    -o sorting_tests    && ./sorting_tests
+g++ -std=c++11 -Wall -Wextra tests/queue_tests.cpp      src/queue.cpp      -o queue_tests      && ./queue_tests
+g++ -std=c++11 -Wall -Wextra tests/linkedlist_tests.cpp src/linkedlist.cpp -o linkedlist_tests && ./linkedlist_tests
+g++ -std=c++11 -Wall -Wextra tests/bst_tests.cpp        src/bst.cpp        -o bst_tests        && ./bst_tests
 
-Compile the application from the project root directory:
-```
-g++ -std=c++11 -Wall -Wextra -pedantic -Iinclude src/*.cpp -o invoice_desk
-```
-
-Run on Linux/macOS:
-```
-./invoice_desk
-```
-
-Run on Windows:
-```
-.\invoice_desk.exe
+MANAGER="src/invoice_manager.cpp src/invoice_manager_services.cpp src/sorting.cpp src/stack.cpp src/queue.cpp src/linkedlist.cpp src/bst.cpp"
+g++ -std=c++11 -Wall -Wextra tests/integration_tests.cpp      $MANAGER -o integration_tests      && ./integration_tests
+g++ -std=c++11 -Wall -Wextra tests/manager_services_tests.cpp $MANAGER -o manager_services_tests && ./manager_services_tests
 ```
 
-## Testing
-
-The project includes 7 test suites covering all data structures, sorting, integration, and manager services.
-
-### Test Results
-
-| Test Suite         | Test Cases | Checks  |
-| ------------------ | ---------- | ------- |
-| Stack              | 7          | 28      |
-| Merge Sort         | 10         | 14      |
-| Queue              | 8          | 27      |
-| Linked List        | 11         | 77      |
-| Binary Search Tree | 15         | 54      |
-| Integration Tests  | 28         | 116     |
-| Manager Services   | 27         | 133     |
-| **Total**          | **106**    | **449** |
-
-**Result:** 449 passed, 0 failed.
-
-
-
-**Last recorded test run:** 4 December 2026.
-
-### Compiler Flags
-
-The test suites were compiled with the following flags:
-```
--std=c++11 -Wall -Wextra -pedantic -Werror -Iinclude
-```
-
-### Manual UI Testing
-
-Manual console verification is tracked in `tests/TEST_CASES.md`. The following UI cases are pending final manual check:
-
-- UI-06
-- UI-07
-- UI-09
-
-## Course Information
-
-- **Course:** CS212 - Data Structures
-- **Project:** Project #66
-- **Faculty:** Faculty of Information Technology
-- **University:** Misr University for Science and Technology (MUST)
-- **Practical Section / CRN:** 7205
-
-## Submission
-
-This project is submitted for the CS212 Data Structures course requirements, including source code, documentation, GitHub repository, and live demonstration.
+On Windows (cmd), write the file list out instead of using `$MANAGER`, and run `stack_tests.exe` instead of
+`./stack_tests`. A test program returns exit code 0 only if every CHECK passed. A skeleton prints
+`0 passed, 0 failed.`: that means **not tested yet**, not "passing".
