@@ -395,17 +395,13 @@ int main() {
 
         PaymentMethod invalidMethod = static_cast<PaymentMethod>(99);
 
-        CHECK(!m.processPendingInvoice(1000, invalidMethod),
-              "IM-54 invalid payment method rejected");
-        CHECK(m.getLastMessage() == "Invalid payment method.",
-              "IM-54 invalid payment method message is correct");
-        CHECK(unchangedSince(m, a, b, q, r),
-              "IM-54 invoices, queue and lastReceipt unchanged");
+        CHECK(!m.processPendingInvoice(1000, invalidMethod), "IM-54 invalid payment method rejected");
+        CHECK(m.getLastMessage() == "Invalid payment method.", "IM-54 invalid payment method message is correct");
+        CHECK(unchangedSince(m, a, b, q, r), "IM-54 invoices, queue and lastReceipt unchanged");
 
         CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").remainingAmount, 7000),
               "IM-54 undo stack unchanged: earlier valid payment is still undoable");
-        CHECK(!m.undoLastCorrection(),
-              "IM-54 rejected payment added no undo record");
+        CHECK(!m.undoLastCorrection(), "IM-54 rejected payment added no undo record");
     }
 
     {
@@ -418,17 +414,13 @@ int main() {
 
         const double huge = std::numeric_limits<double>::max();
 
-        CHECK(!m.processPendingInvoice(huge, PAYMENT_CASH),
-              "IM-55 DBL_MAX cash payment rejected");
-        CHECK(m.getLastMessage() == "Invalid amount.",
-              "IM-55 DBL_MAX message is 'Invalid amount.'");
-        CHECK(unchangedSince(m, a, b, q, r),
-              "IM-55 invoices, queue and lastReceipt unchanged");
+        CHECK(!m.processPendingInvoice(huge, PAYMENT_CASH), "IM-55 DBL_MAX cash payment rejected");
+        CHECK(m.getLastMessage() == "Invalid amount.", "IM-55 DBL_MAX message is 'Invalid amount.'");
+        CHECK(unchangedSince(m, a, b, q, r), "IM-55 invoices, queue and lastReceipt unchanged");
 
         CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").remainingAmount, 7000),
               "IM-55 undo stack unchanged: earlier valid payment is still undoable");
-        CHECK(!m.undoLastCorrection(),
-              "IM-55 rejected payment added no undo record");
+        CHECK(!m.undoLastCorrection(), "IM-55 rejected payment added no undo record");
     }
 
     return testSummary();
