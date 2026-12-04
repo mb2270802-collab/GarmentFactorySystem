@@ -29,7 +29,6 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | ST-04 | Normal | push A, B, C; pop x3 | pops C, B, A (LIFO); size 3,2,1,0 | 5/5 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | ST-05 | Normal | push X; change the original X; pop | popped copy has the OLD values (full independent copy) | 2/2 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | ST-06 | Boundary | push A, B; pop both; push C; peek; push A (2 items left for the destructor) | both pops true, then empty; peek gives C, size 1; size 2 before the destructor; remaining nodes are released when the stack is destroyed | 3/3 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| QU-07 | Boundary | 3 empty/refill cycles (enqueue 2, dequeue 2); then enqueue 1 and leave it for the destructor | FIFO in every cycle; empty state correct each time (head and tail reset); size 1 before the destructor; remaining node is released when the queue is destroyed | 2/2 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 
 ### Queue — Mohamed Adel (tests/queue_tests.cpp)
 
