@@ -8,13 +8,13 @@ in `TEST_CASES.md`.
 
 | File | Owner | Module | Case IDs | Must cover |
 |---|---|---|---|---|
-| `stack_tests.cpp` | Wadaa Mahmoud | Stack | ST-01 … ST-06 | empty pop/peek, one element, LIFO order, full independent copy, growth (array version) |
-| `sorting_tests.cpp` | Wadaa Mahmoud | Merge Sort | SO-01 … SO-07 | n = 0 / 1, descending order, already sorted, reversed, stability on ties, odd / even sizes |
-| `queue_tests.cpp` | Mohamed Adel | Queue | QU-01 … QU-07 | empty dequeue/front, one element, FIFO order, refill after empty, rotation, wrap/grow (array version) |
-| `linkedlist_tests.cpp` | Dmianah Amgad | SupplierList | LL-01 … LL-08 | empty list, size/isEmpty, duplicate ID, missing ID, remove head / middle / tail / only element |
-| `bst_tests.cpp` | Mohra Adel | InvoiceBST | BS-01 … BS-11 | missing / duplicate ID, root-only tree, remove leaf / one child / two children / root, toArray, inorder / preorder / postorder, sequential-ID chain |
-| `integration_tests.cpp` | Mostafa Mohamed | InvoiceManager Part A | IM-01…17, IM-28, IM-36…38 (21) | add validation and ID format, find, edit and paidAmount correction, delete, Undo, queue sync after these |
-| `manager_services_tests.cpp` | Hala Mohamed | InvoiceManager Part B | IM-18…27, IM-29…35, IM-39…41 (20) | cash and electronic payments, receipts, atomic rollback, supplier operations vs Undo history, pending view, the four reports |
+| `stack_tests.cpp` | Wadaa Mahmoud | Stack | ST-01 … ST-07 | empty pop/peek, one element, LIFO order, full independent copy, growth (array version) |
+| `sorting_tests.cpp` | Wadaa Mahmoud | Merge Sort | SO-01 … SO-10 | n = 0 / 1, descending order, already sorted, reversed, stability on ties, odd / even sizes |
+| `queue_tests.cpp` | Mohamed Adel | Queue | QU-01 … QU-08 | empty dequeue/front, one element, FIFO order, refill after empty, rotation, wrap/grow (array version) |
+| `linkedlist_tests.cpp` | Dmianah Amgad | SupplierList | LL-01 … LL-11 | empty list, size/isEmpty, duplicate ID, missing ID, remove head / middle / tail / only element |
+| `bst_tests.cpp` | Mohra Adel | InvoiceBST | BS-01 … BS-15 | missing / duplicate ID, root-only tree, remove leaf / one child / two children / root, toArray, inorder / preorder / postorder, sequential-ID chain |
+| `integration_tests.cpp` | Mostafa Mohamed | InvoiceManager Part A | IM-01…17, IM-28, IM-36…38, IM-42…44, IM-49…51, IM-53 (28) | add validation and ID format, find, edit and paidAmount correction, delete, Undo, queue sync after these |
+| `manager_services_tests.cpp` | Hala Mohamed | InvoiceManager Part B | IM-18…27, IM-29…35, IM-39…41, IM-45…48, IM-52 (25) | cash and electronic payments, receipts, atomic rollback, supplier operations vs Undo history, pending view, the four reports |
 | `TEST_CASES.md` → UI | Mostafa Mohamed | main.cpp | UI-01 … UI-09 | manual console tests |
 
 Every IM case is in exactly one file. See `TEST_CASES.md` → "Ownership of the IM cases" for the cases that need
