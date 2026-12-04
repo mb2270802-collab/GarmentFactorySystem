@@ -23,7 +23,7 @@ jobs:
             printf '#include "include/%s.h"\nint main() { return 0; }\n' "$header" > /tmp/header_check.cpp
             g++ -std=c++11 -Wall -Wextra -pedantic -Werror -I. /tmp/header_check.cpp -o /tmp/header_check
           done
-          printf '#include "tests/test_utils.h"\nint main() { return 0; }\n' > /tmp/header_check.cpp
+          printf '#include "tests/test_utils.h"\nint main() { return testSummary(); }\n' > /tmp/header_check.cpp
           g++ -std=c++11 -Wall -Wextra -pedantic -Werror -I. /tmp/header_check.cpp -o /tmp/header_check
       - name: Run all seven test suites
         shell: bash
