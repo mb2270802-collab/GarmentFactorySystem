@@ -1,18 +1,18 @@
 # Test Cases (official testing table: input, expected, actual, outcome)
 
 Every case has an ID that also appears in the CHECK names of its test file.
-**Actual result** and **Outcome** record the final run of the seven test programs (4 Dec 2026): 103 automated test cases, 428 CHECKs, 428 passed, 0 failed.
+**Actual result** and **Outcome** record the final run of the seven test programs (4 Dec 2026): 104 automated test cases, 437 CHECKs, 437 passed, 0 failed.
 Categories follow the official guide, section 09: Normal, Empty, Boundary & single item, Invalid data, Integration, Algorithm.
 
 **H3 (report formatting):** every monetary value displayed in a report has exactly two decimal places (e.g. 100.00, 25.50, 12.35). It is checked by IM-33.
 
 ## Ownership of the IM cases
 
-Every IM case belongs to exactly **one** file (52 in total):
+Every IM case belongs to exactly **one** file (53 in total):
 
 | File | Owner | IM cases |
 |---|---|---|
-| `tests/integration_tests.cpp` | Mostafa Mohamed (Part A) | IM-01…IM-17, IM-28, IM-36, IM-37, IM-38, IM-42…IM-44, IM-49…IM-51 (27 cases) |
+| `tests/integration_tests.cpp` | Mostafa Mohamed (Part A) | IM-01…IM-17, IM-28, IM-36, IM-37, IM-38, IM-42…IM-44, IM-49…IM-51, IM-53 (28 cases) |
 | `tests/manager_services_tests.cpp` | Hala Mohamed (Part B) | IM-18…IM-27, IM-29…IM-35, IM-39, IM-40, IM-41, IM-45…IM-48, IM-52 (25 cases) |
 
 Cross-part dependencies. These cases can pass only when **both** parts work:
@@ -105,7 +105,7 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | IM-04 | Invalid | add INV-001 twice | second rejected (duplicate ID) | 3/3 CHECKs passed (final run, 4 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`; AddressSanitizer/UBSan clean) | PASS |
 | IM-05 | Invalid | add IDs INV-1, INV-0001, ABC-001, INV-01A | all rejected (format INV- + 3 digits) | 3/3 CHECKs passed (final run, 4 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`; AddressSanitizer/UBSan clean) | PASS |
 | IM-06 | Invalid | add PURCHASE with partyID SUP-99 (not registered) | rejected | 2/2 CHECKs passed (final run, 4 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`; AddressSanitizer/UBSan clean) | PASS |
-| IM-07 | Invalid | add with malformed date 2026/11/20, empty date, unknown type RETURN, empty partyID; dates 2026-02-29 (non-leap), 2026-02-31, 2026-04-31, 2026-13-01, 2026-01-00, 0000-01-01, 1900-02-29 (century non-leap); valid dates 2024-02-29 (leap), 2000-02-29 (century leap), 2026-04-30, 2026-12-31, 2026-02-28 | every invalid invoice rejected and not stored; invalid-date message mentions a valid Gregorian date; every valid date accepted | 18/18 CHECKs passed (final run, 4 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`; AddressSanitizer/UBSan clean) | PASS |
+| IM-07 | Invalid | add with malformed date 2026/11/20, empty date, unknown type RETURN, empty partyID; dates 2026-02-29 (non-leap), 2026-02-31, 2026-04-31, 2026-13-01, 2026-01-00, 0000-01-01, 1900-02-29 (century non-leap); valid dates 2024-02-29 (leap), 2000-02-29 (century leap), 2026-04-30, 2026-12-31, 2026-02-28 | every invalid invoice rejected and not stored; malformed-date and invalid-date messages mention a valid Gregorian date; every valid date accepted and stored with the entered date | 20/20 CHECKs passed (final run, 4 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`; AddressSanitizer/UBSan clean) | PASS |
 | IM-08 | Normal | add total 12000, paid 5000, remaining typed as 1 | stored remaining = 7000 (input remaining ignored) | 3/3 CHECKs passed (final run, 4 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`; AddressSanitizer/UBSan clean) | PASS |
 | IM-09 | Normal | add unpaid INV-001 and fully paid INV-002 | INV-001 pending, INV-002 not pending | 1/1 CHECKs passed (final run, 4 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`; AddressSanitizer/UBSan clean) | PASS |
 | IM-10 | Invalid | edit INV-001 with identical values | rejected 'No changes'; undo stack size unchanged | 5/5 CHECKs passed (final run, 4 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`; AddressSanitizer/UBSan clean) | PASS |
@@ -126,6 +126,7 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | IM-49 | Integration | syncPending's 4 cases through add/edit | unpaid+absent -> rear; unpaid+present -> same place; paid+present -> removed; paid+absent -> nothing | 4/4 CHECKs passed (final run, 4 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`; AddressSanitizer/UBSan clean) | PASS |
 | IM-50 | Integration | edit INV-001 total 1000 -> 2000 -> 3000 -> 4000; undo x4 | undos give 3000, 2000, 1000 (LIFO); 4th undo false | 5/5 CHECKs passed (final run, 4 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`; AddressSanitizer/UBSan clean) | PASS |
 | IM-51 | Integration | queue A,B,C; edit A (unpaid); undo | A restored in every field; queue B,C,A (undone unpaid invoice goes to the rear, F5) | 3/3 CHECKs passed (final run, 4 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`; AddressSanitizer/UBSan clean) | PASS |
+| IM-53 | Invalid | queue A,B,C; one real edit of B (total 2000 -> 2500); edit B date -> 2025-02-29 (non-leap) | rejected; message mentions a valid Gregorian date; date 2026-11-20 and every other field unchanged; queue A,B,C unchanged; the rejected edit pushed no undo record (one undo restores 2000, then the stack is empty) | 7/7 CHECKs passed (final run, 4 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`; AddressSanitizer/UBSan clean) | PASS |
 
 ### InvoiceManager Part B: payments, receipts, suppliers, pending view, reports — Hala Mohamed (tests/manager_services_tests.cpp)
 

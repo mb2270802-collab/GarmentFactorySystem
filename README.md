@@ -100,8 +100,8 @@ postorder) · **4** outstanding balances (Merge Sort).
 
 ## Invoice lifecycle
 
-1. **Add:** validate (ID `INV-###`, unique, amounts, supplier for purchases), compute `remaining = total - paid`, insert into the BST, and enqueue the ID if it is unpaid.
-2. **Edit (administrative correction):** the menu shows old → new values and asks for confirmation; the manager validates (`0 ≤ paid ≤ total`), pushes the old copy to the Stack, recalculates the remaining amount, updates the BST and syncs the Queue. Edits that change nothing are rejected. A corrected paid amount is **not** a payment: no receipt is produced.
+1. **Add:** validate (ID `INV-###`, unique, date must be a valid Gregorian date in `YYYY-MM-DD` form, amounts, supplier for purchases), compute `remaining = total - paid`, insert into the BST, and enqueue the ID if it is unpaid.
+2. **Edit (administrative correction):** the menu shows old → new values and asks for confirmation; the manager validates with the same rules as Add, including the date (`0 ≤ paid ≤ total`), pushes the old copy to the Stack, recalculates the remaining amount, updates the BST and syncs the Queue. Edits that change nothing are rejected. A corrected paid amount is **not** a payment: no receipt is produced.
 3. **Pay (menu 8):** pay the oldest pending invoice. A partial payment moves it to the rear of the Queue; a full payment removes it. Cash may exceed the balance: only the balance is applied and the rest is change (SALES: returned to the customer; PURCHASE: returned to the factory by the supplier). Electronic payments may not exceed the balance. A receipt is shown. A failed payment changes nothing.
 4. **Delete:** only for Paid invoices; the old copy goes to the Stack.
 5. **Undo:** restores the newest full Invoice snapshot. The target ID is removed from the Queue if present; if the restored invoice is unpaid, it is enqueued at the rear. Paid invoices remain outside the Queue. The relative order of all other Queue entries is preserved. If Undo fails, the original BST, Queue, Stack and lastReceipt remain unchanged.
