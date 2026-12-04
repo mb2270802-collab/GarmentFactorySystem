@@ -13,7 +13,7 @@ Queue::~Queue() {
     count = 0;
 }
 
-void Queue::enqueue(const string& invoiceID) {
+void Queue::enqueue(const std::string& invoiceID) {
     Node* node = new Node{invoiceID, nullptr};
 
     if (tail == nullptr) {
@@ -27,7 +27,7 @@ void Queue::enqueue(const string& invoiceID) {
     count++;
 }
 
-bool Queue::dequeue(string& out) {
+bool Queue::dequeue(std::string& out) {
     if (head == nullptr) {
         return false;
     }
@@ -45,7 +45,7 @@ bool Queue::dequeue(string& out) {
     return true;
 }
 
-bool Queue::front(string& out) const {
+bool Queue::front(std::string& out) const {
     if (head == nullptr) {
         return false;
     }
