@@ -1,10 +1,10 @@
-// =====================================================================
-//  main.cpp  -  Console menu (user interface only)
-//  OWNER: Team Leader
-//
-//  main.cpp NEVER touches Stack/Queue/BST/List directly.
-//  It only reads input, calls InvoiceManager, and prints the result.
-// =====================================================================
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 #include <iostream>
 #include <iomanip>
 #include <sstream>
@@ -14,9 +14,9 @@
 
 using namespace std;
 
-// --------------------------- input helpers ---------------------------
+ 
 
-// Removes spaces/tabs at both ends of s.
+ 
 static string trim(const string& s) {
     size_t start = s.find_first_not_of(" \t\r\n");
     if (start == string::npos) return "";
@@ -24,21 +24,21 @@ static string trim(const string& s) {
     return s.substr(start, end - start + 1);
 }
 
-// Converts s to UPPERCASE (manual loop, no extra library).
+ 
 static string toUpper(string s) {
     for (size_t i = 0; i < s.size(); i++)
         if (s[i] >= 'a' && s[i] <= 'z') s[i] = s[i] - 'a' + 'A';
     return s;
 }
 
-// Formats a money value with 2 decimals, e.g. 5000 -> "5000.00".
+ 
 static string money(double value) {
     stringstream ss;
     ss << fixed << setprecision(2) << value;
     return ss.str();
 }
 
-// Reads a whole line. Exits cleanly if input ends (Ctrl+Z / Ctrl+D).
+ 
 static string readLine(const string& prompt) {
     cout << prompt;
     string line;
@@ -49,7 +49,7 @@ static string readLine(const string& prompt) {
     return trim(line);
 }
 
-// Keeps asking until the user types something.
+ 
 static string readNonEmpty(const string& prompt) {
     while (true) {
         string s = readLine(prompt);
@@ -58,19 +58,19 @@ static string readNonEmpty(const string& prompt) {
     }
 }
 
-// Tries to turn text into a number. Returns false for "12abc", "", etc.
+ 
 static bool parseDouble(const string& text, double& value) {
     stringstream ss(text);
     double v;
     char extra;
     if (!(ss >> v)) return false;
-    if (ss >> extra) return false;   // garbage after the number
+    if (ss >> extra) return false;    
     value = v;
     return true;
 }
 
-// Keeps asking until a valid number is typed.
-// (Negative numbers are allowed here on purpose: InvoiceManager must reject them.)
+ 
+ 
 static double readAmount(const string& prompt) {
     while (true) {
         double v;
@@ -79,18 +79,18 @@ static double readAmount(const string& prompt) {
     }
 }
 
-// Reads a whole-number menu choice between minV and maxV.
+ 
 static int readChoice(const string& prompt, int minV, int maxV) {
     while (true) {
         double v;
-        // range is checked BEFORE converting to int (avoids overflow on huge input)
+         
         if (parseDouble(readLine(prompt), v) && v >= minV && v <= maxV && v == (int)v)
             return (int)v;
         cout << "  Choose a number from " << minV << " to " << maxV << ".\n";
     }
 }
 
-// Reads invoice type. Accepts P / PURCHASE / S / SALES (any case).
+ 
 static string readType(const string& prompt) {
     while (true) {
         string t = toUpper(readLine(prompt));
@@ -104,7 +104,7 @@ static void printResult(bool ok, const string& message) {
     cout << (ok ? "  [OK] " : "  [FAILED] ") << message << "\n";
 }
 
-// Asks a yes/no question. Accepts y / yes / n / no (any case).
+ 
 static bool readYesNo(const string& prompt) {
     while (true) {
         string a = toUpper(readLine(prompt));
@@ -114,12 +114,12 @@ static bool readYesNo(const string& prompt) {
     }
 }
 
-// (named waitForEnter, not pause, because pause() already exists in POSIX)
+ 
 static void waitForEnter() {
     readLine("\nPress Enter to continue...");
 }
 
-// ---------------------------- menu actions ---------------------------
+ 
 
 static void addInvoiceUI(InvoiceManager& mgr) {
     cout << "\n--- Add New Invoice ---\n";
@@ -131,7 +131,7 @@ static void addInvoiceUI(InvoiceManager& mgr) {
     inv.date            = readNonEmpty("Date (YYYY-MM-DD): ");
     inv.totalAmount     = readAmount("Total amount (EGP): ");
     inv.paidAmount      = readAmount("Paid amount  (EGP): ");
-    inv.remainingAmount = 0.0;          // InvoiceManager computes it
+    inv.remainingAmount = 0.0;           
 
     bool ok = mgr.addInvoice(inv);
     printResult(ok, mgr.getLastMessage());
@@ -149,7 +149,7 @@ static void searchInvoiceUI(InvoiceManager& mgr) {
     }
 }
 
-// Shows current values; pressing Enter keeps the old value.
+ 
 static void editInvoiceUI(InvoiceManager& mgr) {
     cout << "\n--- Edit Invoice ---\n";
     string id = toUpper(readNonEmpty("Invoice ID to edit: "));
@@ -158,7 +158,7 @@ static void editInvoiceUI(InvoiceManager& mgr) {
         cout << "  Invoice " << id << " not found.\n";
         return;
     }
-    const Invoice before = inv;   // kept to show old -> new values
+    const Invoice before = inv;    
     cout << "\nCurrent data:\n";
     printInvoice(inv);
     cout << "\nThis is an administrative CORRECTION, not a payment "
@@ -190,9 +190,9 @@ static void editInvoiceUI(InvoiceManager& mgr) {
         cout << "  Please enter a number.\n";
     }
 
-    // Approved D5: show old -> new values and confirm before saving.
-    // (Validation, the remaining amount and the Undo record are the
-    //  InvoiceManager's job; nothing is changed if the user says no.)
+     
+     
+     
     bool changed = false;
     cout << "\nChanges:\n";
     if (inv.type != before.type) {
@@ -219,14 +219,14 @@ static void editInvoiceUI(InvoiceManager& mgr) {
             return;
         }
     } else {
-        cout << "  (none)\n";   // InvoiceManager rejects a no-op edit
+        cout << "  (none)\n";    
     }
 
     bool ok = mgr.editInvoice(inv);
     printResult(ok, mgr.getLastMessage());
 }
 
-// Deletion is allowed only for fully paid invoices (InvoiceManager checks).
+ 
 static void deleteInvoiceUI(InvoiceManager& mgr) {
     cout << "\n--- Delete Invoice ---\n";
     string id = toUpper(readNonEmpty("Invoice ID to delete: "));
@@ -289,7 +289,7 @@ static void pendingUI(InvoiceManager& mgr) {
     mgr.showPendingInvoices();
 }
 
-// Records one payment for the OLDEST pending invoice (front of the queue).
+ 
 static void processNextUI(InvoiceManager& mgr) {
     cout << "\n--- Process Next Pending Invoice (payment) ---\n";
     Invoice next = mgr.nextPendingInvoice();
@@ -307,7 +307,7 @@ static void processNextUI(InvoiceManager& mgr) {
         if (m == "E" || m == "ELECTRONIC") { method = PAYMENT_ELECTRONIC; break; }
         cout << "  Choose C or E.\n";
     }
-    // Zero / negative / too-large amounts are rejected by InvoiceManager.
+     
     double amount = readAmount("Amount (EGP): ");
 
     bool ok = mgr.processPendingInvoice(amount, method);
@@ -344,7 +344,7 @@ static void reportsUI(InvoiceManager& mgr) {
     }
 }
 
-// -------------------------------- main -------------------------------
+ 
 
 int main() {
     InvoiceManager mgr;
@@ -372,7 +372,7 @@ int main() {
             case 3: editInvoiceUI(mgr);   break;
             case 4: deleteInvoiceUI(mgr); break;
             case 5: undoUI(mgr);          break;
-            case 6: suppliersUI(mgr);     continue;  // has its own Back option
+            case 6: suppliersUI(mgr);     continue;   
             case 7: pendingUI(mgr);       break;
             case 8: processNextUI(mgr);   break;
             case 9: reportsUI(mgr);       continue;
