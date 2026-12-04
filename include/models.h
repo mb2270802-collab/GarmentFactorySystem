@@ -29,7 +29,7 @@ struct Supplier {
     std::string phone;
 };
 
-enum PaymentMethod {
+enum PaymentMethod : int {
     PAYMENT_CASH,
     PAYMENT_ELECTRONIC
 };
