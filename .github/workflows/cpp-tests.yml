@@ -1,0 +1,115 @@
+name: C++ tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, cleanup/remove-all-code-comments]
+
+jobs:
+  gcc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build application
+        run: g++ -std=c++11 -Wall -Wextra -pedantic -Werror -Iinclude src/*.cpp -o invoice_desk
+      - name: Compile public headers independently
+        shell: bash
+        run: |
+          set -e
+          for header in models invoice_manager stack queue linkedlist bst sorting; do
+            printf '#include "include/%s.h"\nint main() { return 0; }\n' "$header" > /tmp/header_check.cpp
+            g++ -std=c++11 -Wall -Wextra -pedantic -Werror -I. /tmp/header_check.cpp -o /tmp/header_check
+          done
+          printf '#include "tests/test_utils.h"\nint main() { return 0; }\n' > /tmp/header_check.cpp
+          g++ -std=c++11 -Wall -Wextra -pedantic -Werror -I. /tmp/header_check.cpp -o /tmp/header_check
+      - name: Run all seven test suites
+        shell: bash
+        run: |
+          set -e
+          COMMON="-std=c++11 -Wall -Wextra -pedantic -Werror -Iinclude"
+          MANAGER="src/invoice_manager.cpp src/invoice_manager_services.cpp src/sorting.cpp src/stack.cpp src/queue.cpp src/linkedlist.cpp src/bst.cpp"
+          g++ $COMMON tests/stack_tests.cpp src/stack.cpp -o /tmp/stack_tests
+          g++ $COMMON tests/sorting_tests.cpp src/sorting.cpp -o /tmp/sorting_tests
+          g++ $COMMON tests/queue_tests.cpp src/queue.cpp -o /tmp/queue_tests
+          g++ $COMMON tests/linkedlist_tests.cpp src/linkedlist.cpp -o /tmp/linkedlist_tests
+          g++ $COMMON tests/bst_tests.cpp src/bst.cpp -o /tmp/bst_tests
+          g++ $COMMON tests/integration_tests.cpp $MANAGER -o /tmp/integration_tests
+          g++ $COMMON tests/manager_services_tests.cpp $MANAGER -o /tmp/manager_services_tests
+          for suite in stack sorting queue linkedlist bst integration manager_services; do
+            echo "===== $suite ====="
+            /tmp/${suite}_tests
+          done
+      - name: Check patch whitespace
+        run: git diff --check
+
+  clang:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build application and run all tests with Clang
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang
+          set -e
+          FLAGS="-std=c++11 -Wall -Wextra -pedantic -Werror -Iinclude"
+          MANAGER="src/invoice_manager.cpp src/invoice_manager_services.cpp src/sorting.cpp src/stack.cpp src/queue.cpp src/linkedlist.cpp src/bst.cpp"
+          clang++ $FLAGS src/*.cpp -o /tmp/invoice_desk
+          clang++ $FLAGS tests/stack_tests.cpp src/stack.cpp -o /tmp/stack_tests
+          clang++ $FLAGS tests/sorting_tests.cpp src/sorting.cpp -o /tmp/sorting_tests
+          clang++ $FLAGS tests/queue_tests.cpp src/queue.cpp -o /tmp/queue_tests
+          clang++ $FLAGS tests/linkedlist_tests.cpp src/linkedlist.cpp -o /tmp/linkedlist_tests
+          clang++ $FLAGS tests/bst_tests.cpp src/bst.cpp -o /tmp/bst_tests
+          clang++ $FLAGS tests/integration_tests.cpp $MANAGER -o /tmp/integration_tests
+          clang++ $FLAGS tests/manager_services_tests.cpp $MANAGER -o /tmp/manager_services_tests
+          for suite in stack sorting queue linkedlist bst integration manager_services; do /tmp/${suite}_tests; done
+
+  strict-enums:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run manager services with strict enum optimization
+        run: |
+          g++ -std=c++11 -O2 -fstrict-enums -Wall -Wextra -pedantic -Werror -Iinclude tests/manager_services_tests.cpp src/invoice_manager.cpp src/invoice_manager_services.cpp src/sorting.cpp src/stack.cpp src/queue.cpp src/linkedlist.cpp src/bst.cpp -o /tmp/manager_services_tests
+          /tmp/manager_services_tests
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run all tests with AddressSanitizer and UndefinedBehaviorSanitizer
+        run: |
+          set -e
+          FLAGS="-std=c++11 -Wall -Wextra -pedantic -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude"
+          MANAGER="src/invoice_manager.cpp src/invoice_manager_services.cpp src/sorting.cpp src/stack.cpp src/queue.cpp src/linkedlist.cpp src/bst.cpp"
+          g++ $FLAGS tests/stack_tests.cpp src/stack.cpp -o /tmp/stack_tests
+          g++ $FLAGS tests/sorting_tests.cpp src/sorting.cpp -o /tmp/sorting_tests
+          g++ $FLAGS tests/queue_tests.cpp src/queue.cpp -o /tmp/queue_tests
+          g++ $FLAGS tests/linkedlist_tests.cpp src/linkedlist.cpp -o /tmp/linkedlist_tests
+          g++ $FLAGS tests/bst_tests.cpp src/bst.cpp -o /tmp/bst_tests
+          g++ $FLAGS tests/integration_tests.cpp $MANAGER -o /tmp/integration_tests
+          g++ $FLAGS tests/manager_services_tests.cpp $MANAGER -o /tmp/manager_services_tests
+          for suite in stack sorting queue linkedlist bst integration manager_services; do ASAN_OPTIONS=detect_leaks=1 /tmp/${suite}_tests; done
+
+  valgrind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Valgrind
+        run: sudo apt-get update && sudo apt-get install -y valgrind
+      - name: Run all tests under Valgrind
+        run: |
+          set -e
+          FLAGS="-std=c++11 -Wall -Wextra -pedantic -Werror -Iinclude"
+          MANAGER="src/invoice_manager.cpp src/invoice_manager_services.cpp src/sorting.cpp src/stack.cpp src/queue.cpp src/linkedlist.cpp src/bst.cpp"
+          g++ $FLAGS tests/stack_tests.cpp src/stack.cpp -o /tmp/stack_tests
+          g++ $FLAGS tests/sorting_tests.cpp src/sorting.cpp -o /tmp/sorting_tests
+          g++ $FLAGS tests/queue_tests.cpp src/queue.cpp -o /tmp/queue_tests
+          g++ $FLAGS tests/linkedlist_tests.cpp src/linkedlist.cpp -o /tmp/linkedlist_tests
+          g++ $FLAGS tests/bst_tests.cpp src/bst.cpp -o /tmp/bst_tests
+          g++ $FLAGS tests/integration_tests.cpp $MANAGER -o /tmp/integration_tests
+          g++ $FLAGS tests/manager_services_tests.cpp $MANAGER -o /tmp/manager_services_tests
+          for suite in stack sorting queue linkedlist bst integration manager_services; do
+            valgrind --quiet --error-exitcode=1 --leak-check=full --show-leak-kinds=all /tmp/${suite}_tests
+          done
