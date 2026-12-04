@@ -1,19 +1,19 @@
 # Test Cases (official testing table: input, expected, actual, outcome)
 
 Every case has an ID that also appears in the CHECK names of its test file.
-**Actual result** and **Outcome** record the final run of the seven test programs (4 Dec 2026): 104 automated test cases, 437 CHECKs, 437 passed, 0 failed.
+**Actual result** and **Outcome** record the final run of the seven test programs (4 Dec 2026): 106 automated test cases, 449 CHECKs, 449 passed, 0 failed.
 Categories follow the official guide, section 09: Normal, Empty, Boundary & single item, Invalid data, Integration, Algorithm.
 
 **H3 (report formatting):** every monetary value displayed in a report has exactly two decimal places (e.g. 100.00, 25.50, 12.35). It is checked by IM-33.
 
 ## Ownership of the IM cases
 
-Every IM case belongs to exactly **one** file (53 in total):
+Every IM case belongs to exactly **one** file (55 in total):
 
 | File | Owner | IM cases |
 |---|---|---|
 | `tests/integration_tests.cpp` | Mostafa Mohamed (Part A) | IM-01…IM-17, IM-28, IM-36, IM-37, IM-38, IM-42…IM-44, IM-49…IM-51, IM-53 (28 cases) |
-| `tests/manager_services_tests.cpp` | Hala Mohamed (Part B) | IM-18…IM-27, IM-29…IM-35, IM-39, IM-40, IM-41, IM-45…IM-48, IM-52 (25 cases) |
+| `tests/manager_services_tests.cpp` | Hala Mohamed (Part B) | IM-18…IM-27, IM-29…IM-35, IM-39, IM-40, IM-41, IM-45…IM-48, IM-52, IM-54, IM-55 (27 cases) |
 
 Cross-part dependencies. These cases can pass only when **both** parts work:
 - Part A cases that also call Part B: IM-17 (process on an empty system), IM-37 (`getLastReceipt`).
@@ -157,10 +157,11 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | IM-47 | Normal | Add INV-002, INV-001, INV-003 (in this order); print Report 3 preorder and postorder | preorder INV-002, INV-001, INV-003; postorder INV-001, INV-003, INV-002 | 2/2 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-48 | Integration | Add INV-001 (1000/0), INV-002 (9000/0), INV-003 (500/500, Paid); cash 300 on the front (queue INV-002, INV-001; one undo record); run Reports 1, 2, 3 (pre and post) and 4 | all three invoices unchanged (Report 4 sorted a copy); queue still INV-002, INV-001; lastReceipt unchanged; undo still works (INV-001 back to balance 1000) | 4/4 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-52 | Invalid | After a successful cash payment of 2000 on A (queue B, A): pay NaN (cash), NaN (electronic), +infinity (cash), +infinity (electronic), -infinity (cash), -infinity (electronic) | each rejected with the message `Invalid amount.`; invoices A and B, queue B, A and lastReceipt unchanged after every attempt; the next undo is the earlier cash payment (A back to balance 7000) and no further undo record exists | 20/20 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-
+| IM-54 | Invalid | Use an invalid PaymentMethod value | rejected; payment data, invoice, queue, undo history and lastReceipt remain unchanged | 6/6 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
+| IM-55 | Boundary | Attempt a cash payment using DBL_MAX | payment rejected safely; invoice, queue, undo history and lastReceipt remain unchanged | 6/6 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 ### Console menu - manual tests (src/main.cpp)
 
-Owner: Mostafa Mohamed (main.cpp). UI-01…05 and UI-08 were recorded with the earlier stub build; UI-06, UI-07 and UI-09 are not run yet.
+Owner: Mostafa Mohamed (main.cpp). UI-01…05 and UI-08 were recorded with the earlier stub build; UI-06, UI-07 and UI-09 were run manually on the full build (4 Dec 2026).
 
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
@@ -169,7 +170,7 @@ Owner: Mostafa Mohamed (main.cpp). UI-01…05 and UI-08 were recorded with the e
 | UI-03 | Invalid | main menu input: 99999999999999999999 | re-asks; no overflow | Re-asked; no overflow | PASS |
 | UI-04 | Boundary | input ends (Ctrl+Z / Ctrl+D) at any prompt | prints 'Input closed. Goodbye.' and exits cleanly | 'Input closed. Goodbye.' mid-form and on empty input | PASS |
 | UI-05 | Invalid | amount prompt input: 12abc | re-asks for a number | 'Please enter a number, e.g. 1500 or 1500.50' then re-asked | PASS |
-| UI-06 | Invalid | payment method input: X | re-asks 'Choose C or E' | Not executed yet: manual console test; the stubs that previously blocked it are gone (InvoiceManager is fully implemented) | NOT RUN (manual) |
-| UI-07 | Normal | delete flow answer 'n' to confirmation | 'Cancelled. Nothing was changed.' | Not executed yet: manual console test; the stubs that previously blocked it are gone (InvoiceManager is fully implemented) | NOT RUN (manual) |
+| UI-06 | Invalid | payment method input: X | re-asks 'Choose C or E' | Manual run (4 Dec 2026), INV-003 next in line: 'X' printed 'Choose C or E.' and the method was asked again; then 'C' and 400 gave '[OK] Payment accepted. Invoice fully paid.' with a correct receipt (applied 400.00, change 0.00, PAID, removed from queue); no crash | PASS (manual) |
+| UI-07 | Normal | delete flow answer 'n' to confirmation | 'Cancelled. Nothing was changed.' | Manual run (4 Dec 2026): delete INV-001 (paid) showed its details; answering 'n' printed 'Cancelled. Nothing was changed.' | PASS (manual) |
 | UI-08 | Normal | menu shows 9 options + Exit, reports submenu shows 4 reports | as listed in README | Main menu 1-9 + 0 Exit; Reports 1-4 + 0 Back (15 distinct lines) | PASS |
-| UI-09 | Normal | edit flow: change paid amount, answer n at confirmation | shows old -> new values; 'Cancelled. Nothing was changed.' | Not executed yet: manual console test; the stubs that previously blocked it are gone (InvoiceManager is fully implemented) | NOT RUN (manual) |
+| UI-09 | Normal | edit flow: change paid amount, answer n at confirmation | shows old -> new values; 'Cancelled. Nothing was changed.' | Manual run (4 Dec 2026), INV-103 (total 100, paid 20): Enter kept type, party, date and total; paid 30 showed 'Paid amount : 20.00 -> 30.00'; answering 'n' printed 'Cancelled. Nothing was changed.' | PASS (manual) |

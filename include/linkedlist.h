@@ -9,8 +9,8 @@ public:
     ~SupplierList();
 
     bool insert(const Supplier& s);
-    bool remove(const string& supplierID);
-    bool search(const string& supplierID, Supplier& result) const;
+    bool remove(const std::string& supplierID);
+    bool search(const std::string& supplierID, Supplier& result) const;
     void display() const;
     int size() const;
     bool isEmpty() const;

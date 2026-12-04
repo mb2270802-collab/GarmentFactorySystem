@@ -9,8 +9,8 @@ public:
     ~InvoiceBST();
 
     bool insert(const Invoice& inv);
-    bool search(const string& invoiceID, Invoice& result) const;
-    bool remove(const string& invoiceID);
+    bool search(const std::string& invoiceID, Invoice& result) const;
+    bool remove(const std::string& invoiceID);
 
     void inorder() const;
     void preorder() const;

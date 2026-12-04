@@ -1,3 +1,4 @@
+
 #include "../include/sorting.h"
 
 static void merge(Invoice arr[], Invoice temp[], int left, int mid, int right) {
@@ -37,7 +38,9 @@ static void mergeSort(Invoice arr[], Invoice temp[], int left, int right) {
     if (right - left <= 1) {
         return;
     }
+
     int mid = left + (right - left) / 2;
+
     mergeSort(arr, temp, left, mid);
     mergeSort(arr, temp, mid, right);
     merge(arr, temp, left, mid, right);
@@ -47,6 +50,7 @@ void mergeSortByRemaining(Invoice arr[], int n) {
     if (arr == nullptr || n <= 1) {
         return;
     }
+
     Invoice* temp = new Invoice[n];
 
     try {
