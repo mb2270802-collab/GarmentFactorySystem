@@ -1,13 +1,13 @@
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
+
+
+
+
+
+
+
+
+
+
 #ifndef MODELS_H
 #define MODELS_H
 
@@ -17,69 +17,69 @@
 
 using std::string;
 
- 
-const string TYPE_PURCHASE = "PURCHASE";  
-const string TYPE_SALES    = "SALES";     
 
- 
- 
- 
+const string TYPE_PURCHASE = "PURCHASE";
+const string TYPE_SALES    = "SALES";
+
+
+
+
 const string INVOICE_ID_PREFIX = "INV-";
 const int    INVOICE_ID_DIGITS = 3;
 
- 
- 
- 
- 
+
+
+
+
 const double MONEY_EPS = 0.005;
 
 struct Invoice {
-    string invoiceID;         
-    string type;              
-    string partyID;           
-    double totalAmount;       
-    double paidAmount;        
-    double remainingAmount;   
-    string date;              
+    string invoiceID;
+    string type;
+    string partyID;
+    double totalAmount;
+    double paidAmount;
+    double remainingAmount;
+    string date;
 };
 
 struct Supplier {
-    string supplierID;        
-    string name;              
-    string phone;             
+    string supplierID;
+    string name;
+    string phone;
 };
 
- 
- 
- 
- 
+
+
+
+
 
 enum PaymentMethod {
-    PAYMENT_CASH,             
-    PAYMENT_ELECTRONIC        
+    PAYMENT_CASH,
+    PAYMENT_ELECTRONIC
 };
 
- 
- 
+
+
 struct PaymentReceipt {
     string        invoiceID;
     PaymentMethod method;
-    double        amountReceived;    
-    double        amountApplied;     
-    double        changeReturned;    
-                                     
-                                     
-    double        remainingBefore;   
-    double        remainingAfter;    
-    bool          fullyPaid;         
+    double        amountReceived;
+    double        amountApplied;
+    double        changeReturned;
+
+
+    double        remainingBefore;
+    double        remainingAfter;
+    bool          fullyPaid;
 };
 
- 
- 
- 
- 
 
- 
+
+
+
+
+
 inline void printInvoiceTableHeader() {
     std::cout << std::left
               << std::setw(10) << "ID"      << std::setw(10) << "Type"
@@ -90,7 +90,7 @@ inline void printInvoiceTableHeader() {
               << std::string(80, '-') << "\n";
 }
 
- 
+
 inline void printInvoiceRow(const Invoice& inv) {
     std::cout << std::fixed << std::setprecision(2) << std::left
               << std::setw(10) << inv.invoiceID << std::setw(10) << inv.type
@@ -101,7 +101,7 @@ inline void printInvoiceRow(const Invoice& inv) {
               << std::left  << inv.date << "\n";
 }
 
- 
+
 inline void printInvoice(const Invoice& inv) {
     std::cout << std::fixed << std::setprecision(2)
               << "  Invoice ID : " << inv.invoiceID       << "\n"
@@ -113,7 +113,7 @@ inline void printInvoice(const Invoice& inv) {
               << "  Remaining  : " << inv.remainingAmount << " EGP\n";
 }
 
- 
+
 inline void printReceipt(const PaymentReceipt& r) {
     std::cout << std::fixed << std::setprecision(2)
               << "  Invoice ID      : " << r.invoiceID << "\n"
@@ -128,7 +128,7 @@ inline void printReceipt(const PaymentReceipt& r) {
               << "\n";
 }
 
- 
+
 inline void printSupplier(const Supplier& s) {
     std::cout << std::left
               << std::setw(10) << s.supplierID
@@ -136,4 +136,4 @@ inline void printSupplier(const Supplier& s) {
               << s.phone << "\n";
 }
 
-#endif  
+#endif
