@@ -13,9 +13,6 @@ SupplierList::~SupplierList() {
         delete current;
         current = nextNode;
     }
-    head = nullptr;
-    tail = nullptr;
-    count = 0;
 }
 
 bool SupplierList::isEmpty() const {
@@ -64,11 +61,11 @@ bool SupplierList::insert(const Supplier& s) {
 
     if (head == nullptr) {
         head = newNode;
-        tail = newNode;
     } else {
         tail->next = newNode;
-        tail = newNode;
     }
+
+    tail = newNode;
 
     ++count;
     return true;

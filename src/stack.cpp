@@ -8,8 +8,6 @@ Stack::~Stack() {
         delete topNode;
         topNode = next;
     }
-
-    count = 0;
 }
 
 void Stack::push(const Invoice& inv) {

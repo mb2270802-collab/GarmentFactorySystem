@@ -28,7 +28,7 @@ All decisions below are **final**; change one only after a team meeting.
 | B2 | Invoice IDs: `INV-` + exactly 3 digits (`INV-001`…`INV-999`), unique across PURCHASE and SALES. |
 | B3 | A PURCHASE invoice needs a registered supplier. |
 | B4 | Edit: the full old copy goes to the Stack **before** modifying; no-op edits are rejected (no undo record). |
-| B5 | Queue = exactly the unpaid invoices, no duplicate IDs (R-QUEUE in `invoice_manager.h`; helpers in section G). |
+| B5 | Queue = exactly the unpaid invoices, no duplicate IDs (R-QUEUE in `invoice_manager.h`; helper in section G). |
 | B6 | Course algorithm: **Merge Sort** by remaining balance, in its own module (`sorting.h/.cpp`), not inside InvoiceManager. |
 | B7 | Invoice deletion is a menu feature; allowed **only for Paid invoices**; undoable. |
 | B8 | A supplier cannot be deleted while an invoice **or an Undo snapshot** references it. |
@@ -59,23 +59,22 @@ All decisions below are **final**; change one only after a team meeting.
 | D7 | **Merge Sort** by remaining balance, **largest first**, **stable** on ties; separate `sorting.h/.cpp`; to be implemented by the team. | `sorting.h` |
 | D8 | **Folder structure** stays `include/ src/ tests/ docs/`. The official layout is "Recommended", not mandatory. | — |
 
-## G. Shared Queue helpers ✅ (final, approved)
+## G. Shared Queue helper ✅ (final, approved)
 
-Both are private helpers of `InvoiceManager`; ownership is unchanged; no public API changed.
+It is a private helper of `InvoiceManager`; ownership is unchanged; no public API changed.
 
 | Helper | Owner / file | Approved behavior |
 |---|---|---|
 | `syncPending(const Invoice& inv)` | Mostafa · `src/invoice_manager.cpp` | unpaid + absent → enqueue at the **rear** · unpaid + present → **leave it in its current position** · paid + present → **remove** it · paid + absent → do nothing. Never changes the relative order of other entries. Never used to move a present (partially paid) invoice to the rear. |
-| `moveToFront(const string& invoiceID)` | Hala · `src/invoice_manager_services.cpp` | present → remove it from its position and put it at the **front**, others keep their relative order · absent → **do nothing** (never inserts). Never creates duplicate IDs. It only repositions; it is not an enqueue or recovery operation. |
 
-How the operations use them:
+How the operations use it:
 
 | Operation | Queue effect | Who does it |
 |---|---|---|
 | Add / Edit / Delete | membership synced | `syncPending` |
 | Successful **partial** payment | still-unpaid invoice moved to the **rear** (it is at the front: dequeue, then enqueue) | payment workflow (`processPendingInvoice`), **not** `syncPending` |
 | Successful **full** payment | paid invoice removed | payment workflow (may call `syncPending`, which removes paid + present) |
-| **Failed** payment | exact original Queue order and state restored, no partial mutation | payment workflow; because `moveToFront` never inserts, an already-dequeued ID is enqueued first and then moved to the front, or the Queue is not changed until every step that can fail has succeeded |
+| **Failed** payment | exact original Queue order and state restored, no partial mutation | payment workflow: the Queue is not changed until every step that can fail has succeeded |
 | **Undo** | ID removed if present, then unpaid → **rear**, paid → kept out; others keep their order (D3, F5) | `undoLastCorrection` (Mostafa): `removeFromPending`, then `syncPending` |
 
 ## E. Reports vs. the official guide (D6 check)

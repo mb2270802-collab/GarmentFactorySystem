@@ -376,34 +376,6 @@ void InvoiceManager::showAlgorithmReport() const {
     delete[] arr;
 }
 
-void InvoiceManager::moveToFront(const string& invoiceID) {
-    int n = pending.size();
-    bool found = false;
-
-    for (int i = 0; i < n; i++) {
-        string id;
-        pending.dequeue(id);
-
-        if (id == invoiceID) {
-            found = true;
-        } else {
-            pending.enqueue(id);
-        }
-    }
-
-    if (!found) {
-        return;
-    }
-
-    pending.enqueue(invoiceID);
-
-    for (int i = 0; i < n - 1; i++) {
-        string id;
-        pending.dequeue(id);
-        pending.enqueue(id);
-    }
-}
-
 bool InvoiceManager::undoHistoryUsesSupplier(const string& supplierID) {
     Stack temp;
     bool found = false;
