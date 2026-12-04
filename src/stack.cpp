@@ -8,6 +8,7 @@ Stack::~Stack() {
         delete topNode;
         topNode = next;
     }
+
     count = 0;
 }
 
@@ -20,6 +21,7 @@ bool Stack::pop(Invoice& out) {
     if (topNode == nullptr) {
         return false;
     }
+
     Node* top = topNode;
     out = top->data;
     topNode = top->next;
@@ -32,6 +34,7 @@ bool Stack::peek(Invoice& out) const {
     if (topNode == nullptr) {
         return false;
     }
+
     out = topNode->data;
     return true;
 }

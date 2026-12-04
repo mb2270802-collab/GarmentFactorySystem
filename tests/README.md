@@ -1,50 +1,177 @@
-# Tests
+# Invoice Processing Desk — Children's Garment Factory
 
-Each test file has **one owner**. The skeleton already exists: every required case is listed as a `TODO` with an
-ID (e.g. `ST-01`) and its expected result. The same IDs are in [`TEST_CASES.md`](TEST_CASES.md), the official
-testing table (input, expected, actual, outcome). Replace each TODO with real checks using
-`CHECK(condition, "name")` from `test_utils.h`, then record the actual result and outcome in **your own table**
-in `TEST_CASES.md`.
+## Project Overview
 
-| File | Owner | Module | Case IDs | Must cover |
-|---|---|---|---|---|
-| `stack_tests.cpp` | Wadaa Mahmoud | Stack | ST-01 … ST-07 | empty pop/peek, one element, LIFO order, full independent copy, growth (array version) |
-| `sorting_tests.cpp` | Wadaa Mahmoud | Merge Sort | SO-01 … SO-10 | n = 0 / 1, descending order, already sorted, reversed, stability on ties, odd / even sizes |
-| `queue_tests.cpp` | Mohamed Adel | Queue | QU-01 … QU-08 | empty dequeue/front, one element, FIFO order, refill after empty, rotation, wrap/grow (array version) |
-| `linkedlist_tests.cpp` | Dmianah Amgad | SupplierList | LL-01 … LL-11 | empty list, size/isEmpty, duplicate ID, missing ID, remove head / middle / tail / only element |
-| `bst_tests.cpp` | Mohra Adel | InvoiceBST | BS-01 … BS-15 | missing / duplicate ID, root-only tree, remove leaf / one child / two children / root, toArray, inorder / preorder / postorder, sequential-ID chain |
-| `integration_tests.cpp` | Mostafa Mohamed | InvoiceManager Part A | IM-01…17, IM-28, IM-36…38, IM-42…44, IM-49…51, IM-53 (28) | add validation and ID format, find, edit and paidAmount correction, delete, Undo, queue sync after these |
-| `manager_services_tests.cpp` | Hala Mohamed | InvoiceManager Part B | IM-18…27, IM-29…35, IM-39…41, IM-45…48, IM-52 (25) | cash and electronic payments, receipts, atomic rollback, supplier operations vs Undo history, pending view, the four reports |
-| `TEST_CASES.md` → UI | Mostafa Mohamed | main.cpp | UI-01 … UI-09 | manual console tests |
+The **Invoice Processing Desk** is a C++ console-based application developed for a children's garment factory. It manages purchase and sales invoices, tracks payments, organizes suppliers, and generates financial reports.
 
-Every IM case is in exactly one file. See `TEST_CASES.md` → "Ownership of the IM cases" for the cases that need
-**both** manager parts before they can pass.
+The project demonstrates the practical implementation of fundamental data structures and algorithms covered in the CS212 Data Structures course.
 
-Example check:
+## Team Members
 
-```cpp
-Stack s;
-Invoice x;
-CHECK(s.pop(x) == false, "ST-01 pop on empty stack returns false");
+| Member | University ID | Responsibility |
+|---|---|---|
+| Mostafa Mohamed | 200071986 | Team Leader, Invoice Management, Integration, Main Menu |
+| Wadaa Mahmoud | 200072058 | Stack and Merge Sort |
+| Mohamed Adel | 200077520 | Queue |
+| Dmianah Amgad | 200072057 | Supplier Linked List |
+| Mohra Adel | 200068618 | Invoice Binary Search Tree |
+| Hala Mohamed | 200069184 | Payments, Suppliers, and Reports |
+
+## Data Structures and Algorithms
+
+The project implements the required data structures manually:
+
+- **Stack:** Stores invoice history and supports Undo operations.
+- **Queue:** Manages pending invoice processing.
+- **Linked List:** Stores and manages supplier records.
+- **Binary Search Tree (BST):** Organizes invoices using invoice IDs as keys.
+- **Merge Sort:** Sorts invoices by remaining balance.
+
+The project uses manual implementations of the required data structures and does not use STL containers.
+
+## Main Features
+
+- Create, view, edit, and delete invoices.
+- Support both purchase and sales invoices.
+- Validate invoice information and invoice IDs.
+- Maintain unique invoice IDs across purchase and sales invoices.
+- Undo supported invoice operations using a Stack.
+- Track pending invoices using a Queue.
+- Manage supplier records using a Linked List.
+- Search for invoices using a Binary Search Tree.
+- Sort invoices by remaining balance using Merge Sort.
+- Record payments and track invoice balances.
+- Generate financial and management reports.
+- Display monetary values with exactly two decimal places.
+
+### Invoice ID Format
+
+Invoice IDs follow this format:
+
+`INV-001` to `INV-999`
+
+Each invoice ID must be unique across both PURCHASE and SALES invoices.
+
+## Project Structure
+
+```text
+GarmentFactorySystem/
+│
+├── include/
+│   ├── models.h
+│   ├── invoice_manager.h
+│   ├── stack.h
+│   ├── queue.h
+│   ├── linkedlist.h
+│   ├── bst.h
+│   └── sorting.h
+│
+├── src/
+│   ├── main.cpp
+│   ├── invoice_manager.cpp
+│   ├── invoice_manager_services.cpp
+│   ├── stack.cpp
+│   ├── queue.cpp
+│   ├── linkedlist.cpp
+│   ├── bst.cpp
+│   └── sorting.cpp
+│
+├── tests/
+│   ├── stack_tests.cpp
+│   ├── sorting_tests.cpp
+│   ├── queue_tests.cpp
+│   ├── linkedlist_tests.cpp
+│   ├── bst_tests.cpp
+│   ├── integration_tests.cpp
+│   ├── manager_services_tests.cpp
+│   ├── test_utils.h
+│   ├── README.md
+│   └── TEST_CASES.md
+│
+├── docs/
+│
+└── README.md
 ```
 
-## Compile and run (from the project root folder)
+## Requirements
 
-Each test file compiles on its own. The two manager test files link **both** manager parts, because
-`InvoiceManager` is one class defined across two `.cpp` files.
+- C++11 compatible compiler.
+- GCC or another compiler supporting the C++11 standard.
+
+## Build and Run
+
+Compile the application from the project root directory:
 
 ```bash
-g++ -std=c++11 -Wall -Wextra tests/stack_tests.cpp      src/stack.cpp      -o stack_tests      && ./stack_tests
-g++ -std=c++11 -Wall -Wextra tests/sorting_tests.cpp    src/sorting.cpp    -o sorting_tests    && ./sorting_tests
-g++ -std=c++11 -Wall -Wextra tests/queue_tests.cpp      src/queue.cpp      -o queue_tests      && ./queue_tests
-g++ -std=c++11 -Wall -Wextra tests/linkedlist_tests.cpp src/linkedlist.cpp -o linkedlist_tests && ./linkedlist_tests
-g++ -std=c++11 -Wall -Wextra tests/bst_tests.cpp        src/bst.cpp        -o bst_tests        && ./bst_tests
-
-MANAGER="src/invoice_manager.cpp src/invoice_manager_services.cpp src/sorting.cpp src/stack.cpp src/queue.cpp src/linkedlist.cpp src/bst.cpp"
-g++ -std=c++11 -Wall -Wextra tests/integration_tests.cpp      $MANAGER -o integration_tests      && ./integration_tests
-g++ -std=c++11 -Wall -Wextra tests/manager_services_tests.cpp $MANAGER -o manager_services_tests && ./manager_services_tests
+g++ -std=c++11 -Wall -Wextra -pedantic -Iinclude src/*.cpp -o invoice_desk
 ```
 
-On Windows (cmd), write the file list out instead of using `$MANAGER`, and run `stack_tests.exe` instead of
-`./stack_tests`. A test program returns exit code 0 only if every CHECK passed. A skeleton prints
-`0 passed, 0 failed.`: that means **not tested yet**, not "passing".
+Run on Linux/macOS:
+
+```bash
+./invoice_desk
+```
+
+Run on Windows:
+
+```powershell
+.\invoice_desk.exe
+```
+
+## Testing
+
+The project includes seven automated test suites covering the implemented data structures, algorithms, integration, and manager services.
+
+### Latest Test Results
+
+**Last verified run: 4 December 2026**
+
+| Test Suite | Test Cases | CHECKs |
+|---|---:|---:|
+| Stack | 7 | 28 |
+| Merge Sort | 10 | 14 |
+| Queue | 8 | 27 |
+| Linked List | 11 | 77 |
+| Binary Search Tree | 15 | 54 |
+| Integration Tests | 28 | 116 |
+| Manager Services | 27 | 133 |
+| **Total** | **106** | **449** |
+
+**Result: 449 passed, 0 failed.**
+
+The test suites were compiled using strict compiler options:
+
+```bash
+g++ -std=c++11 -Wall -Wextra -pedantic -Werror -Iinclude
+```
+
+### Manual Testing
+
+Manual console verification is tracked separately in `tests/TEST_CASES.md`.
+
+The following UI test cases remain pending final manual verification:
+
+- UI-06
+- UI-07
+- UI-09
+
+Automated test results and manual UI verification are reported separately.
+
+For detailed test descriptions and results, see:
+
+- `tests/README.md`
+- `tests/TEST_CASES.md`
+
+## Course Information
+
+- **Course:** CS212 — Data Structures
+- **Project:** Project #66
+- **Faculty:** Faculty of Information Technology
+- **University:** MUST
+- **Practical Section / CRN:** 7205
+
+## Submission
+
+This project is submitted as part of the CS212 Data Structures course requirements.
+
+The final submission includes the source code, project documentation, GitHub repository link, and live project demonstration.

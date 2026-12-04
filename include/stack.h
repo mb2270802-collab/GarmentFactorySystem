@@ -1,23 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #ifndef STACK_H
 #define STACK_H
 
@@ -28,23 +8,11 @@ public:
     Stack();
     ~Stack();
 
-
     void push(const Invoice& inv);
-
-
-
     bool pop(Invoice& out);
-
-
-
     bool peek(Invoice& out) const;
-
-
     bool isEmpty() const;
-
-
     int size() const;
-
 
     Stack(const Stack&) = delete;
     Stack& operator=(const Stack&) = delete;
@@ -52,10 +20,11 @@ public:
 private:
     struct Node {
         Invoice data;
-        Node*   next;
+        Node* next;
     };
+
     Node* topNode;
-    int   count;
+    int count;
 };
 
 #endif

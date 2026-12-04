@@ -1,3 +1,4 @@
+
 #include "../include/invoice_manager.h"
 #include "../include/sorting.h"
 
@@ -11,6 +12,7 @@ using namespace std;
 
 Invoice InvoiceManager::nextPendingInvoice() const {
     string frontID;
+
     if (!pending.front(frontID)) {
         return Invoice();
     }
@@ -24,10 +26,16 @@ Invoice InvoiceManager::nextPendingInvoice() const {
 }
 
 bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) {
-    if (!isfinite(amount)) {
+    if (!std::isfinite(amount)) {
         lastMessage = "Invalid amount.";
         return false;
     }
+
+    if (method != PAYMENT_CASH && method != PAYMENT_ELECTRONIC) {
+        lastMessage = "Invalid payment method.";
+        return false;
+    }
+
     string frontID;
     if (!pending.front(frontID)) {
         lastMessage = "No pending invoices to process.";
@@ -40,15 +48,20 @@ bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) 
         return false;
     }
 
-
-
     amount = roundMoney(amount);
-    double balance = oldInv.remainingAmount;
+
+    if (!std::isfinite(amount)) {
+        lastMessage = "Invalid amount.";
+        return false;
+    }
 
     if (amount < MONEY_EPS) {
         lastMessage = "Payment amount must be greater than zero.";
         return false;
     }
+
+    double balance = oldInv.remainingAmount;
+
     if (method == PAYMENT_ELECTRONIC && amount - balance >= MONEY_EPS) {
         lastMessage = "Electronic payment cannot exceed the remaining balance.";
         return false;
@@ -56,6 +69,7 @@ bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) 
 
     double applied = amount;
     double change = 0;
+
     if (amount > balance) {
         applied = balance;
         change = roundMoney(amount - balance);
@@ -73,6 +87,7 @@ bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) 
         lastMessage = "Payment failed: could not update the invoice.";
         return false;
     }
+
     if (!invoices.insert(newInv)) {
         invoices.insert(oldInv);
         undoStack.pop(scratch);
@@ -82,32 +97,37 @@ bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) 
 
     string removed;
     pending.dequeue(removed);
+
     bool paid = isPaid(newInv);
+
     if (!paid) {
         pending.enqueue(frontID);
     }
 
-    lastReceipt.invoiceID       = frontID;
-    lastReceipt.method          = method;
-    lastReceipt.amountReceived  = amount;
-    lastReceipt.amountApplied   = applied;
-    lastReceipt.changeReturned  = change;
+    lastReceipt.invoiceID = frontID;
+    lastReceipt.method = method;
+    lastReceipt.amountReceived = amount;
+    lastReceipt.amountApplied = applied;
+    lastReceipt.changeReturned = change;
     lastReceipt.remainingBefore = balance;
-    lastReceipt.remainingAfter  = newInv.remainingAmount;
-    lastReceipt.fullyPaid       = paid;
+    lastReceipt.remainingAfter = newInv.remainingAmount;
+    lastReceipt.fullyPaid = paid;
 
     lastMessage = paid ? "Payment accepted. Invoice fully paid."
                        : "Payment accepted. Invoice partially paid.";
+
     return true;
 }
 
-const PaymentReceipt& InvoiceManager::getLastReceipt() const { return lastReceipt; }
+const PaymentReceipt& InvoiceManager::getLastReceipt() const {
+    return lastReceipt;
+}
 
-const string& InvoiceManager::getLastMessage() const { return lastMessage; }
-
+const string& InvoiceManager::getLastMessage() const {
+    return lastMessage;
+}
 
 bool InvoiceManager::addSupplier(const Supplier& s) {
-
     if (s.supplierID.empty() || s.name.empty() || s.phone.empty()) {
         lastMessage = "Supplier ID, name and phone must not be empty.";
         return false;
@@ -123,25 +143,28 @@ bool InvoiceManager::addSupplier(const Supplier& s) {
 }
 
 bool InvoiceManager::removeSupplier(const string& supplierID) {
-
     Supplier existing;
+
     if (!suppliers.search(supplierID, existing)) {
         lastMessage = "Supplier not found.";
         return false;
     }
 
     int n = invoices.size();
+
     if (n > 0) {
         Invoice* arr = new Invoice[n];
         n = invoices.toArray(arr, n);
 
         bool used = false;
+
         for (int i = 0; i < n; i++) {
             if (arr[i].type == TYPE_PURCHASE && arr[i].partyID == supplierID) {
                 used = true;
                 break;
             }
         }
+
         delete[] arr;
 
         if (used) {
@@ -166,16 +189,17 @@ bool InvoiceManager::removeSupplier(const string& supplierID) {
 
 Supplier InvoiceManager::findSupplier(const string& supplierID) const {
     Supplier result;
+
     if (!suppliers.search(supplierID, result)) {
         return Supplier();
     }
+
     return result;
 }
 
 void InvoiceManager::displaySuppliers() const {
     suppliers.display();
 }
-
 
 void InvoiceManager::showPendingInvoices() {
     if (pending.isEmpty()) {
@@ -185,11 +209,13 @@ void InvoiceManager::showPendingInvoices() {
 
     string frontID;
     pending.front(frontID);
+
     cout << "Next to process: " << frontID << "\n";
 
     printInvoiceTableHeader();
 
     int n = pending.size();
+
     for (int i = 0; i < n; i++) {
         string id;
         pending.dequeue(id);
@@ -207,24 +233,38 @@ void InvoiceManager::showReports() const {
     cout << "=== Report 1: Summary and system status ===\n";
 
     int n = invoices.size();
-    if (n == 0) cout << "Invoices stored  : No invoices\n";
-    else        cout << "Invoices stored  : " << n << "\n";
 
-    if (pending.isEmpty()) cout << "Pending invoices : Queue is empty\n";
-    else                   cout << "Pending invoices : " << pending.size() << "\n";
+    if (n == 0) {
+        cout << "Invoices stored  : No invoices\n";
+    } else {
+        cout << "Invoices stored  : " << n << "\n";
+    }
 
-    if (suppliers.isEmpty()) cout << "Suppliers        : No suppliers\n";
-    else                     cout << "Suppliers        : " << suppliers.size() << "\n";
+    if (pending.isEmpty()) {
+        cout << "Pending invoices : Queue is empty\n";
+    } else {
+        cout << "Pending invoices : " << pending.size() << "\n";
+    }
+
+    if (suppliers.isEmpty()) {
+        cout << "Suppliers        : No suppliers\n";
+    } else {
+        cout << "Suppliers        : " << suppliers.size() << "\n";
+    }
 
     Invoice latest;
+
     if (!undoStack.peek(latest)) {
         cout << "Undo records     : Nothing to undo\n";
     } else {
         cout << "Undo records     : " << undoStack.size()
-                  << " (latest snapshot: " << latest.invoiceID << ")\n";
+             << " (latest snapshot: " << latest.invoiceID << ")\n";
     }
 
-    double totalSales = 0, totalPurchase = 0, receivables = 0, payables = 0;
+    double totalSales = 0;
+    double totalPurchase = 0;
+    double receivables = 0;
+    double payables = 0;
 
     if (n > 0) {
         Invoice* arr = new Invoice[n];
@@ -233,12 +273,19 @@ void InvoiceManager::showReports() const {
         for (int i = 0; i < n; i++) {
             if (arr[i].type == TYPE_SALES) {
                 totalSales += arr[i].totalAmount;
-                if (!isPaid(arr[i])) receivables += arr[i].remainingAmount;
+
+                if (!isPaid(arr[i])) {
+                    receivables += arr[i].remainingAmount;
+                }
             } else if (arr[i].type == TYPE_PURCHASE) {
                 totalPurchase += arr[i].totalAmount;
-                if (!isPaid(arr[i])) payables += arr[i].remainingAmount;
+
+                if (!isPaid(arr[i])) {
+                    payables += arr[i].remainingAmount;
+                }
             }
         }
+
         delete[] arr;
     }
 
@@ -246,10 +293,10 @@ void InvoiceManager::showReports() const {
     const streamsize savedPrecision = cout.precision();
 
     cout << fixed << setprecision(2);
-    cout << "Total SALES      : " << totalSales    << " EGP\n";
+    cout << "Total SALES      : " << totalSales << " EGP\n";
     cout << "Total PURCHASE   : " << totalPurchase << " EGP\n";
-    cout << "Receivables      : " << receivables   << " EGP\n";
-    cout << "Payables         : " << payables      << " EGP\n";
+    cout << "Receivables      : " << receivables << " EGP\n";
+    cout << "Payables         : " << payables << " EGP\n";
 
     cout.flags(savedFlags);
     cout.precision(savedPrecision);
@@ -294,6 +341,7 @@ void InvoiceManager::showAlgorithmReport() const {
     cout << "=== Report 4: Invoices ranked by remaining balance (Merge Sort) ===\n";
 
     int n = invoices.size();
+
     if (n == 0) {
         cout << "No invoices to rank.\n";
         return;
@@ -306,9 +354,11 @@ void InvoiceManager::showAlgorithmReport() const {
 
     ostringstream captured;
     captured.copyfmt(cout);
+
     streambuf* original = cout.rdbuf(captured.rdbuf());
     printInvoiceTableHeader();
     cout.rdbuf(original);
+
     printWithRank("", captured.str());
 
     for (int i = 0; i < n; i++) {
@@ -333,6 +383,7 @@ void InvoiceManager::moveToFront(const string& invoiceID) {
     for (int i = 0; i < n; i++) {
         string id;
         pending.dequeue(id);
+
         if (id == invoiceID) {
             found = true;
         } else {
@@ -362,6 +413,7 @@ bool InvoiceManager::undoHistoryUsesSupplier(const string& supplierID) {
         if (snap.type == TYPE_PURCHASE && snap.partyID == supplierID) {
             found = true;
         }
+
         temp.push(snap);
     }
 

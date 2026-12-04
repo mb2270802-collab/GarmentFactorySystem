@@ -1,5 +1,8 @@
+
 #include "../include/bst.h"
 #include <utility>
+
+using namespace std;
 
 InvoiceBST::InvoiceBST() : root(nullptr), count(0) {}
 
@@ -25,11 +28,9 @@ bool InvoiceBST::insert(const Invoice& inv) {
 
         if (inv.invoiceID < current->data.invoiceID) {
             current = current->left;
-        }
-        else if (inv.invoiceID > current->data.invoiceID) {
+        } else if (inv.invoiceID > current->data.invoiceID) {
             current = current->right;
-        }
-        else {
+        } else {
             return false;
         }
     }
@@ -38,8 +39,7 @@ bool InvoiceBST::insert(const Invoice& inv) {
 
     if (inv.invoiceID < parent->data.invoiceID) {
         parent->left = newNode;
-    }
-    else {
+    } else {
         parent->right = newNode;
     }
 
@@ -54,11 +54,9 @@ bool InvoiceBST::search(const string& invoiceID, Invoice& result) const {
         if (invoiceID == current->data.invoiceID) {
             result = current->data;
             return true;
-        }
-        else if (invoiceID < current->data.invoiceID) {
+        } else if (invoiceID < current->data.invoiceID) {
             current = current->left;
-        }
-        else {
+        } else {
             current = current->right;
         }
     }
@@ -73,8 +71,7 @@ bool InvoiceBST::remove(const string& invoiceID) {
            (*current)->data.invoiceID != invoiceID) {
         if (invoiceID < (*current)->data.invoiceID) {
             current = &((*current)->left);
-        }
-        else {
+        } else {
             current = &((*current)->right);
         }
     }
@@ -88,21 +85,18 @@ bool InvoiceBST::remove(const string& invoiceID) {
     if (nodeToDelete->left == nullptr &&
         nodeToDelete->right == nullptr) {
         *current = nullptr;
-    }
-    else if (nodeToDelete->left == nullptr) {
+    } else if (nodeToDelete->left == nullptr) {
         *current = nodeToDelete->right;
-    }
-    else if (nodeToDelete->right == nullptr) {
+    } else if (nodeToDelete->right == nullptr) {
         *current = nodeToDelete->left;
-    }
-    else {
+    } else {
         Node** successor = &(nodeToDelete->right);
 
         while ((*successor)->left != nullptr) {
             successor = &((*successor)->left);
         }
 
-        std::swap(nodeToDelete->data, (*successor)->data);
+        swap(nodeToDelete->data, (*successor)->data);
 
         Node* successorNode = *successor;
         *successor = successorNode->right;
@@ -119,7 +113,7 @@ bool InvoiceBST::remove(const string& invoiceID) {
 
 void InvoiceBST::inorder() const {
     if (root == nullptr) {
-        std::cout << "No invoices.\n";
+        cout << "No invoices.\n";
         return;
     }
 
@@ -129,7 +123,7 @@ void InvoiceBST::inorder() const {
 
 void InvoiceBST::preorder() const {
     if (root == nullptr) {
-        std::cout << "No invoices.\n";
+        cout << "No invoices.\n";
         return;
     }
 
@@ -139,7 +133,7 @@ void InvoiceBST::preorder() const {
 
 void InvoiceBST::postorder() const {
     if (root == nullptr) {
-        std::cout << "No invoices.\n";
+        cout << "No invoices.\n";
         return;
     }
 
@@ -169,7 +163,6 @@ void InvoiceBST::destroy(Node* node) {
 
     destroy(node->left);
     destroy(node->right);
-
     delete node;
 }
 
@@ -203,7 +196,9 @@ void InvoiceBST::postorderRec(Node* node) const {
     printInvoiceRow(node->data);
 }
 
-void InvoiceBST::toArrayRec(Node* node, Invoice arr[], int capacity, int& index) const {
+void InvoiceBST::toArrayRec(
+    Node* node, Invoice arr[], int capacity, int& index
+) const {
     if (node == nullptr || index >= capacity) {
         return;
     }

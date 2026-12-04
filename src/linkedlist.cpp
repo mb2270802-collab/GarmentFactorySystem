@@ -31,6 +31,7 @@ void SupplierList::display() const {
         cout << "No suppliers." << endl;
         return;
     }
+
     Node* current = head;
     while (current != nullptr) {
         printSupplier(current->data);
@@ -81,9 +82,11 @@ bool SupplierList::remove(const string& supplierID) {
     if (head->data.supplierID == supplierID) {
         Node* removedNode = head;
         head = head->next;
+
         if (head == nullptr) {
             tail = nullptr;
         }
+
         delete removedNode;
         --count;
         return true;
@@ -91,18 +94,23 @@ bool SupplierList::remove(const string& supplierID) {
 
     Node* previous = head;
     Node* current = head->next;
+
     while (current != nullptr) {
         if (current->data.supplierID == supplierID) {
             previous->next = current->next;
+
             if (current == tail) {
                 tail = previous;
             }
+
             delete current;
             --count;
             return true;
         }
+
         previous = current;
         current = current->next;
     }
+
     return false;
 }

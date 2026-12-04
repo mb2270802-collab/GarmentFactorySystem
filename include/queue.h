@@ -1,19 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #ifndef QUEUE_H
 #define QUEUE_H
 
@@ -24,21 +8,10 @@ public:
     Queue();
     ~Queue();
 
-
     void enqueue(const string& invoiceID);
-
-
-
     bool dequeue(string& out);
-
-
-
     bool front(string& out) const;
-
-
     bool isEmpty() const;
-
-
     int size() const;
 
     Queue(const Queue&) = delete;
@@ -47,11 +20,12 @@ public:
 private:
     struct Node {
         string invoiceID;
-        Node*  next;
+        Node* next;
     };
+
     Node* head;
     Node* tail;
-    int   count;
+    int count;
 };
 
 #endif

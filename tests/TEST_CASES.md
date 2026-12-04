@@ -1,19 +1,19 @@
 # Test Cases (official testing table: input, expected, actual, outcome)
 
 Every case has an ID that also appears in the CHECK names of its test file.
-**Actual result** and **Outcome** record the final run of the seven test programs (4 Dec 2026): 104 automated test cases, 437 CHECKs, 437 passed, 0 failed.
+**Actual result** and **Outcome** record the final run of the seven test programs (4 Dec 2026): 106 automated test cases, 449 CHECKs, 449 passed, 0 failed.
 Categories follow the official guide, section 09: Normal, Empty, Boundary & single item, Invalid data, Integration, Algorithm.
 
 **H3 (report formatting):** every monetary value displayed in a report has exactly two decimal places (e.g. 100.00, 25.50, 12.35). It is checked by IM-33.
 
 ## Ownership of the IM cases
 
-Every IM case belongs to exactly **one** file (53 in total):
+Every IM case belongs to exactly **one** file (55 in total):
 
 | File | Owner | IM cases |
 |---|---|---|
 | `tests/integration_tests.cpp` | Mostafa Mohamed (Part A) | IM-01…IM-17, IM-28, IM-36, IM-37, IM-38, IM-42…IM-44, IM-49…IM-51, IM-53 (28 cases) |
-| `tests/manager_services_tests.cpp` | Hala Mohamed (Part B) | IM-18…IM-27, IM-29…IM-35, IM-39, IM-40, IM-41, IM-45…IM-48, IM-52 (25 cases) |
+| `tests/manager_services_tests.cpp` | Hala Mohamed (Part B) | IM-18…IM-27, IM-29…IM-35, IM-39, IM-40, IM-41, IM-45…IM-48, IM-52, IM-54, IM-55 (27 cases) |
 
 Cross-part dependencies. These cases can pass only when **both** parts work:
 - Part A cases that also call Part B: IM-17 (process on an empty system), IM-37 (`getLastReceipt`).
@@ -157,7 +157,8 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | IM-47 | Normal | Add INV-002, INV-001, INV-003 (in this order); print Report 3 preorder and postorder | preorder INV-002, INV-001, INV-003; postorder INV-001, INV-003, INV-002 | 2/2 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-48 | Integration | Add INV-001 (1000/0), INV-002 (9000/0), INV-003 (500/500, Paid); cash 300 on the front (queue INV-002, INV-001; one undo record); run Reports 1, 2, 3 (pre and post) and 4 | all three invoices unchanged (Report 4 sorted a copy); queue still INV-002, INV-001; lastReceipt unchanged; undo still works (INV-001 back to balance 1000) | 4/4 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-52 | Invalid | After a successful cash payment of 2000 on A (queue B, A): pay NaN (cash), NaN (electronic), +infinity (cash), +infinity (electronic), -infinity (cash), -infinity (electronic) | each rejected with the message `Invalid amount.`; invoices A and B, queue B, A and lastReceipt unchanged after every attempt; the next undo is the earlier cash payment (A back to balance 7000) and no further undo record exists | 20/20 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-
+| IM-54 | Invalid | Use an invalid PaymentMethod value | rejected; payment data, invoice, queue, undo history and lastReceipt remain unchanged | 6/6 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
+| IM-55 | Boundary | Attempt a cash payment using DBL_MAX | payment rejected safely; invoice, queue, undo history and lastReceipt remain unchanged | 6/6 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 ### Console menu - manual tests (src/main.cpp)
 
 Owner: Mostafa Mohamed (main.cpp). UI-01…05 and UI-08 were recorded with the earlier stub build; UI-06, UI-07 and UI-09 are not run yet.
