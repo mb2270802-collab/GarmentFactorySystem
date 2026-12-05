@@ -88,7 +88,7 @@ to the project. No extra include settings are needed, because the `.cpp` files u
 2. Search invoice by ID
 3. Edit invoice
 4. Delete invoice                         (only fully paid invoices)
-5. Undo last correction
+5. Undo last change (edit, payment or delete)
 6. Manage suppliers                       (add / remove / search / display)
 7. View pending invoices
 8. Process next pending invoice (payment) (cash or electronic, partial or full)

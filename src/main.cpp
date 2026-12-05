@@ -307,7 +307,7 @@ static void deleteInvoiceUI(InvoiceManager& mgr) {
 }
 
 static void undoUI(InvoiceManager& mgr) {
-    cout << "\n--- Undo Last Correction ---\n";
+    cout << "\n--- Undo Last Change ---\n";
 
     bool ok = mgr.undoLastCorrection();
     printResult(ok, mgr.getLastMessage());
@@ -447,7 +447,7 @@ int main() {
              << "2. Search invoice by ID\n"
              << "3. Edit invoice\n"
              << "4. Delete invoice\n"
-             << "5. Undo last correction\n"
+             << "5. Undo last change (edit, payment or delete)\n"
              << "6. Manage suppliers\n"
              << "7. View pending invoices\n"
              << "8. Process next pending invoice (payment)\n"
