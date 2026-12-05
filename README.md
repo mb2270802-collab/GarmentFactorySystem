@@ -256,8 +256,3 @@ instead of `./stack_tests`. A test program exits with code 0 only if every CHECK
 
 GitHub Actions also builds the program and runs all seven test files for every pull request and
 every push to `main` (`.github/workflows/cpp-tests.yml`).
-
-## Acknowledgements
-
-AI assistance (Claude) was used for planning, interface design and review. Every member wrote,
-tested and can explain their own module. _TODO: adjust this statement to the university policy._
