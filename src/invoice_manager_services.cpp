@@ -316,26 +316,6 @@ void InvoiceManager::showInvoicesPostorder() const {
     invoices.postorder();
 }
 
-static const int kRankWidth = 6;
-
-static void printWithRank(const string& rankLabel, const string& capturedText) {
-    const ios::fmtflags savedFlags = cout.flags();
-    const streamsize savedPrecision = cout.precision();
-
-    istringstream lines(capturedText);
-    string line;
-    bool first = true;
-
-    while (getline(lines, line)) {
-        string prefix = first ? rankLabel : string();
-        cout << left << setw(kRankWidth) << prefix << line << "\n";
-        first = false;
-    }
-
-    cout.flags(savedFlags);
-    cout.precision(savedPrecision);
-}
-
 void InvoiceManager::showAlgorithmReport() const {
     cout << "=== Report 4: Invoices ranked by remaining balance (Merge Sort) ===\n";
 
@@ -351,26 +331,27 @@ void InvoiceManager::showAlgorithmReport() const {
 
     mergeSortByRemaining(arr, n);
 
-    ostringstream captured;
-    captured.copyfmt(cout);
+    const ios::fmtflags savedFlags = cout.flags();
+    const streamsize savedPrecision = cout.precision();
 
-    streambuf* original = cout.rdbuf(captured.rdbuf());
-    printInvoiceTableHeader();
-    cout.rdbuf(original);
+    cout << left << setw(5) << "" << setw(9) << "ID" << setw(9) << "Type"
+         << setw(9) << "Party" << right << setw(11) << "Total" << setw(11) << "Paid"
+         << setw(11) << "Remaining" << "  " << left << "Date" << "\n"
+         << string(77, '-') << "\n";
 
-    printWithRank("", captured.str());
+    cout << fixed << setprecision(2);
 
     for (int i = 0; i < n; i++) {
-        captured.str("");
-        captured.clear();
-        captured.copyfmt(cout);
-
-        original = cout.rdbuf(captured.rdbuf());
-        printInvoiceRow(arr[i]);
-        cout.rdbuf(original);
-
-        printWithRank("#" + to_string(i + 1), captured.str());
+        cout << left << setw(5) << ("#" + to_string(i + 1))
+             << setw(9) << arr[i].invoiceID << setw(9) << arr[i].type
+             << setw(9) << arr[i].partyID << right
+             << setw(11) << arr[i].totalAmount << setw(11) << arr[i].paidAmount
+             << setw(11) << arr[i].remainingAmount << "  "
+             << left << arr[i].date << "\n";
     }
+
+    cout.flags(savedFlags);
+    cout.precision(savedPrecision);
 
     delete[] arr;
 }
