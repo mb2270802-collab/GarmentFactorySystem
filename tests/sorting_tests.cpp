@@ -134,7 +134,7 @@ int main() {
         double sum = 0;
         for (int i = 0; i < n; ++i) {
             seed = seed * 1103515245u + 12345u;
-            double bal = (double)((seed >> 16) % 50) * 100.0;
+            double bal = static_cast<double>((seed >> 16) % 50) * 100.0;
             arr[i] = makeInv(idOf(i + 1), bal);
             sum += bal;
         }
