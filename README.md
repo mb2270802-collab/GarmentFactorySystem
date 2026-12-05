@@ -160,11 +160,6 @@ See [`tests/README.md`](tests/README.md) and [`tests/TEST_CASES.md`](tests/TEST_
 See [`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md), [`docs/MODULES.md`](docs/MODULES.md),
 [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md) and [`docs/SUBMISSION.md`](docs/SUBMISSION.md).
 
-## Acknowledgements
-
-AI assistance (Claude) was used for planning, interface design and review. Every member wrote,
-tested and can explain their own module. _TODO: adjust this statement to the university policy._
-
 ## Screenshots
 
 _TODO: labelled screenshots of both scenarios in `docs/screenshots/`._
