@@ -306,14 +306,14 @@ int main() {
         m.addInvoice(sales("INV-004", 4000, 0));
         CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,INV-004,", "IM-49 case 1: unpaid and absent -> enqueued at the rear");
         Invoice e = m.findInvoice("INV-002"); e.date = "2026-11-21";
-        m.editInvoice(e);
+        CHECK(m.editInvoice(e), "IM-49 case 2 setup: date edit of unpaid INV-002 accepted");
         CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,INV-004,", "IM-49 case 2: unpaid and present -> same position");
         e = m.findInvoice("INV-002"); e.paidAmount = 2000;
         m.editInvoice(e);
         CHECK(pendingOrder(m) == "INV-001,INV-003,INV-004,", "IM-49 case 3: paid and present -> removed, others keep order");
         m.addInvoice(sales("INV-005", 500, 500));
         e = m.findInvoice("INV-005"); e.date = "2026-11-22";
-        m.editInvoice(e);
+        CHECK(m.editInvoice(e), "IM-49 case 4 setup: date edit of paid INV-005 accepted");
         CHECK(pendingOrder(m) == "INV-001,INV-003,INV-004,", "IM-49 case 4: paid and absent -> queue unchanged");
     }
 

@@ -1,7 +1,7 @@
 # Test Cases (official testing table: input, expected, actual, outcome)
 
 Every case has an ID that also appears in the CHECK names of its test file.
-**Actual result** and **Outcome** record the final run of the seven test programs (4 Dec 2026): 106 automated test cases, 449 CHECKs, 449 passed, 0 failed.
+**Actual result** and **Outcome** record the final run of the seven test programs (4 Dec 2026): 106 automated test cases, 451 CHECKs, 451 passed, 0 failed.
 Categories follow the official guide, section 09: Normal, Empty, Boundary & single item, Invalid data, Integration, Algorithm.
 
 **H3 (report formatting):** every monetary value displayed in a report has exactly two decimal places (e.g. 100.00, 25.50, 12.35). It is checked by IM-33.
@@ -123,7 +123,7 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | IM-42 | Invalid | SALES INV-001 then PURCHASE INV-001; PURCHASE INV-002 then SALES INV-002 | the second of each pair rejected; the first kept (IDs unique across types) | 6/6 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-43 | Boundary | total 100.004; paid 99.996 on 100.00; paid 99.99 on 100.00 | amounts rounded first: 100.004 stored as 100.00; remaining < MONEY_EPS counts as Paid (not queued); remaining 0.01 is unpaid (queued) | 7/7 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-44 | Integration | queue A,B,C; edit B (still unpaid) | queue still A,B,C (syncPending leaves a present unpaid invoice in place) | 2/2 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| IM-49 | Integration | syncPending's 4 cases through add/edit | unpaid+absent -> rear; unpaid+present -> same place; paid+present -> removed; paid+absent -> nothing | 4/4 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
+| IM-49 | Integration | syncPending's 4 cases through add/edit | unpaid+absent -> rear; unpaid+present -> same place; paid+present -> removed; paid+absent -> nothing | 6/6 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-50 | Integration | edit INV-001 total 1000 -> 2000 -> 3000 -> 4000; undo x4 | undos give 3000, 2000, 1000 (LIFO); 4th undo false | 5/5 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-51 | Integration | queue A,B,C; edit A (unpaid); undo | A restored in every field; queue B,C,A (undone unpaid invoice goes to the rear, F5) | 3/3 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-53 | Invalid | queue A,B,C; one real edit of B (total 2000 -> 2500); edit B date -> 2025-02-29 (non-leap) | rejected; message mentions a valid Gregorian date; date 2026-11-20 and every other field unchanged; queue A,B,C unchanged; the rejected edit pushed no undo record (one undo restores 2000, then the stack is empty) | 7/7 CHECKs passed (final run, 4 Dec 2026: g++ 15.2.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
