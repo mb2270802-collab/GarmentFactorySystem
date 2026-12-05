@@ -6,6 +6,24 @@ Categories follow the official guide, section 09: Normal, Empty, Boundary & sing
 
 **H3 (report formatting):** every monetary value displayed in a report has exactly two decimal places (e.g. 100.00, 25.50, 12.35). It is checked by IM-33.
 
+## How to run tests
+
+Run these commands from the project folder. Each test file is compiled on its own. The two
+InvoiceManager test files need all the `src` files except `main.cpp`.
+
+```bash
+g++ -std=c++11 tests/stack_tests.cpp src/stack.cpp -o stack_tests
+g++ -std=c++11 tests/sorting_tests.cpp src/sorting.cpp -o sorting_tests
+g++ -std=c++11 tests/queue_tests.cpp src/queue.cpp -o queue_tests
+g++ -std=c++11 tests/linkedlist_tests.cpp src/linkedlist.cpp -o linkedlist_tests
+g++ -std=c++11 tests/bst_tests.cpp src/bst.cpp -o bst_tests
+g++ -std=c++11 tests/integration_tests.cpp src/invoice_manager.cpp src/invoice_manager_services.cpp src/sorting.cpp src/stack.cpp src/queue.cpp src/linkedlist.cpp src/bst.cpp -o integration_tests
+g++ -std=c++11 tests/manager_services_tests.cpp src/invoice_manager.cpp src/invoice_manager_services.cpp src/sorting.cpp src/stack.cpp src/queue.cpp src/linkedlist.cpp src/bst.cpp -o manager_services_tests
+```
+
+Then run each program, for example `./stack_tests` on Linux or `stack_tests.exe` on Windows. Each
+program prints one line per CHECK and ends with `N passed, 0 failed.` when every check passes.
+
 ## Ownership of the IM cases
 
 Every IM case belongs to exactly **one** file (55 in total):

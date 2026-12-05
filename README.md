@@ -75,9 +75,6 @@ GarmentFactorySystem/
 │   ├── REPORT_OUTLINE.md
 │   ├── SUBMISSION.md
 │   └── screenshots/
-├── .github/
-│   └── workflows/
-│       └── cpp-tests.yml
 ├── .gitignore
 └── README.md
 ```
@@ -106,16 +103,10 @@ types in `models.h` (`Invoice`, `Supplier`, `PaymentReceipt`) and do not depend 
 
 You need a C++11 compiler such as g++. Open a terminal in the project folder.
 
-Basic build:
+Build:
 
 ```bash
 g++ -std=c++11 src/*.cpp -o invoice_desk
-```
-
-Strict build (optional, this is close to what GitHub Actions uses):
-
-```bash
-g++ -std=c++11 -Wall -Wextra -pedantic -Werror src/*.cpp -o invoice_desk
 ```
 
 On Windows, g++ creates `invoice_desk.exe`. Run it with:
@@ -152,32 +143,27 @@ On Linux, run it with:
    4. Invoices ranked by remaining balance (Merge Sort).
 0. **Exit**
 
-### Main rules
-
-These are the design decisions we agreed on. Some test names and rows in `tests/TEST_CASES.md` use
-the labels below.
+### System rules
 
 - Money is rounded to 2 decimal places. A balance smaller than 0.005 counts as 0 (paid).
 - Invoice IDs go from `INV-001` to `INV-999` and are unique for both purchase and sales invoices.
 - Dates must be real calendar dates in `YYYY-MM-DD` form, with a year from 0001 to 9999. Leap years
   are checked, so `2024-02-29` is accepted but `2026-02-29` is rejected.
-- A payment amount must be a number greater than 0. If a payment succeeds, the invoice before the
-  payment is saved on the Stack, so the payment can be undone. A rejected payment saves nothing.
-- Editing an unpaid invoice keeps it in the same place in the Queue. A partial payment moves an
-  invoice to the back, and undoing an operation that restores an unpaid invoice also puts it at the
-  back.
+- A payment amount must be greater than 0.
+- Cash can be more than the balance. Only the balance is used and the rest is returned as change: to
+  the customer for a sales invoice, or by the supplier to the factory for a purchase invoice.
+- An electronic payment cannot be more than the balance. If it is, the payment is rejected.
+- Each successful edit, payment or delete saves a copy of the old invoice on the Stack, so it can be
+  undone. A rejected operation saves nothing.
+- Editing an unpaid invoice keeps it in the same place in the Queue.
+- A partial payment moves the invoice to the back of the Queue. A full payment removes it.
+- Undo puts a restored unpaid invoice at the back of the Queue. The other invoices keep their order,
+  and a paid invoice stays out of the Queue. For example: B, C, A, D → undo A → B, C, D, A.
+- Editing the paid amount is a correction, not a payment. The program checks `0 ≤ paid ≤ total`,
+  recalculates the remaining amount, and does not create a receipt.
 - A supplier cannot be removed while an invoice or a saved Undo copy still uses it.
 - If an operation fails, nothing changes: the BST, the Queue order, the Stack and the last receipt stay
   the same.
-- **D3 / F5 (Undo and the Queue):** Undo puts an unpaid invoice at the back of the Queue, even if it was
-  somewhere else before. Other invoices keep their order. A paid invoice stays out of the Queue.
-  For example: B, C, A, D → undo A → B, C, D, A.
-- **D4 (cash change):** a cash payment can be more than the balance. Only the balance is used and the rest
-  is change. For a sales invoice the factory gives the change back to the customer. For a purchase
-  invoice the supplier gives the change back to the factory. An electronic payment that is more than
-  the balance is rejected.
-- **D5 (fixing the paid amount):** editing the paid amount is a correction, not a payment. The program
-  checks `0 ≤ paid ≤ total`, recalculates the remaining amount, and does not create a receipt.
 
 ## Example: add an invoice and search for it
 
@@ -223,9 +209,7 @@ Invoice ID: INV-001
 
 n = invoices, p = pending invoices, s = suppliers, u = Undo copies, h = tree height.
 
-The BST is not balanced. With random IDs h is about log n, but our IDs are added in order
-(`INV-001`, `INV-002`, ...), so every new invoice goes to the right and the tree becomes a chain:
-h = n and search is O(n). A balanced tree such as AVL would keep it O(log n).
+The BST is not balanced, so its operations can take O(n) in the worst case.
 
 ## Limitations
 
@@ -236,54 +220,4 @@ h = n and search is O(n). A balanced tree such as AVL would keep it O(log n).
 
 ## Tests
 
-Each test file has one owner. The tests use a small `CHECK(condition, "name")` helper from
-`tests/test_utils.h`. Every test case has an ID (for example `ST-01`) that appears in its CHECK names.
-The full table with input, expected result, actual result and outcome is in
-[`tests/TEST_CASES.md`](tests/TEST_CASES.md).
-
-| File | Owner | Module | Case IDs |
-|---|---|---|---|
-| `stack_tests.cpp` | Wadaa Mahmoud | Stack | ST-01 … ST-07 |
-| `sorting_tests.cpp` | Wadaa Mahmoud | Merge Sort | SO-01 … SO-10 |
-| `queue_tests.cpp` | Mohamed Adel | Queue | QU-01 … QU-08 |
-| `linkedlist_tests.cpp` | Dmianah Amgad | SupplierList | LL-01 … LL-11 |
-| `bst_tests.cpp` | Mohra Adel | InvoiceBST | BS-01 … BS-15 |
-| `integration_tests.cpp` | Mostafa Mohamed | InvoiceManager Part A | IM-01…17, IM-28, IM-36…38, IM-42…44, IM-49…51, IM-53 (28) |
-| `manager_services_tests.cpp` | Hala Mohamed | InvoiceManager Part B | IM-18…27, IM-29…35, IM-39…41, IM-45…48, IM-52, IM-54, IM-55 (27) |
-
-What the tests cover:
-
-- **Stack:** empty pop/peek, one item, LIFO order, saved copies stay unchanged, 999 pushes with partial pops.
-- **Merge Sort:** 0 and 1 items, largest balance first, already sorted and reversed input, stable order
-  for equal balances, odd and even sizes, 999 items.
-- **Queue:** empty dequeue/front, one item, FIFO order, refill after empty, rotation, 999 enqueues.
-- **Linked List:** empty list, size/isEmpty, duplicate ID, missing ID, remove head / middle / tail / only item.
-- **BST:** missing and duplicate IDs, one-node tree, remove leaf / one child / two children / root,
-  toArray, inorder / preorder / postorder, the chain made by sequential IDs.
-- **Part A:** add checks and ID format, search, edit and paid-amount fix, delete, Undo, and the Queue
-  after these.
-- **Part B:** cash and electronic payments, receipts, nothing changes after a failed payment, suppliers
-  and Undo copies, pending view, the four reports.
-
-The manual console tests UI-01 … UI-09 for the main menu are also in `tests/TEST_CASES.md`.
-
-Each test file is compiled on its own. Run these commands from the project folder. The two manager
-test files need both manager parts, because `InvoiceManager` is one class split over two `.cpp` files.
-
-```bash
-g++ -std=c++11 -Wall -Wextra tests/stack_tests.cpp      src/stack.cpp      -o stack_tests      && ./stack_tests
-g++ -std=c++11 -Wall -Wextra tests/sorting_tests.cpp    src/sorting.cpp    -o sorting_tests    && ./sorting_tests
-g++ -std=c++11 -Wall -Wextra tests/queue_tests.cpp      src/queue.cpp      -o queue_tests      && ./queue_tests
-g++ -std=c++11 -Wall -Wextra tests/linkedlist_tests.cpp src/linkedlist.cpp -o linkedlist_tests && ./linkedlist_tests
-g++ -std=c++11 -Wall -Wextra tests/bst_tests.cpp        src/bst.cpp        -o bst_tests        && ./bst_tests
-
-MANAGER="src/invoice_manager.cpp src/invoice_manager_services.cpp src/sorting.cpp src/stack.cpp src/queue.cpp src/linkedlist.cpp src/bst.cpp"
-g++ -std=c++11 -Wall -Wextra tests/integration_tests.cpp      $MANAGER -o integration_tests      && ./integration_tests
-g++ -std=c++11 -Wall -Wextra tests/manager_services_tests.cpp $MANAGER -o manager_services_tests && ./manager_services_tests
-```
-
-On Windows (cmd), write out the file list instead of using `$MANAGER`, and run `stack_tests.exe`
-instead of `./stack_tests`. A test program exits with code 0 only if every CHECK passed.
-
-GitHub Actions also builds the program and runs all seven test files for every pull request and
-every push to `main` (`.github/workflows/cpp-tests.yml`).
+Test cases for the data structures and system features are documented in `tests/TEST_CASES.md`.
