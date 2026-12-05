@@ -6,9 +6,9 @@ actual result, and outcome are documented in [`TEST_CASES.md`](TEST_CASES.md).
 
 | File | Owner | Module | Case IDs | Must cover |
 |---|---|---|---|---|
-| `stack_tests.cpp` | Wadaa Mahmoud | Stack | ST-01 … ST-07 | empty pop/peek, one element, LIFO order, full independent copy, growth (array version) |
+| `stack_tests.cpp` | Wadaa Mahmoud | Stack | ST-01 … ST-07 | empty pop/peek, one element, LIFO order, full independent copy, 999 pushes with partial pops (linked nodes, no fixed capacity) |
 | `sorting_tests.cpp` | Wadaa Mahmoud | Merge Sort | SO-01 … SO-10 | n = 0 / 1, descending order, already sorted, reversed, stability on ties, odd / even sizes |
-| `queue_tests.cpp` | Mohamed Adel | Queue | QU-01 … QU-08 | empty dequeue/front, one element, FIFO order, refill after empty, rotation, wrap/grow (array version) |
+| `queue_tests.cpp` | Mohamed Adel | Queue | QU-01 … QU-08 | empty dequeue/front, one element, FIFO order, refill after empty, rotation, 999 enqueues (linked nodes, no fixed capacity) |
 | `linkedlist_tests.cpp` | Dmianah Amgad | SupplierList | LL-01 … LL-11 | empty list, size/isEmpty, duplicate ID, missing ID, remove head / middle / tail / only element |
 | `bst_tests.cpp` | Mohra Adel | InvoiceBST | BS-01 … BS-15 | missing / duplicate ID, root-only tree, remove leaf / one child / two children / root, toArray, inorder / preorder / postorder, sequential-ID chain |
 | `integration_tests.cpp` | Mostafa Mohamed | InvoiceManager Part A | IM-01…17, IM-28, IM-36…38, IM-42…44, IM-49…51, IM-53 (28) | add validation and ID format, find, edit and paidAmount correction, delete, Undo, queue sync after these |
