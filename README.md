@@ -34,6 +34,12 @@ Each member also wrote the tests for their own part (see [Tests](#tests)).
 | BST (key = invoice ID) | Storing and searching invoices | Search by ID. Inorder traversal gives the invoices sorted by ID. |
 | Merge Sort | Report 4 (sort by remaining balance) | O(n log n) in every case, and stable: equal balances keep their ID order. |
 
+The Stack and the Queue are built from linked nodes, not arrays, so they have no fixed size. A new
+node is created with `new` for every push or enqueue and freed with `delete`.
+
+The Stack, Queue, Linked List and BST cannot be copied: their copy constructor and `operator=` are
+deleted. This stops two objects from sharing the same nodes and deleting them twice.
+
 ## Project structure
 
 ```
@@ -78,6 +84,23 @@ GarmentFactorySystem/
 
 `InvoiceManager` is one class split over two files: Part A is in `invoice_manager.cpp`
 and Part B is in `invoice_manager_services.cpp`.
+
+How the modules are connected:
+
+```
+main.cpp (menu and input)
+   |
+   v
+InvoiceManager (Part A + Part B)
+   |-- Stack          Undo copies
+   |-- Queue          IDs of unpaid invoices
+   |-- SupplierList   suppliers
+   |-- InvoiceBST     all invoices
+   '-- Merge Sort     Report 4
+```
+
+`main.cpp` only talks to `InvoiceManager`. The four data structures and Merge Sort use the shared
+types in `models.h` (`Invoice`, `Supplier`, `PaymentReceipt`) and do not depend on one another.
 
 ## How to build and run
 
@@ -136,6 +159,13 @@ the labels below.
 
 - Money is rounded to 2 decimal places. A balance smaller than 0.005 counts as 0 (paid).
 - Invoice IDs go from `INV-001` to `INV-999` and are unique for both purchase and sales invoices.
+- Dates must be real calendar dates in `YYYY-MM-DD` form, with a year from 0001 to 9999. Leap years
+  are checked, so `2024-02-29` is accepted but `2026-02-29` is rejected.
+- A payment amount must be a number greater than 0. If a payment succeeds, the invoice before the
+  payment is saved on the Stack, so the payment can be undone. A rejected payment saves nothing.
+- Editing an unpaid invoice keeps it in the same place in the Queue. A partial payment moves an
+  invoice to the back, and undoing an operation that restores an unpaid invoice also puts it at the
+  back.
 - A supplier cannot be removed while an invoice or a saved Undo copy still uses it.
 - If an operation fails, nothing changes: the BST, the Queue order, the Stack and the last receipt stay
   the same.
@@ -144,8 +174,8 @@ the labels below.
   For example: B, C, A, D → undo A → B, C, D, A.
 - **D4 (cash change):** a cash payment can be more than the balance. Only the balance is used and the rest
   is change. For a sales invoice the factory gives the change back to the customer. For a purchase
-  invoice the supplier gives the change back to the factory. An electronic payment cannot be more than
-  the balance.
+  invoice the supplier gives the change back to the factory. An electronic payment that is more than
+  the balance is rejected.
 - **D5 (fixing the paid amount):** editing the paid amount is a correction, not a payment. The program
   checks `0 ≤ paid ≤ total`, recalculates the remaining amount, and does not create a receipt.
 
@@ -199,8 +229,10 @@ h = n and search is O(n). A balanced tree such as AVL would keep it O(log n).
 
 ## Limitations
 
-All data is stored in memory while the program is running. Nothing is saved to a file, so all
-invoices and suppliers are lost when the program closes.
+- All data is stored in memory while the program is running. Nothing is saved to a file, so all
+  invoices and suppliers are lost when the program closes.
+- Only the last payment receipt is kept. There is no payment history, so older receipts cannot be
+  shown again.
 
 ## Tests
 
