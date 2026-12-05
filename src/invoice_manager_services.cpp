@@ -4,7 +4,6 @@
 #include <cmath>
 #include <iomanip>
 #include <iostream>
-#include <sstream>
 #include <string>
 
 using namespace std;
@@ -334,19 +333,21 @@ void InvoiceManager::showAlgorithmReport() const {
     const ios::fmtflags savedFlags = cout.flags();
     const streamsize savedPrecision = cout.precision();
 
-    cout << left << setw(5) << "" << setw(9) << "ID" << setw(9) << "Type"
-         << setw(9) << "Party" << right << setw(11) << "Total" << setw(11) << "Paid"
-         << setw(11) << "Remaining" << "  " << left << "Date" << "\n"
-         << string(77, '-') << "\n";
+    cout << left << setw(5) << "" << setw(8) << "ID" << setw(9) << "Type"
+         << setw(9) << "Party" << right << " " << setw(11) << "Total"
+         << " " << setw(11) << "Paid" << " " << setw(11) << "Remaining"
+         << "  " << left << "Date" << "\n"
+         << string(79, '-') << "\n";
 
     cout << fixed << setprecision(2);
 
     for (int i = 0; i < n; i++) {
         cout << left << setw(5) << ("#" + to_string(i + 1))
-             << setw(9) << arr[i].invoiceID << setw(9) << arr[i].type
+             << setw(8) << arr[i].invoiceID << setw(9) << arr[i].type
              << setw(9) << arr[i].partyID << right
-             << setw(11) << arr[i].totalAmount << setw(11) << arr[i].paidAmount
-             << setw(11) << arr[i].remainingAmount << "  "
+             << " " << setw(11) << arr[i].totalAmount
+             << " " << setw(11) << arr[i].paidAmount
+             << " " << setw(11) << arr[i].remainingAmount << "  "
              << left << arr[i].date << "\n";
     }
 
