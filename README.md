@@ -13,27 +13,26 @@ and the Merge Sort algorithm. The program does not use any STL containers.
 
 Practical section: **7205**
 
-| # | Name | University ID | Part | Branch | Main files |
-|---|---|---|---|---|---|
-| 1 | Mostafa Mohamed (Team Leader) | 200071986 | InvoiceManager Part A (add, edit, delete, Undo), main menu, integration tests, docs | `feature/leader-invoices` | `src/invoice_manager.cpp`, `src/main.cpp`, `include/models.h` |
-| 2 | Wadaa Mahmoud | 200072058 | Stack and Merge Sort | `feature/stack-sorting` | `src/stack.cpp`, `src/sorting.cpp` |
-| 3 | Mohamed Adel | 200077520 | Queue | `feature/queue` | `src/queue.cpp` |
-| 4 | Dmianah Amgad | 200072057 | Singly Linked List (SupplierList) | `feature/linkedlist` | `src/linkedlist.cpp` |
-| 5 | Mohra Adel | 200068618 | Binary Search Tree (InvoiceBST) | `feature/bst` | `src/bst.cpp` |
-| 6 | Hala Mohamed | 200069184 | InvoiceManager Part B (payments, receipts, suppliers, reports) | `feature/manager-services` | `src/invoice_manager_services.cpp` |
+| # | Name | University ID | Responsibility | Main files |
+|---|---|---|---|---|
+| 1 | Mostafa Mohamed (Team Leader) | 200071986 | InvoiceManager Part A (add, edit, delete, Undo), main menu, integration tests | `src/invoice_manager.cpp`, `src/main.cpp`, `include/models.h` |
+| 2 | Wadaa Mahmoud | 200072058 | Stack and Merge Sort | `src/stack.cpp`, `src/sorting.cpp` |
+| 3 | Mohamed Adel | 200077520 | Queue | `src/queue.cpp` |
+| 4 | Dmianah Amgad | 200072057 | Singly Linked List (SupplierList) | `src/linkedlist.cpp` |
+| 5 | Mohra Adel | 200068618 | Binary Search Tree (InvoiceBST) | `src/bst.cpp` |
+| 6 | Hala Mohamed | 200069184 | InvoiceManager Part B (payments, receipts, suppliers, reports) | `src/invoice_manager_services.cpp` |
 
-Each member also wrote the tests for their own part. Everyone worked on their own branch and
-opened a pull request to `main`. Mostafa reviewed and merged the pull requests.
+Each member also wrote the tests for their own part (see [Tests](#tests)).
 
 ## Data structures used
 
-| Structure | What we use it for | Why |
+| Structure | Used for | Why |
 |---|---|---|
-| Stack (LIFO) | Undo | The last change is the first one to undo. We save a full copy of the invoice before each edit, payment or delete. |
-| Queue (FIFO) | Unpaid invoices | The oldest unpaid invoice is paid first. A partly paid invoice goes to the back of the queue. |
-| Singly Linked List | Supplier records | The list grows and shrinks as suppliers are added or removed. Going through it in order is enough. |
-| BST (key = invoice ID) | Storing and searching invoices by ID | Search by ID, and an inorder traversal gives the invoices sorted by ID. |
-| Merge Sort | Report 4: invoices sorted by remaining balance | O(n log n) in all cases, and it is stable, so invoices with the same balance keep their ID order. |
+| Stack (LIFO) | Undo | The last change is undone first. A full copy of the invoice is saved before each edit, payment or delete. |
+| Queue (FIFO) | Unpaid invoices | The oldest unpaid invoice is paid first. A partly paid invoice goes to the back. |
+| Singly Linked List | Suppliers | Suppliers are added and removed often, and we only need to go through them in order. |
+| BST (key = invoice ID) | Storing and searching invoices | Search by ID. Inorder traversal gives the invoices sorted by ID. |
+| Merge Sort | Report 4 (sort by remaining balance) | O(n log n) in every case, and stable: equal balances keep their ID order. |
 
 ## Project structure
 
@@ -82,68 +81,58 @@ and Part B is in `invoice_manager_services.cpp`.
 
 ## How to build and run
 
-You need a C++11 compiler, for example g++. From the project folder:
+You need a C++11 compiler such as g++. Open a terminal in the project folder.
+
+Basic build:
 
 ```bash
-g++ -std=c++11 -Wall -Wextra src/*.cpp -o invoice_desk
+g++ -std=c++11 src/*.cpp -o invoice_desk
 ```
 
-Run on Windows:
+Strict build (optional, this is close to what GitHub Actions uses):
+
+```bash
+g++ -std=c++11 -Wall -Wextra -pedantic -Werror src/*.cpp -o invoice_desk
+```
+
+On Windows, g++ creates `invoice_desk.exe`. Run it with:
 
 ```bash
 invoice_desk.exe
 ```
 
-Run on Linux:
+On Linux, run it with:
 
 ```bash
 ./invoice_desk
 ```
 
-In an IDE (Code::Blocks, Visual Studio or CLion), add all files from `src/` and `include/`
-to the project. No extra include settings are needed.
+## Menu options
 
-## Main menu
-
-```
-1. Add new invoice
-2. Search invoice by ID
-3. Edit invoice
-4. Delete invoice                         (only fully paid invoices)
-5. Undo last change (edit, payment or delete)
-6. Manage suppliers                       (add / remove / search / display)
-7. View pending invoices
-8. Process next pending invoice (payment) (cash or electronic, partial or full)
-9. Reports
-0. Exit
-```
-
-Reports:
-
-1. Summary: counts for every structure, total sales, total purchases, receivables and payables.
-2. All invoices sorted by ID (BST inorder).
-3. Tree traversals (BST preorder and postorder).
-4. Invoices ranked by remaining balance (Merge Sort).
-
-## How the program works
-
-1. **Add:** the program checks the invoice first. The ID must look like `INV-001` and must be new.
-   The date must be a real date in `YYYY-MM-DD` form. The paid amount must be between 0 and the total.
-   A purchase invoice needs a registered supplier. Then `remaining = total - paid`, the invoice goes
-   into the BST, and if it is unpaid its ID goes into the Queue.
-2. **Edit:** this is for fixing mistakes, not for paying. The menu shows the old and new values and asks
-   you to confirm. The same checks as Add are used. The old copy goes to the Stack first, and the Queue
-   is updated. An edit that changes nothing is rejected.
-   Changing the paid amount here does not make a receipt.
-3. **Pay (menu 8):** pays the oldest invoice in the Queue. A partial payment moves it to the back of the
-   Queue. A full payment removes it. A receipt is shown after each payment.
-4. **Delete:** only for fully paid invoices. The old copy goes to the Stack, so the delete can be undone.
-5. **Undo:** brings back the newest saved copy from the Stack. An unpaid invoice goes back to the end of
-   the Queue. A paid invoice stays out of the Queue.
+1. **Add new invoice:** the ID must look like `INV-001` and be new, the date must be a real
+   `YYYY-MM-DD` date, and the paid amount must be between 0 and the total. A purchase invoice needs a
+   registered supplier. The invoice goes into the BST, and if it is not fully paid, into the Queue.
+2. **Search invoice by ID:** finds the invoice in the BST and shows it.
+3. **Edit invoice:** fixes a mistake in an invoice (not a payment). It shows the changes and asks you to
+   confirm. The same checks as Add are used, the old copy is saved on the Stack, and the Queue is
+   updated. An edit that changes nothing is rejected.
+4. **Delete invoice:** only for fully paid invoices. The old copy is saved on the Stack.
+5. **Undo last change:** brings back the newest copy from the Stack (edit, payment or delete).
+6. **Manage suppliers:** add, remove, search and display suppliers (Linked List).
+7. **View pending invoices:** shows the Queue, oldest first.
+8. **Process next pending invoice:** pays the invoice at the front of the Queue, in cash or
+   electronically. A partial payment moves it to the back; a full payment removes it. A receipt is shown.
+9. **Reports:**
+   1. Summary: counts for every structure, total sales, total purchases, receivables and payables.
+   2. All invoices sorted by ID (BST inorder).
+   3. Tree traversals (BST preorder and postorder).
+   4. Invoices ranked by remaining balance (Merge Sort).
+0. **Exit**
 
 ### Main rules
 
-Some test names and rows in `tests/TEST_CASES.md` use these labels.
+These are the design decisions we agreed on. Some test names and rows in `tests/TEST_CASES.md` use
+the labels below.
 
 - Money is rounded to 2 decimal places. A balance smaller than 0.005 counts as 0 (paid).
 - Invoice IDs go from `INV-001` to `INV-999` and are unique for both purchase and sales invoices.
@@ -151,7 +140,7 @@ Some test names and rows in `tests/TEST_CASES.md` use these labels.
 - If an operation fails, nothing changes: the BST, the Queue order, the Stack and the last receipt stay
   the same.
 - **D3 / F5 (Undo and the Queue):** Undo puts an unpaid invoice at the back of the Queue, even if it was
-  somewhere else before. Other invoices keep their order.
+  somewhere else before. Other invoices keep their order. A paid invoice stays out of the Queue.
   For example: B, C, A, D → undo A → B, C, D, A.
 - **D4 (cash change):** a cash payment can be more than the balance. Only the balance is used and the rest
   is change. For a sales invoice the factory gives the change back to the customer. For a purchase
@@ -160,6 +149,34 @@ Some test names and rows in `tests/TEST_CASES.md` use these labels.
 - **D5 (fixing the paid amount):** editing the paid amount is a correction, not a payment. The program
   checks `0 ≤ paid ≤ total`, recalculates the remaining amount, and does not create a receipt.
 
+## Example: add an invoice and search for it
+
+Choose `1` and enter:
+
+```
+Invoice ID (format INV-001 ... INV-999): INV-001
+Type (P = PURCHASE, S = SALES): S
+Customer ID: CUST-01
+Date (YYYY-MM-DD): 2026-12-01
+Total amount (EGP): 8000
+Paid amount  (EGP): 3000
+  [OK] Invoice INV-001 added (pending, remaining 5000.00 EGP).
+```
+
+Then choose `2` and search for it:
+
+```
+Invoice ID: INV-001
+
+  Invoice ID : INV-001
+  Type       : SALES
+  Party ID   : CUST-01
+  Date       : 2026-12-01
+  Total      : 8000.00 EGP
+  Paid       : 3000.00 EGP
+  Remaining  : 5000.00 EGP
+```
+
 ## Big-O summary
 
 | Operation | Complexity |
@@ -167,41 +184,23 @@ Some test names and rows in `tests/TEST_CASES.md` use these labels.
 | Stack push / pop / peek / size | O(1) |
 | Queue enqueue / dequeue / front / size | O(1) |
 | Supplier insert / remove / search / display | O(s) |
-| BST insert / search / remove | O(h): O(log n) for random IDs, **O(n) for our sequential IDs** (see Limitations) |
+| BST insert / search / remove | O(h) |
 | BST inorder / preorder / postorder / toArray | O(n) |
-| Queue update after an edit | O(p) |
-| Queue update during Undo | O(p) |
+| Queue update after an edit or Undo | O(p) |
 | View pending invoices | O(p · h) |
-| Check before removing a supplier (invoices + Undo copies) | O(n + u) |
+| Check before removing a supplier | O(n + u) |
 | Merge Sort (Report 4) | O(n log n) time, O(n) extra memory |
 
 n = invoices, p = pending invoices, s = suppliers, u = Undo copies, h = tree height.
 
+The BST is not balanced. With random IDs h is about log n, but our IDs are added in order
+(`INV-001`, `INV-002`, ...), so every new invoice goes to the right and the tree becomes a chain:
+h = n and search is O(n). A balanced tree such as AVL would keep it O(log n).
+
 ## Limitations
 
-- **The BST turns into a chain.** IDs are added in order (`INV-001`, `INV-002`, ...), so every new
-  invoice goes to the right. The height becomes n and search becomes O(n). A balanced tree such as AVL
-  would keep it O(log n).
-- Data is only kept in memory. It is lost when the program closes.
-- Undo puts an unpaid invoice at the back of the Queue, not at its old position.
-
-## Demo scenarios
-
-**Scenario 1: fixing a purchase with Undo (Linked List + BST + Stack + Queue)**
-1. Suppliers → add `SUP-01, Cairo Cotton Co., 01001234567`.
-2. Add `INV-001`, PURCHASE, `SUP-01`, `2026-11-20`, total 12000, paid 5000 → remaining 7000, pending.
-3. Edit `INV-001`: total 15000 by mistake → remaining 10000.
-4. Undo → total 12000, remaining 7000 again.
-5. Try to remove `SUP-01` → rejected (an invoice uses it).
-
-**Scenario 2: collecting payments (Queue + Stack + Merge Sort)**
-1. Add `INV-002` SALES `CUST-01` total 20000 paid 15000, then `INV-003` SALES `CUST-02` total 8000 paid 0.
-2. View pending → `INV-001`, `INV-002`, `INV-003` (oldest first).
-3. Process next → cash 2000 on `INV-001` → balance 5000, moves to the back.
-4. Process next → electronic 6000 on `INV-002` (balance 5000) → rejected, nothing changes.
-5. Process next → cash 6000 on `INV-002` → applied 5000, change 1000, paid, leaves the queue.
-6. Reports → 4 (balances sorted by Merge Sort) and 3 (preorder and postorder).
-7. Delete `INV-002` (paid) → Undo → it is back.
+All data is stored in memory while the program is running. Nothing is saved to a file, so all
+invoices and suppliers are lost when the program closes.
 
 ## Tests
 
