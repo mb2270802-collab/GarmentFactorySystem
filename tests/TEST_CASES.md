@@ -1,7 +1,7 @@
 # Test Cases (official testing table: input, expected, actual, outcome)
 
 Every case has an ID that also appears in the CHECK names of its test file.
-**Actual result** and **Outcome** record the final run of the seven test programs (5 Dec 2026, g++ 13.3.0): 106 automated test cases, 451 CHECKs, 451 passed, 0 failed.
+**Actual result** and **Outcome** record the final run of the seven test programs (5 Dec 2026, g++ 13.3.0): 105 automated test cases, 440 CHECKs, 440 passed, 0 failed.
 Categories follow the official guide, section 09: Normal, Empty, Boundary & single item, Invalid data, Integration, Algorithm.
 
 **H3 (report formatting):** every monetary value displayed in a report has exactly two decimal places (e.g. 100.00, 25.50, 12.35). It is checked by IM-33.
@@ -76,7 +76,6 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | LL-08 | Single | insert 1; remove it; insert again | list empty after remove; new insert works | 9/9 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | LL-09 | Invalid | after setup (insert SUP-04, remove it, insert SUP-05): remove SUP-99 (missing) | false; size unchanged (2); SUP-05 still found | 11/11 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | LL-10 | Normal | display a list holding SUP-03 (Sara) and SUP-05 (Nour); display an empty list | output contains every ID, name and phone; empty list prints exactly "No suppliers." | 7/7 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| LL-11 | Boundary | regression of LL-07 on a separate list: insert A, B, C; remove the tail C; insert D | size 3; A, B, D found, C not found; display order A, B, D | 11/11 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 
 ### BST / InvoiceBST — Mohra Adel (tests/bst_tests.cpp)
 
