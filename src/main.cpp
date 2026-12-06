@@ -417,10 +417,8 @@ static void reportsUI(InvoiceManager& mgr) {
         } else if (c == 2) {
             mgr.showAllInvoices();
         } else if (c == 3) {
-            cout << "Preorder (Root-Left-Right):\n";
             mgr.showInvoicesPreorder();
-
-            cout << "\nPostorder (Left-Right-Root):\n";
+            cout << "\n";
             mgr.showInvoicesPostorder();
         } else {
             mgr.showAlgorithmReport();
@@ -432,9 +430,7 @@ int main() {
     InvoiceManager mgr;
 
     while (true) {
-        cout << "\n=============================================\n"
-             << "   GARMENT FACTORY  |  INVOICE PROCESSING DESK\n"
-             << "=============================================\n"
+        cout << "\nGARMENT FACTORY - INVOICE PROCESSING DESK\n"
              << "MAIN MENU\n"
              << "1. Add new invoice\n"
              << "2. Search invoice by ID\n"
