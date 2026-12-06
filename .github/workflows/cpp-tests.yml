@@ -1,0 +1,36 @@
+name: C++11 Tests
+
+on:
+  push:
+    branches:
+      - main
+      - "refactor/**"
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up compiler
+        run: sudo apt-get update && sudo apt-get install -y g++
+
+      - name: Build application
+        run: g++ -std=c++11 -Wall -Wextra -pedantic -Werror src/*.cpp -o invoice_desk
+
+      - name: Build and run all test suites
+        shell: bash
+        run: |
+          set -euo pipefail
+          sources=(src/bst.cpp src/invoice_manager.cpp src/invoice_manager_services.cpp src/linkedlist.cpp src/queue.cpp src/sorting.cpp src/stack.cpp)
+          for test_file in tests/*_tests.cpp; do
+            test_name="$(basename "$test_file" .cpp)"
+            echo "=== Building $test_name ==="
+            g++ -std=c++11 -Wall -Wextra -pedantic -Werror "$test_file" "${sources[@]}" -o "/tmp/$test_name"
+            echo "=== Running $test_name ==="
+            "/tmp/$test_name"
+          done
