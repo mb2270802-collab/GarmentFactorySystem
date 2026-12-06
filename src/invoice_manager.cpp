@@ -1,8 +1,6 @@
 #include "../include/invoice_manager.h"
 
 #include <cmath>
-#include <iomanip>
-#include <sstream>
 
 using namespace std;
 
@@ -51,12 +49,6 @@ static bool isValidDate(const string& d) {
     }
 
     return day <= maxDay;
-}
-
-static string moneyText(double v) {
-    ostringstream ss;
-    ss << fixed << setprecision(2) << v;
-    return ss.str();
 }
 
 static bool sameInvoice(const Invoice& a, const Invoice& b) {
