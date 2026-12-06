@@ -1,7 +1,7 @@
 # Test Cases (official testing table: input, expected, actual, outcome)
 
 Every automated case has an ID that also appears in its test file. UI cases are manual tests.
-**Actual result** and **Outcome** record the final run of the seven test programs (5 Dec 2026, g++ 13.3.0): 82 automated test cases and 323 CHECKs remain after removing repeated and excessive cases. The previous full suite passed 451/451 before this reduction; rerun the reduced suite before recording final results.
+After removing repeated and excessive cases, the reduced suite contains 82 automated test cases and 323 CHECKs. The previous full suite passed 451/451 before this reduction; rerun the reduced suite before recording final results.
 The actual-result values for unchanged cases below are from the previous full-suite run. The reduced suite must be rerun before submission. Categories follow the official guide, section 09: Normal, Empty, Boundary & single item, Invalid data, Integration, Algorithm.
 
 **H3 (report formatting):** every monetary value displayed in a report has exactly two decimal places (e.g. 100.00, 25.50, 12.35). It is checked by IM-33.
@@ -30,12 +30,12 @@ Every IM case belongs to exactly **one** file (55 in total):
 
 | File | Owner | IM cases |
 |---|---|---|
-| `tests/integration_tests.cpp` | Mostafa Mohamed (Part A) | IM-01…IM-17, IM-28, IM-36, IM-37, IM-38, IM-42…IM-44, IM-49…IM-51, IM-53 (28 cases) |
-| `tests/manager_services_tests.cpp` | Hala Mohamed (Part B) | IM-18…IM-27, IM-29…IM-35, IM-39, IM-40, IM-41, IM-45…IM-48, IM-52, IM-54, IM-55 (27 cases) |
+| `tests/integration_tests.cpp` | Mostafa Mohamed (Part A) | IM-01…IM-17, IM-36…IM-38, IM-42, IM-43, IM-49 (23 cases) |
+| `tests/manager_services_tests.cpp` | Hala Mohamed (Part B) | IM-18…IM-25, IM-27, IM-29…IM-35, IM-39, IM-41, IM-45, IM-47, IM-48 (21 cases) |
 
 Cross-part dependencies. These cases can pass only when **both** parts work:
 - Part A cases that also call Part B: IM-17 (process on an empty system), IM-37 (`getLastReceipt`).
-- Part B cases that need Part A for setup or Undo: almost all of them use `addInvoice`; IM-26 and IM-41 use `undoLastCorrection`; IM-30 uses `editInvoice`.
+- Part B cases that need Part A for setup or Undo: almost all of them use `addInvoice`; IM-41 uses `undoLastCorrection`.
 
 ### Stack — Wadaa Mahmoud (tests/stack_tests.cpp)
 
