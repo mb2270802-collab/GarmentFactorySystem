@@ -147,7 +147,6 @@ On Linux, run it with:
 
 - Money is rounded to 2 decimal places. A balance smaller than 0.005 counts as 0 (paid).
 - Invoice IDs go from `INV-001` to `INV-999` and are unique for both purchase and sales invoices.
-- A deleted invoice ID stays reserved while its deletion is still in the Undo history, so Undo can safely restore it.
 - Dates must be real calendar dates in `YYYY-MM-DD` form, with a year from 0001 to 9999. Leap years
   are checked, so `2024-02-29` is accepted but `2026-02-29` is rejected.
 - A payment amount must be greater than 0.

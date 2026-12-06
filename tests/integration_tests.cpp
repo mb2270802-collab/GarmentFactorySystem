@@ -200,6 +200,14 @@ int main() {
         CHECK(m.undoLastCorrection(), "IM-15 undo of delete accepted");
         CHECK(sameInv(m.findInvoice("INV-002"), before), "IM-15 INV-002 restored with all the same values");
         CHECK(pendingOrder(m) == "", "IM-15 restored Paid invoice stays out of the queue [needs Part B]");
+
+        Invoice original = sales("INV-001", 3000, 3000);
+        CHECK(m.addInvoice(original) && m.deleteInvoice("INV-001"), "IM-15 second paid invoice added and deleted");
+        CHECK(m.addInvoice(sales("INV-001", 500, 0)), "IM-15 a new invoice can reuse the deleted ID");
+        Invoice newer = m.findInvoice("INV-001");
+        CHECK(!m.undoLastCorrection() && m.getLastMessage().find("newer invoice") != std::string::npos &&
+              sameInv(m.findInvoice("INV-001"), newer),
+              "IM-15 undo refuses the conflicting deletion and keeps the newer invoice");
     }
 
     {
@@ -352,17 +360,6 @@ int main() {
         CHECK(!m.undoLastCorrection(), "IM-53 undo stack unchanged (stack empty after the one real undo)");
     }
 
-
-    {
-        InvoiceManager m;
-        Invoice original = sales("INV-001", 3000, 3000);
-        CHECK(m.addInvoice(original), "IM-56 setup: paid INV-001 added");
-        CHECK(m.deleteInvoice("INV-001"), "IM-56 paid INV-001 deleted");
-        CHECK(!m.addInvoice(sales("INV-001", 500, 0)) && m.getLastMessage().find("reserved") != std::string::npos,
-              "IM-56 the deleted ID cannot be reused while its deletion is undoable");
-        CHECK(m.undoLastCorrection() && sameInv(m.findInvoice("INV-001"), original),
-              "IM-56 undo still restores the original invoice");
-    }
 
     return testSummary();
 }
