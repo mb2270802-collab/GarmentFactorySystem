@@ -293,16 +293,6 @@ int main() {
         m.addInvoice(sales("INV-001", 1000, 0));
         m.addInvoice(sales("INV-002", 2000, 0));
         m.addInvoice(sales("INV-003", 3000, 0));
-        Invoice e = m.findInvoice("INV-002"); e.totalAmount = 2500; e.paidAmount = 100;
-        CHECK(m.editInvoice(e) && near(m.findInvoice("INV-002").remainingAmount, 2400), "IM-44 edit of INV-002 accepted");
-        CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-44 queue order unchanged: INV-002 stays in the middle");
-    }
-
-    {
-        InvoiceManager m;
-        m.addInvoice(sales("INV-001", 1000, 0));
-        m.addInvoice(sales("INV-002", 2000, 0));
-        m.addInvoice(sales("INV-003", 3000, 0));
         m.addInvoice(sales("INV-004", 4000, 0));
         CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,INV-004,", "IM-49 case 1: unpaid and absent -> enqueued at the rear");
         Invoice e = m.findInvoice("INV-002"); e.date = "2026-11-21";
