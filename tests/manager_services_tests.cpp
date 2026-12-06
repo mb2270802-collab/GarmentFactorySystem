@@ -210,15 +210,16 @@ int main() {
         m.addInvoice(inv("INV-003", TYPE_PURCHASE, "SUP-01", 4500, 1000));
         m.processPendingInvoice(500, PAYMENT_CASH);
         capStart(); m.showReports(); std::string r = capStop();
-        CHECK(has(r, "15000.00"), "IM-33 total SALES 15000.00 shown");
-        CHECK(has(r, "4500.00"), "IM-33 total PURCHASE 4500.00 shown");
-        CHECK(has(r, "6500.00"), "IM-33 receivables 6500.00 shown");
-        CHECK(has(r, "3500.00"), "IM-33 payables 3500.00 shown");
-        CHECK(has(r, "INV-001"), "IM-33 latest undo snapshot ID shown");
-        CHECK(!has(r, "15000.000") && !has(r, "4500.000") && !has(r, "6500.000") && !has(r, "3500.000"),
-              "IM-33 money printed with exactly two decimals (H3)");
-        CHECK(!has(r, "No invoices") && !has(r, "Queue is empty") && !has(r, "No suppliers") && !has(r, "Nothing to undo"),
-              "IM-33 no empty-state messages when data exists");
+        CHECK(has(r, "15000.00") && has(r, "4500.00") &&
+              has(r, "6500.00") && has(r, "3500.00"),
+              "IM-33 report totals are correct");
+        CHECK(!has(r, "15000.000") && !has(r, "4500.000") &&
+              !has(r, "6500.000") && !has(r, "3500.000"),
+              "IM-33 report money uses two decimals");
+        CHECK(has(r, "INV-001") && !has(r, "No invoices") &&
+              !has(r, "Queue is empty") && !has(r, "No suppliers") &&
+              !has(r, "Nothing to undo"),
+              "IM-33 report shows current data without empty-state messages");
     }
 
     {

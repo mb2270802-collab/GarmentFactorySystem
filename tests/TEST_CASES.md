@@ -1,7 +1,7 @@
 # Test Cases (official testing table: input, expected, actual, outcome)
 
 Every case has an ID that also appears in the CHECK names of its test file.
-The per-case results below record the 5 Dec 2026 run (g++ 13.3.0). The current source contains 96 automated test cases and 399 CHECKs. The payment and deletion scenarios are grouped into fewer cases to avoid repeating the same behavior.
+The per-case results below record the 5 Dec 2026 run (g++ 13.3.0). The current source contains 96 automated test cases and 366 CHECKs. The payment and deletion scenarios are grouped into fewer cases to avoid repeating the same behavior.
 Categories follow the official guide, section 09: Normal, Empty, Boundary & single item, Invalid data, Integration, Algorithm.
 
 **H3 (report formatting):** every monetary value displayed in a report has exactly two decimal places (e.g. 100.00, 25.50, 12.35). It is checked by IM-33.
@@ -67,14 +67,14 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
 | LL-01 | Empty | search / remove on a new list; size; isEmpty | search false, remove false, size 0, isEmpty true | 4/4 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| LL-02 | Single | insert SUP-01; search SUP-01 | insert true; search true with same data; size 1 | 7/7 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
+| LL-02 | Single | insert and search SUP-01 | inserted; size 1; all supplier fields match | 4 CHECKs pending rerun | PENDING |
 | LL-03 | Invalid | insert SUP-01 twice | second insert false; size stays 1 | 2/2 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | LL-04 | Invalid | search SUP-99 (missing) | false, result unchanged | 2/2 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| LL-05 | Boundary | insert 3; remove the HEAD | true; other 2 still found; size 2 | 9/9 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| LL-06 | Boundary | insert 3; remove the MIDDLE; try to remove a missing ID | middle removed; remaining node and list size unchanged after missing removal | 6 CHECKs pending rerun on the final revision | PENDING |
-| LL-07 | Boundary | insert 3; remove the TAIL | true; insert after it appends correctly | 11/11 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
+| LL-05 | Boundary | insert 3; remove the HEAD | head removed; other 2 remain; size 2 | 7 CHECKs pending rerun | PENDING |
+| LL-06 | Boundary | remove the MIDDLE; try to remove a missing ID | middle removed; remaining node and size unchanged | 6 CHECKs pending rerun | PENDING |
+| LL-07 | Boundary | remove the TAIL; insert another supplier | tail updated; new supplier appended in order | 6 CHECKs pending rerun | PENDING |
 | LL-08 | Single | insert 1; remove it; insert again | list empty after remove; new insert works | 9/9 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| LL-10 | Normal | display a list holding two suppliers; display an empty list | supplier details are shown in order; empty list prints `No suppliers.` | 7 CHECKs pending rerun on the final revision | PENDING |
+| LL-10 | Normal | display a populated and an empty list | supplier details shown; empty list message correct | 2 CHECKs pending rerun | PENDING |
 
 ### BST / InvoiceBST — Mohra Adel (tests/bst_tests.cpp)
 
@@ -119,7 +119,7 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | IM-04 | Invalid | add INV-001 twice | second rejected (duplicate ID) | 3/3 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-05 | Invalid | add IDs INV-1, INV-0001, ABC-001, INV-01A | all rejected (format INV- + 3 digits) | 3/3 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-06 | Invalid | add PURCHASE with partyID SUP-99 (not registered) | rejected | 2/2 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| IM-07 | Invalid | add with malformed date 2026/11/20, empty date, unknown type RETURN, empty partyID; dates 2026-02-29 (non-leap), 2026-02-31, 2026-04-31, 2026-13-01, 2026-01-00, 0000-01-01, 1900-02-29 (century non-leap); valid dates 2024-02-29 (leap), 2000-02-29 (century leap), 2026-04-30, 2026-12-31, 2026-02-28 | every invalid invoice rejected and not stored; malformed-date and invalid-date messages mention a valid Gregorian date; every valid date accepted and stored with the entered date | 20/20 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
+| IM-07 | Invalid | malformed dates, leap-year dates and invalid invoice fields | invalid input rejected; valid dates accepted and stored | 6 CHECKs pending rerun | PENDING |
 | IM-08 | Normal | add total 12000, paid 5000, remaining typed as 1 | stored remaining = 7000 (input remaining ignored) | 3/3 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-09 | Normal | add unpaid INV-001 and fully paid INV-002 | INV-001 pending, INV-002 not pending | 1/1 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-10 | Invalid | edit INV-001 with identical values | rejected 'No changes'; undo stack size unchanged | 5/5 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
@@ -157,7 +157,7 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | IM-30 | Integration | edit INV-001 partyID SUP-01 -> SUP-02; remove SUP-01 | rejected (undo history references SUP-01); undo stack size and top unchanged | 5/5 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-31 | Normal | remove an unused supplier | true; supplier count decreases | 7/7 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-32 | Invalid | add supplier with duplicate ID / empty name | rejected | 5/5 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| IM-33 | Normal | Report 1 after the scenario | counts match BST/Queue/Stack/List sizes; receivables/payables correct; every money value printed with exactly two decimals, e.g. 15000.00 (H3) | 7/7 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
+| IM-33 | Normal | Report 1 after the scenario | totals correct; money uses two decimals; current data shown | 3 CHECKs pending rerun | PENDING |
 | IM-34 | Empty | all 4 reports on an empty system | each prints a clear 'no data' message | 5/5 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-35 | Normal | Report 4 (Merge Sort) then Report 2 | report 4 largest balance first; report 2 still sorted by ID (BST untouched) | 2/2 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-39 | Normal | PURCHASE invoice, balance 7000, cash 7500 | applied 7000, change 500 (returned to the factory by the supplier), Paid (D4) | 3/3 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |

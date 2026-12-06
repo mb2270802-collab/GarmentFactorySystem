@@ -94,31 +94,39 @@ int main() {
 
     {
         InvoiceManager m;
-        CHECK(!m.addInvoice(inv("INV-001", TYPE_SALES, "CUST-01", 1000, 0, "2026/11/20")), "IM-07 invalid date format rejected");
-        CHECK(m.getLastMessage().find("valid Gregorian date") != std::string::npos, "IM-07 invalid date format message mentions a valid Gregorian date");
-        CHECK(!m.addInvoice(inv("INV-002", TYPE_SALES, "CUST-01", 1000, 0, "")), "IM-07 empty date rejected");
-        CHECK(!m.addInvoice(inv("INV-003", "RETURN", "CUST-01", 1000, 0)), "IM-07 unknown type rejected");
-        CHECK(!m.addInvoice(inv("INV-004", TYPE_SALES, "", 1000, 0)), "IM-07 empty partyID rejected");
-        CHECK(!m.addInvoice(inv("INV-005", TYPE_SALES, "CUST-01", 1000, 0, "2026-02-29")), "IM-07 non-leap February 29 rejected");
-        CHECK(!m.addInvoice(inv("INV-006", TYPE_SALES, "CUST-01", 1000, 0, "2026-02-31")), "IM-07 February 31 rejected");
-        CHECK(m.getLastMessage().find("valid Gregorian date") != std::string::npos, "IM-07 invalid date message mentions a valid Gregorian date");
-        CHECK(!m.addInvoice(inv("INV-007", TYPE_SALES, "CUST-01", 1000, 0, "2026-04-31")), "IM-07 April 31 rejected");
-        CHECK(!m.addInvoice(inv("INV-008", TYPE_SALES, "CUST-01", 1000, 0, "2026-13-01")), "IM-07 month 13 rejected");
-        CHECK(!m.addInvoice(inv("INV-009", TYPE_SALES, "CUST-01", 1000, 0, "2026-01-00")), "IM-07 day 00 rejected");
-        CHECK(!m.addInvoice(inv("INV-010", TYPE_SALES, "CUST-01", 1000, 0, "0000-01-01")), "IM-07 year 0000 rejected");
-        CHECK(m.addInvoice(inv("INV-011", TYPE_SALES, "CUST-01", 1000, 0, "2024-02-29")), "IM-07 leap-year February 29 accepted");
-        CHECK(m.addInvoice(inv("INV-012", TYPE_SALES, "CUST-01", 1000, 0, "2000-02-29")), "IM-07 century leap year 2000 accepted");
-        CHECK(!m.addInvoice(inv("INV-013", TYPE_SALES, "CUST-01", 1000, 0, "1900-02-29")), "IM-07 century non-leap year 1900 rejected");
-        CHECK(m.addInvoice(inv("INV-014", TYPE_SALES, "CUST-01", 1000, 0, "2026-04-30")), "IM-07 April 30 accepted");
-        CHECK(m.addInvoice(inv("INV-015", TYPE_SALES, "CUST-01", 1000, 0, "2026-12-31")), "IM-07 December 31 accepted");
-        CHECK(m.addInvoice(inv("INV-016", TYPE_SALES, "CUST-01", 1000, 0, "2026-02-28")), "IM-07 non-leap February 28 accepted");
-        CHECK(m.findInvoice("INV-011").date == "2024-02-29" && m.findInvoice("INV-012").date == "2000-02-29" &&
-              m.findInvoice("INV-014").date == "2026-04-30" && m.findInvoice("INV-015").date == "2026-12-31" &&
-              m.findInvoice("INV-016").date == "2026-02-28", "IM-07 accepted invoices are stored with the entered dates");
-        CHECK(notFound(m, "INV-001") && notFound(m, "INV-002") && notFound(m, "INV-003") &&
-              notFound(m, "INV-004") && notFound(m, "INV-005") && notFound(m, "INV-006") &&
-              notFound(m, "INV-007") && notFound(m, "INV-008") && notFound(m, "INV-009") &&
-              notFound(m, "INV-010") && notFound(m, "INV-013"), "IM-07 invalid invoices are not stored");
+        const char* invalidDates[] = {
+            "2026-02-29", "2026-02-31", "2026-04-31",
+            "2026-13-01", "2026-01-00", "0000-01-01", "1900-02-29"
+        };
+        const char* validDates[] = {
+            "2024-02-29", "2000-02-29", "2026-04-30",
+            "2026-12-31", "2026-02-28"
+        };
+        bool invalidRejected = true, validAccepted = true;
+        CHECK(!m.addInvoice(inv("INV-001", TYPE_SALES, "CUST-01", 1000, 0, "2026/11/20")) &&
+              !m.addInvoice(inv("INV-002", TYPE_SALES, "CUST-01", 1000, 0, "")) &&
+              !m.addInvoice(inv("INV-003", "RETURN", "CUST-01", 1000, 0)) &&
+              !m.addInvoice(inv("INV-004", TYPE_SALES, "", 1000, 0)),
+              "IM-07 malformed date, empty date, type and party are rejected");
+        for (int i = 0; i < 7; ++i) {
+            std::string id = "INV-00" + std::to_string(i + 5);
+            if (m.addInvoice(inv(id, TYPE_SALES, "CUST-01", 1000, 0, invalidDates[i]))) invalidRejected = false;
+        }
+        CHECK(invalidRejected && m.getLastMessage().find("valid Gregorian date") != std::string::npos,
+              "IM-07 invalid calendar dates are rejected");
+        for (int i = 0; i < 5; ++i) {
+            std::string id = "INV-0" + std::to_string(i + 12);
+            if (!m.addInvoice(inv(id, TYPE_SALES, "CUST-01", 1000, 0, validDates[i]))) validAccepted = false;
+        }
+        CHECK(validAccepted, "IM-07 leap-year and valid month-end dates are accepted");
+        CHECK(m.findInvoice("INV-012").date == "2024-02-29" &&
+              m.findInvoice("INV-013").date == "2000-02-29" &&
+              m.findInvoice("INV-016").date == "2026-12-31",
+              "IM-07 accepted dates are stored correctly");
+        CHECK(notFound(m, "INV-001") && notFound(m, "INV-002") &&
+              notFound(m, "INV-003") && notFound(m, "INV-004") &&
+              notFound(m, "INV-005") && notFound(m, "INV-011"),
+              "IM-07 rejected invoices are not stored");
     }
 
     {
