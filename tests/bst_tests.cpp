@@ -208,8 +208,8 @@ int main() {
         CHECK(arrayIds(t) == "INV-030,INV-070,INV-080,", "BS-15 inorder sorted");
 
         InvoiceBST deep;
-        const int nums[] = {50, 30, 80, 60, 90, 70};
-        insertAll(deep, nums, 6);
+        const int successorNums[] = {50, 30, 80, 60, 90, 70};
+        insertAll(deep, successorNums, 6);
         CHECK(deep.remove("INV-050") && deep.size() == 5, "BS-15 deep successor removal succeeds");
         CHECK(idsInOrder(capture(deep, 1)) == "INV-060,INV-030,INV-080,INV-070,INV-090,",
               "BS-15 deep successor becomes root and keeps the tree shape");

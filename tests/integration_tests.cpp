@@ -124,7 +124,8 @@ int main() {
         CHECK(validAccepted, "IM-07 leap-year and valid month-end dates are accepted");
         CHECK(m.findInvoice("INV-012").date == "2024-02-29" &&
               m.findInvoice("INV-013").date == "2000-02-29" &&
-              m.findInvoice("INV-016").date == "2026-12-31",
+              m.findInvoice("INV-015").date == "2026-12-31" &&
+              m.findInvoice("INV-016").date == "2026-02-28",
               "IM-07 accepted dates are stored correctly");
         CHECK(notFound(m, "INV-001") && notFound(m, "INV-002") &&
               notFound(m, "INV-003") && notFound(m, "INV-004") &&
