@@ -171,21 +171,8 @@ bool InvoiceManager::editInvoice(const Invoice& updated) {
     }
 
     undoStack.push(old);
-    Invoice scratch;
-
-    if (!invoices.remove(v.invoiceID)) {
-        undoStack.pop(scratch);
-        lastMessage = "Edit failed: could not update invoice " + v.invoiceID + ".";
-        return false;
-    }
-
-    if (!invoices.insert(v)) {
-        invoices.insert(old);
-        undoStack.pop(scratch);
-        lastMessage = "Edit failed: could not update invoice " + v.invoiceID + ".";
-        return false;
-    }
-
+    invoices.remove(v.invoiceID);
+    invoices.insert(v);
     syncPending(v);
 
     lastMessage = "Invoice " + v.invoiceID + " corrected (remaining "
@@ -218,14 +205,7 @@ bool InvoiceManager::deleteInvoice(const string& invoiceID) {
         throw;
     }
 
-    if (!invoices.remove(invoiceID)) {
-        Invoice scratch;
-        undoStack.pop(scratch);
-        deleteMarks.pop();
-        lastMessage = "Delete failed: could not remove invoice " + invoiceID + ".";
-        return false;
-    }
-
+    invoices.remove(invoiceID);
     removeFromPending(invoiceID);
 
     lastMessage = "Invoice " + invoiceID + " deleted.";
@@ -256,16 +236,6 @@ bool InvoiceManager::undoLastCorrection() {
         isDelete = true;
     }
 
-    if (snap.type == TYPE_PURCHASE) {
-        Supplier s;
-
-        if (!suppliers.search(snap.partyID, s)) {
-            lastMessage = "Cannot undo " + snap.invoiceID + ": supplier "
-                        + snap.partyID + " no longer exists.";
-            return false;
-        }
-    }
-
     Invoice current;
     bool existed = invoices.search(snap.invoiceID, current);
 
@@ -275,20 +245,11 @@ bool InvoiceManager::undoLastCorrection() {
         return false;
     }
 
-    if (existed && !invoices.remove(snap.invoiceID)) {
-        lastMessage = "Undo failed: could not update invoice " + snap.invoiceID + ".";
-        return false;
+    if (existed) {
+        invoices.remove(snap.invoiceID);
     }
 
-    if (!invoices.insert(snap)) {
-        if (existed) {
-            invoices.insert(current);
-        }
-
-        lastMessage = "Undo failed: could not restore invoice " + snap.invoiceID + ".";
-        return false;
-    }
-
+    invoices.insert(snap);
     undoStack.pop(snap);
 
     if (isDelete) {

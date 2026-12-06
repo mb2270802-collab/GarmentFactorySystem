@@ -78,20 +78,8 @@ bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) 
     newInv.remainingAmount = roundMoney(oldInv.totalAmount - newInv.paidAmount);
 
     undoStack.push(oldInv);
-
-    Invoice scratch;
-    if (!invoices.remove(frontID)) {
-        undoStack.pop(scratch);
-        lastMessage = "Payment failed: could not update the invoice.";
-        return false;
-    }
-
-    if (!invoices.insert(newInv)) {
-        invoices.insert(oldInv);
-        undoStack.pop(scratch);
-        lastMessage = "Payment failed: could not update the invoice.";
-        return false;
-    }
+    invoices.remove(frontID);
+    invoices.insert(newInv);
 
     string removed;
     pending.dequeue(removed);
@@ -176,11 +164,7 @@ bool InvoiceManager::removeSupplier(const string& supplierID) {
         return false;
     }
 
-    if (!suppliers.remove(supplierID)) {
-        lastMessage = "Supplier not found.";
-        return false;
-    }
-
+    suppliers.remove(supplierID);
     lastMessage = "Supplier removed.";
     return true;
 }
