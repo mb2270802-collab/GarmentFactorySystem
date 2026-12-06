@@ -261,15 +261,16 @@ static void editInvoiceUI(InvoiceManager& mgr) {
         changed = true;
     }
 
-    if (changed) {
-        cout << "  (the remaining amount will be recalculated automatically)\n";
+    if (!changed) {
+        cout << "  (none)\n  Nothing was changed.\n";
+        return;
+    }
 
-        if (!readYesNo("Save this correction? (y/n): ")) {
-            cout << "  Cancelled. Nothing was changed.\n";
-            return;
-        }
-    } else {
-        cout << "  (none)\n";
+    cout << "  (the remaining amount will be recalculated automatically)\n";
+
+    if (!readYesNo("Save this correction? (y/n): ")) {
+        cout << "  Cancelled. Nothing was changed.\n";
+        return;
     }
 
     bool ok = mgr.editInvoice(inv);
@@ -289,6 +290,11 @@ static void deleteInvoiceUI(InvoiceManager& mgr) {
 
     cout << "\n";
     printInvoice(inv);
+
+    if (inv.remainingAmount >= MONEY_EPS) {
+        cout << "\n  This invoice is not fully paid, so it cannot be deleted.\n";
+        return;
+    }
 
     if (!readYesNo("\nDelete this invoice? (y/n): ")) {
         cout << "  Cancelled. Nothing was changed.\n";
