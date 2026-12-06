@@ -98,6 +98,10 @@ int main() {
             "2026-02-29", "2026-02-31", "2026-04-31",
             "2026-13-01", "2026-01-00", "0000-01-01", "1900-02-29"
         };
+        const char* invalidIDs[] = {
+            "INV-005", "INV-006", "INV-007", "INV-008",
+            "INV-009", "INV-010", "INV-011"
+        };
         const char* validDates[] = {
             "2024-02-29", "2000-02-29", "2026-04-30",
             "2026-12-31", "2026-02-28"
@@ -109,8 +113,7 @@ int main() {
               !m.addInvoice(inv("INV-004", TYPE_SALES, "", 1000, 0)),
               "IM-07 malformed date, empty date, type and party are rejected");
         for (int i = 0; i < 7; ++i) {
-            std::string id = "INV-00" + std::to_string(i + 5);
-            if (m.addInvoice(inv(id, TYPE_SALES, "CUST-01", 1000, 0, invalidDates[i]))) invalidRejected = false;
+            if (m.addInvoice(inv(invalidIDs[i], TYPE_SALES, "CUST-01", 1000, 0, invalidDates[i]))) invalidRejected = false;
         }
         CHECK(invalidRejected && m.getLastMessage().find("valid Gregorian date") != std::string::npos,
               "IM-07 invalid calendar dates are rejected");
