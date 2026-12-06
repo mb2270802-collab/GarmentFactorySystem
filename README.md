@@ -28,8 +28,8 @@ Each member also wrote the tests for their own part (see [Tests](#tests)).
 
 | Structure | Used for | Why |
 |---|---|---|
-| Stack (LIFO) | Undo | The last change is undone first. A full copy of the invoice is saved before each edit, payment or delete. |
-| Queue (FIFO) | Unpaid invoices | The oldest unpaid invoice is paid first. A partly paid invoice goes to the back. |
+| Stack (LIFO) | Undo | The last change is undone first. |
+| Queue (FIFO) | Unpaid invoices | The oldest unpaid invoice is paid first. |
 | Singly Linked List | Suppliers | Suppliers are added and removed often, and we only need to go through them in order. |
 | BST (key = invoice ID) | Storing and searching invoices | Search by ID. Inorder traversal gives the invoices sorted by ID. |
 | Merge Sort | Report 4 (sort by remaining balance) | O(n log n) in every case, and stable: equal balances keep their ID order. |
@@ -128,14 +128,13 @@ On Linux, run it with:
    registered supplier. The invoice goes into the BST, and if it is not fully paid, into the Queue.
 2. **Search invoice by ID:** finds the invoice in the BST and shows it.
 3. **Edit invoice:** fixes a mistake in an invoice (not a payment). It shows the changes and asks you to
-   confirm. The same checks as Add are used, the old copy is saved on the Stack, and the Queue is
-   updated. An edit that changes nothing is rejected.
-4. **Delete invoice:** only for fully paid invoices. The old copy is saved on the Stack.
+   confirm. The same checks as Add are used. An edit that changes nothing is rejected.
+4. **Delete invoice:** only for fully paid invoices.
 5. **Undo last change:** brings back the newest copy from the Stack (edit, payment or delete).
 6. **Manage suppliers:** add, remove, search and display suppliers (Linked List).
 7. **View pending invoices:** shows the Queue, oldest first.
 8. **Process next pending invoice:** pays the invoice at the front of the Queue, in cash or
-   electronically. A partial payment moves it to the back; a full payment removes it. A receipt is shown.
+   electronically, and shows a receipt.
 9. **Reports:**
    1. Summary: counts for every structure, total sales, total purchases, receivables and payables.
    2. All invoices sorted by ID (BST inorder).
@@ -155,6 +154,7 @@ On Linux, run it with:
 - An electronic payment cannot be more than the balance. If it is, the payment is rejected.
 - Each successful edit, payment or delete saves a copy of the old invoice on the Stack, so it can be
   undone. A rejected operation saves nothing.
+- The undo of a delete is refused while a new invoice uses the same ID.
 - Editing an unpaid invoice keeps it in the same place in the Queue.
 - A partial payment moves the invoice to the back of the Queue. A full payment removes it.
 - Undo puts a restored unpaid invoice at the back of the Queue. The other invoices keep their order,

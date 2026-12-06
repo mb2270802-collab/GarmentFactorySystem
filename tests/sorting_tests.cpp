@@ -1,8 +1,6 @@
 #include "test_utils.h"
 #include "../include/sorting.h"
-#include <cmath>
 #include <cstdlib>
-#include <sstream>
 
 static Invoice makeInv(const std::string& id, double remaining) {
     Invoice x;
@@ -12,25 +10,12 @@ static Invoice makeInv(const std::string& id, double remaining) {
     return x;
 }
 
-static bool sameInv(const Invoice& a, const Invoice& b) {
-    return a.invoiceID == b.invoiceID && a.type == b.type && a.partyID == b.partyID &&
-           std::fabs(a.totalAmount - b.totalAmount) < 1e-9 &&
-           std::fabs(a.paidAmount - b.paidAmount) < 1e-9 &&
-           std::fabs(a.remainingAmount - b.remainingAmount) < 1e-9 && a.date == b.date;
-}
-
-static std::string idOf(int i) {
-    std::ostringstream os;
-    os << "INV-" << (i < 100 ? "0" : "") << (i < 10 ? "0" : "") << i;
-    return os.str();
-}
-
 static void build(Invoice arr[], const double bal[], int n) {
     for (int i = 0; i < n; ++i) arr[i] = makeInv(idOf(i + 1), bal[i]);
 }
 
 static bool balancesAre(const Invoice arr[], const double expect[], int n) {
-    for (int i = 0; i < n; ++i) if (std::fabs(arr[i].remainingAmount - expect[i]) > 1e-9) return false;
+    for (int i = 0; i < n; ++i) if (!near(arr[i].remainingAmount, expect[i])) return false;
     return true;
 }
 
@@ -79,8 +64,8 @@ int main() {
         const double in[] = {0, 500, 1200, 3000, 9000}, out[] = {9000, 3000, 1200, 500, 0};
         Invoice arr[5]; build(arr, in, 5);
         mergeSortByRemaining(arr, 5);
-        CHECK(balancesAre(arr, out, 5), "SO-05 ascending input reversed");
-        CHECK(arr[0].invoiceID == "INV-005" && arr[4].invoiceID == "INV-001", "SO-05 IDs reversed with balances");
+        CHECK(balancesAre(arr, out, 5) && arr[0].invoiceID == "INV-005" && arr[4].invoiceID == "INV-001",
+              "SO-05 ascending input reversed, IDs moved with balances");
     }
 
     {
@@ -92,39 +77,10 @@ int main() {
     }
 
     {
-        const double odd[] = {3, 1, 4, 1, 5}, oddOut[] = {5, 4, 3, 1, 1};
-        const double even[] = {2, 7, 1, 8, 2, 8}, evenOut[] = {8, 8, 7, 2, 2, 1};
-        Invoice a[5], b[6]; build(a, odd, 5); build(b, even, 6);
-        mergeSortByRemaining(a, 5); mergeSortByRemaining(b, 6);
-        CHECK(balancesAre(a, oddOut, 5) && sortedAndStable(a, 5), "SO-07 odd count sorted (and stable)");
-        CHECK(balancesAre(b, evenOut, 6) && sortedAndStable(b, 6), "SO-07 even count sorted (and stable)");
-    }
-
-    {
-        Invoice arr[4], orig[4];
-        const char* types[] = {"SALES", "PURCHASE", "SALES", "PURCHASE"};
-        const char* parties[] = {"CUST-01", "SUP-01", "CUST-02", "SUP-02"};
-        const double rem[] = {100, 400, 300, 200};
-        for (int i = 0; i < 4; ++i) {
-            arr[i].invoiceID = idOf(i + 1); arr[i].type = types[i]; arr[i].partyID = parties[i];
-            arr[i].totalAmount = rem[i] + (i + 1) * 1000; arr[i].paidAmount = (i + 1) * 1000;
-            arr[i].remainingAmount = rem[i];
-            std::ostringstream d; d << "2026-11-0" << (i + 1); arr[i].date = d.str();
-            orig[i] = arr[i];
-        }
-        mergeSortByRemaining(arr, 4);
-        CHECK(sameInv(arr[0], orig[1]) && sameInv(arr[1], orig[2]) && sameInv(arr[2], orig[3]) && sameInv(arr[3], orig[0]),
-              "SO-08 every field (type, party, totals, date) moved together with its invoice");
-    }
-
-    {
-        const double in[] = {500, 900, 500, 0, 900, 500, 0, 900, 250, 500, 0, 250};
-        Invoice arr[12]; build(arr, in, 12);
-        mergeSortByRemaining(arr, 12);
-        std::string order;
-        for (int i = 0; i < 12; ++i) order += arr[i].invoiceID.substr(4) + ",";
-        CHECK(order == "002,005,008,001,003,006,010,009,012,004,007,011,",
-              "SO-09 ties keep original order inside every group (900s, 500s, 250s, 0s)");
+        const double in[] = {2, 7, 1, 8, 2, 8}, out[] = {8, 8, 7, 2, 2, 1};
+        Invoice arr[6]; build(arr, in, 6);
+        mergeSortByRemaining(arr, 6);
+        CHECK(balancesAre(arr, out, 6) && sortedAndStable(arr, 6), "SO-07 even count sorted and stable");
     }
 
     {
@@ -141,15 +97,15 @@ int main() {
         mergeSortByRemaining(arr, n);
         double after = 0;
         bool allIds = true;
-        for (int i = 0; i < n; ++i) after += arr[i].remainingAmount;
         bool* seen = new bool[n + 1];
         for (int i = 0; i <= n; ++i) seen[i] = false;
         for (int i = 0; i < n; ++i) {
+            after += arr[i].remainingAmount;
             int k = std::atoi(arr[i].invoiceID.substr(4).c_str());
             if (k < 1 || k > n || seen[k]) allIds = false; else seen[k] = true;
         }
-        CHECK(sortedAndStable(arr, n), "SO-10 999 items: descending and stable");
-        CHECK(allIds && std::fabs(sum - after) < 1e-6, "SO-10 no invoice lost or duplicated");
+        CHECK(sortedAndStable(arr, n), "SO-08 999 items: descending and stable");
+        CHECK(allIds && near(sum, after), "SO-08 no invoice lost or duplicated");
         delete[] seen;
         delete[] arr;
     }

@@ -10,20 +10,18 @@ using namespace std;
 
 Invoice InvoiceManager::nextPendingInvoice() const {
     string frontID;
+    Invoice result = Invoice();
 
-    if (!pending.front(frontID)) {
-        return Invoice();
-    }
-
-    Invoice result;
-    if (!invoices.search(frontID, result)) {
-        return Invoice();
+    if (pending.front(frontID)) {
+        invoices.search(frontID, result);
     }
 
     return result;
 }
 
 bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) {
+    amount = roundMoney(amount);
+
     if (!std::isfinite(amount)) {
         lastMessage = "Invalid amount.";
         return false;
@@ -43,13 +41,6 @@ bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) 
     Invoice oldInv;
     if (!invoices.search(frontID, oldInv)) {
         lastMessage = "The first pending invoice was not found in storage.";
-        return false;
-    }
-
-    amount = roundMoney(amount);
-
-    if (!std::isfinite(amount)) {
-        lastMessage = "Invalid amount.";
         return false;
     }
 
@@ -78,23 +69,9 @@ bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) 
     newInv.remainingAmount = roundMoney(oldInv.totalAmount - newInv.paidAmount);
 
     undoStack.push(oldInv);
-
-    Invoice scratch;
-    if (!invoices.remove(frontID)) {
-        undoStack.pop(scratch);
-        lastMessage = "Payment failed: could not update the invoice.";
-        return false;
-    }
-
-    if (!invoices.insert(newInv)) {
-        invoices.insert(oldInv);
-        undoStack.pop(scratch);
-        lastMessage = "Payment failed: could not update the invoice.";
-        return false;
-    }
-
-    string removed;
-    pending.dequeue(removed);
+    invoices.remove(frontID);
+    invoices.insert(newInv);
+    pending.dequeue(frontID);
 
     bool paid = isPaid(newInv);
 
@@ -176,22 +153,14 @@ bool InvoiceManager::removeSupplier(const string& supplierID) {
         return false;
     }
 
-    if (!suppliers.remove(supplierID)) {
-        lastMessage = "Supplier not found.";
-        return false;
-    }
-
+    suppliers.remove(supplierID);
     lastMessage = "Supplier removed.";
     return true;
 }
 
 Supplier InvoiceManager::findSupplier(const string& supplierID) const {
     Supplier result;
-
-    if (!suppliers.search(supplierID, result)) {
-        return Supplier();
-    }
-
+    suppliers.search(supplierID, result);
     return result;
 }
 

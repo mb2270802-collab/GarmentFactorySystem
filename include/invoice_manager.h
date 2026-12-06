@@ -39,17 +39,15 @@ private:
     public:
         DeleteMarks();
         ~DeleteMarks();
-        void push(int depth, const Invoice& snapshot);
-        bool top(int& depth, Invoice& snapshot) const;
-        bool pop();
-        void discardDeeperThan(int stackSize);
+        void push(int depth);
+        bool isTop(int depth) const;
+        void pop();
         DeleteMarks(const DeleteMarks&) = delete;
         DeleteMarks& operator=(const DeleteMarks&) = delete;
 
     private:
         struct Node {
             int depth;
-            Invoice snapshot;
             Node* next;
         };
         Node* head;

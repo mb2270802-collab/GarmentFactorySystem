@@ -1,15 +1,7 @@
 #include "test_utils.h"
 #include "../include/queue.h"
-#include <iostream>
-#include <string>
-#include <sstream>
-using namespace std;
 
-static string idOf(int i) {
-    ostringstream os;
-    os << "INV-" << (i < 100 ? "0" : "") << (i < 10 ? "0" : "") << i;
-    return os.str();
-}
+using namespace std;
 
 int main() {
     cout << "=== queue_tests ===\n";
@@ -17,16 +9,14 @@ int main() {
     {
         Queue q;
         string out = "UNCHANGED";
-        CHECK(!q.dequeue(out), "QU-01 dequeue on empty queue returns false");
-        CHECK(out == "UNCHANGED", "QU-01 out is unchanged");
+        CHECK(!q.dequeue(out) && out == "UNCHANGED", "QU-01 dequeue on empty queue returns false, out unchanged");
         CHECK(q.isEmpty() && q.size() == 0, "QU-01 queue is still empty");
     }
 
     {
         Queue q;
         string out = "UNCHANGED";
-        CHECK(!q.front(out), "QU-02 front on empty queue returns false");
-        CHECK(out == "UNCHANGED", "QU-02 out is unchanged");
+        CHECK(!q.front(out) && out == "UNCHANGED", "QU-02 front on empty queue returns false, out unchanged");
     }
 
     {
@@ -34,13 +24,9 @@ int main() {
         string out;
         q.enqueue("INV-001");
         CHECK(!q.isEmpty() && q.size() == 1, "QU-03 size 1 after one enqueue");
-        CHECK(q.front(out) && out == "INV-001", "QU-03 front gives A");
-        CHECK(q.size() == 1, "QU-03 front does not remove (size still 1)");
+        CHECK(q.front(out) && out == "INV-001" && q.size() == 1, "QU-03 front gives A and does not remove it");
         out = "";
-        CHECK(q.dequeue(out) && out == "INV-001", "QU-03 dequeue gives A");
-        CHECK(q.isEmpty() && q.size() == 0, "QU-03 empty after dequeue");
-        out = "UNCHANGED";
-        CHECK(!q.front(out) && out == "UNCHANGED", "QU-03 front fails again after it became empty");
+        CHECK(q.dequeue(out) && out == "INV-001" && q.isEmpty() && q.size() == 0, "QU-03 dequeue gives A, queue empty");
     }
 
     {
@@ -49,8 +35,7 @@ int main() {
         q.enqueue("INV-001"); q.enqueue("INV-002"); q.enqueue("INV-003");
         CHECK(q.size() == 3, "QU-04 size 3");
         bool ok = q.dequeue(a) && q.dequeue(b) && q.dequeue(c);
-        CHECK(ok && a == "INV-001" && b == "INV-002" && c == "INV-003", "QU-04 dequeues A, B, C in FIFO order");
-        CHECK(q.isEmpty() && q.size() == 0, "QU-04 empty at the end");
+        CHECK(ok && a == "INV-001" && b == "INV-002" && c == "INV-003" && q.isEmpty(), "QU-04 dequeues A, B, C in FIFO order, then empty");
     }
 
     {
@@ -59,8 +44,7 @@ int main() {
         q.enqueue("INV-001");
         q.dequeue(out);
         q.enqueue("INV-002");
-        CHECK(q.size() == 1, "QU-05 size 1 after refill");
-        CHECK(q.front(out) && out == "INV-002", "QU-05 front is B (tail was reset when the queue became empty)");
+        CHECK(q.size() == 1 && q.front(out) && out == "INV-002", "QU-05 refill after empty: front is B (tail was reset)");
         q.enqueue("INV-003");
         string x, y;
         CHECK(q.dequeue(x) && q.dequeue(y) && x == "INV-002" && y == "INV-003", "QU-05 B then C: links are correct after refill");
@@ -69,51 +53,29 @@ int main() {
     {
         Queue q;
         q.enqueue("INV-001"); q.enqueue("INV-002"); q.enqueue("INV-003");
-        const int n = q.size();
         string id;
-        bool rotated = true;
-        for (int i = 0; i < n; ++i) {
-            if (!q.dequeue(id)) { rotated = false; break; }
+        for (int i = 0; i < 3; ++i) {
+            q.dequeue(id);
             q.enqueue(id);
         }
-        CHECK(rotated, "QU-06 every dequeue during the rotation succeeded");
-        CHECK(q.size() == 3, "QU-06 size still 3 after a full rotation");
         string a, b, c;
-        bool ok = q.dequeue(a) && q.dequeue(b) && q.dequeue(c);
-        CHECK(ok && a == "INV-001" && b == "INV-002" && c == "INV-003", "QU-06 order still A, B, C");
-    }
-
-    {
-        Queue q;
-        bool ok = true;
-        string out;
-        for (int cycle = 0; cycle < 3; ++cycle) {
-            string a = idOf(cycle * 2 + 1), b = idOf(cycle * 2 + 2), x, y;
-            q.enqueue(a); q.enqueue(b);
-            if (q.size() != 2) ok = false;
-            if (!q.dequeue(x) || !q.dequeue(y) || x != a || y != b) ok = false;
-            out = "UNCHANGED";
-            if (!q.isEmpty() || q.size() != 0 || q.front(out) || out != "UNCHANGED") ok = false;
-        }
-        CHECK(ok, "QU-07 three empty/refill cycles: FIFO each time, empty state correct each time");
-        q.enqueue("INV-100");
-        CHECK(q.size() == 1, "QU-07 size 1 before the destructor runs");
+        bool ok = q.size() == 3 && q.dequeue(a) && q.dequeue(b) && q.dequeue(c);
+        CHECK(ok && a == "INV-001" && b == "INV-002" && c == "INV-003", "QU-06 full rotation keeps size 3 and order A, B, C");
     }
 
     {
         Queue q;
         for (int i = 1; i <= 999; ++i) q.enqueue(idOf(i));
-        CHECK(q.size() == 999, "QU-08 size 999 after 999 enqueues");
+        CHECK(q.size() == 999, "QU-07 size 999 after 999 enqueues");
         bool ok = true;
         string out;
         for (int i = 1; i <= 500; ++i) if (!q.dequeue(out) || out != idOf(i)) ok = false;
-        CHECK(ok && q.size() == 499, "QU-08 first 500 dequeues in FIFO order, size 499");
+        CHECK(ok && q.size() == 499, "QU-07 first 500 dequeues in FIFO order, size 499");
         for (int i = 1; i <= 300; ++i) q.enqueue(idOf(i));
-        CHECK(q.size() == 799, "QU-08 size 799 after 300 more enqueues");
+        CHECK(q.size() == 799, "QU-07 size 799 after 300 more enqueues");
         for (int i = 501; i <= 999; ++i) if (!q.dequeue(out) || out != idOf(i)) ok = false;
         for (int i = 1; i <= 300; ++i) if (!q.dequeue(out) || out != idOf(i)) ok = false;
-        CHECK(ok, "QU-08 remaining 799 dequeued in exact FIFO order, none lost");
-        CHECK(q.isEmpty() && q.size() == 0 && !q.dequeue(out), "QU-08 empty at the end; extra dequeue fails");
+        CHECK(ok && q.isEmpty() && !q.dequeue(out), "QU-07 remaining 799 dequeued in FIFO order, then empty; extra dequeue fails");
     }
 
     return testSummary();

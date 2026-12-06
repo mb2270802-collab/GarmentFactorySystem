@@ -74,10 +74,7 @@ bool InvoiceBST::remove(const string& invoiceID) {
 
     Node* nodeToDelete = *current;
 
-    if (nodeToDelete->left == nullptr &&
-        nodeToDelete->right == nullptr) {
-        *current = nullptr;
-    } else if (nodeToDelete->left == nullptr) {
+    if (nodeToDelete->left == nullptr) {
         *current = nodeToDelete->right;
     } else if (nodeToDelete->right == nullptr) {
         *current = nodeToDelete->left;

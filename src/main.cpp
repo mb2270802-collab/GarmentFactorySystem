@@ -1,5 +1,4 @@
 #include <iostream>
-#include <iomanip>
 #include <sstream>
 #include <string>
 #include <cstdlib>
@@ -25,12 +24,6 @@ static string toUpper(string s) {
         }
     }
     return s;
-}
-
-static string money(double value) {
-    stringstream ss;
-    ss << fixed << setprecision(2) << value;
-    return ss.str();
 }
 
 static string readLine(const string& prompt) {
@@ -62,15 +55,7 @@ static bool parseDouble(const string& text, double& value) {
     double v;
     char extra;
 
-    if (!(ss >> v)) {
-        return false;
-    }
-
-    if (ss >> extra) {
-        return false;
-    }
-
-    if (!std::isfinite(v)) {
+    if (!(ss >> v) || (ss >> extra) || !std::isfinite(v)) {
         return false;
     }
 
@@ -103,16 +88,26 @@ static int readChoice(const string& prompt, int minV, int maxV) {
     }
 }
 
+static string typeFromText(const string& text) {
+    string t = toUpper(text);
+
+    if (t == "P" || t == TYPE_PURCHASE) {
+        return TYPE_PURCHASE;
+    }
+
+    if (t == "S" || t == TYPE_SALES) {
+        return TYPE_SALES;
+    }
+
+    return "";
+}
+
 static string readType(const string& prompt) {
     while (true) {
-        string t = toUpper(readLine(prompt));
+        string t = typeFromText(readLine(prompt));
 
-        if (t == "P" || t == TYPE_PURCHASE) {
-            return TYPE_PURCHASE;
-        }
-
-        if (t == "S" || t == TYPE_SALES) {
-            return TYPE_SALES;
+        if (!t.empty()) {
+            return t;
         }
 
         cout << "  Type must be PURCHASE (P) or SALES (S).\n";
@@ -141,7 +136,7 @@ static bool readYesNo(const string& prompt) {
 
 static void readOptionalAmount(const string& label, double& amount) {
     while (true) {
-        string s = readLine(label + " [" + money(amount) + "]: ");
+        string s = readLine(label + " [" + moneyText(amount) + "]: ");
         double v;
 
         if (s.empty()) {
@@ -155,6 +150,18 @@ static void readOptionalAmount(const string& label, double& amount) {
 
         cout << "  Please enter a number.\n";
     }
+}
+
+static bool readExistingInvoice(InvoiceManager& mgr, const string& prompt, Invoice& inv) {
+    string id = toUpper(readNonEmpty(prompt));
+    inv = mgr.findInvoice(id);
+
+    if (inv.invoiceID.empty()) {
+        cout << "  Invoice " << id << " not found.\n";
+        return false;
+    }
+
+    return true;
 }
 
 static void waitForEnter() {
@@ -182,12 +189,9 @@ static void addInvoiceUI(InvoiceManager& mgr) {
 static void searchInvoiceUI(InvoiceManager& mgr) {
     cout << "\n--- Search Invoice ---\n";
 
-    string id = toUpper(readNonEmpty("Invoice ID: "));
-    Invoice found = mgr.findInvoice(id);
+    Invoice found;
 
-    if (found.invoiceID.empty()) {
-        cout << "  Invoice " << id << " not found.\n";
-    } else {
+    if (readExistingInvoice(mgr, "Invoice ID: ", found)) {
         cout << "\n";
         printInvoice(found);
     }
@@ -196,11 +200,9 @@ static void searchInvoiceUI(InvoiceManager& mgr) {
 static void editInvoiceUI(InvoiceManager& mgr) {
     cout << "\n--- Edit Invoice ---\n";
 
-    string id = toUpper(readNonEmpty("Invoice ID to edit: "));
-    Invoice inv = mgr.findInvoice(id);
+    Invoice inv;
 
-    if (inv.invoiceID.empty()) {
-        cout << "  Invoice " << id << " not found.\n";
+    if (!readExistingInvoice(mgr, "Invoice ID to edit: ", inv)) {
         return;
     }
 
@@ -212,12 +214,11 @@ static void editInvoiceUI(InvoiceManager& mgr) {
     cout << "\nThis is an administrative CORRECTION, not a payment (payments: menu 8).\n";
     cout << "Type a new value or press Enter to keep the current one.\n";
 
-    string s = toUpper(readLine("Type (P/S) [" + inv.type + "]: "));
+    string s = readLine("Type (P/S) [" + inv.type + "]: ");
+    string newType = typeFromText(s);
 
-    if (s == "P" || s == TYPE_PURCHASE) {
-        inv.type = TYPE_PURCHASE;
-    } else if (s == "S" || s == TYPE_SALES) {
-        inv.type = TYPE_SALES;
+    if (!newType.empty()) {
+        inv.type = newType;
     } else if (!s.empty()) {
         cout << "  Unknown type, kept " << inv.type << ".\n";
     }
@@ -257,14 +258,14 @@ static void editInvoiceUI(InvoiceManager& mgr) {
     }
 
     if (inv.totalAmount != before.totalAmount) {
-        cout << "  Total amount: " << money(before.totalAmount)
-             << " -> " << money(inv.totalAmount) << "\n";
+        cout << "  Total amount: " << moneyText(before.totalAmount)
+             << " -> " << moneyText(inv.totalAmount) << "\n";
         changed = true;
     }
 
     if (inv.paidAmount != before.paidAmount) {
-        cout << "  Paid amount : " << money(before.paidAmount)
-             << " -> " << money(inv.paidAmount) << "\n";
+        cout << "  Paid amount : " << moneyText(before.paidAmount)
+             << " -> " << moneyText(inv.paidAmount) << "\n";
         changed = true;
     }
 
@@ -286,11 +287,9 @@ static void editInvoiceUI(InvoiceManager& mgr) {
 static void deleteInvoiceUI(InvoiceManager& mgr) {
     cout << "\n--- Delete Invoice ---\n";
 
-    string id = toUpper(readNonEmpty("Invoice ID to delete: "));
-    Invoice inv = mgr.findInvoice(id);
+    Invoice inv;
 
-    if (inv.invoiceID.empty()) {
-        cout << "  Invoice " << id << " not found.\n";
+    if (!readExistingInvoice(mgr, "Invoice ID to delete: ", inv)) {
         return;
     }
 
@@ -302,7 +301,7 @@ static void deleteInvoiceUI(InvoiceManager& mgr) {
         return;
     }
 
-    bool ok = mgr.deleteInvoice(id);
+    bool ok = mgr.deleteInvoice(inv.invoiceID);
     printResult(ok, mgr.getLastMessage());
 }
 

@@ -49,12 +49,9 @@ bool SupplierList::search(const string& supplierID, Supplier& result) const {
 }
 
 bool SupplierList::insert(const Supplier& s) {
-    Node* current = head;
-    while (current != nullptr) {
-        if (current->data.supplierID == s.supplierID) {
-            return false;
-        }
-        current = current->next;
+    Supplier existing;
+    if (search(s.supplierID, existing)) {
+        return false;
     }
 
     Node* newNode = new Node{s, nullptr};
