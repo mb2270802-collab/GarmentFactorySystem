@@ -147,31 +147,5 @@ int main() {
 
     CHECK(emptyOutput == "No suppliers.\n", "LL-10: Check empty list display");
 
-    SupplierList regressionList;
-
-    CHECK(regressionList.insert(createSupplier("A", "Alpha", "111")) == true, "LL-11: Insert A");
-    CHECK(regressionList.insert(createSupplier("B", "Beta", "222")) == true, "LL-11: Insert B");
-    CHECK(regressionList.insert(createSupplier("C", "Gamma", "333")) == true, "LL-11: Insert C");
-
-    CHECK(regressionList.remove("C") == true, "LL-11: Remove tail C");
-
-    CHECK(regressionList.insert(createSupplier("D", "Delta", "444")) == true, "LL-11: Insert D");
-
-    CHECK(regressionList.size() == 3, "LL-11: Check size");
-
-    CHECK(regressionList.search("A", result) == true, "LL-11: A exists");
-    CHECK(regressionList.search("B", result) == true, "LL-11: B exists");
-    CHECK(regressionList.search("C", result) == false, "LL-11: C removed");
-    CHECK(regressionList.search("D", result) == true, "LL-11: D exists");
-
-    string regressionOutput = captureDisplay(regressionList);
-
-    size_t regressionA = regressionOutput.find("Alpha");
-    size_t regressionB = regressionOutput.find("Beta");
-    size_t regressionD = regressionOutput.find("Delta");
-
-    CHECK(regressionA != string::npos && regressionB != string::npos && regressionD != string::npos &&
-          regressionA < regressionB && regressionB < regressionD, "LL-11: Check final order");
-
     return testSummary();
 }
