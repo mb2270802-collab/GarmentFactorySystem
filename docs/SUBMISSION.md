@@ -31,7 +31,7 @@ Team ID / Number: [if assigned]
 Student Name: [full name]
 Student University ID: [ID]
 Team Members: [all six names and IDs]
-Project URL: https://github.com/<leader-username>/GarmentFactorySystem
+Project URL: https://github.com/mb2270802-collab/GarmentFactorySystem
 ```
 
 ## Discussion readiness

@@ -1,7 +1,7 @@
 # Test Cases (official testing table: input, expected, actual, outcome)
 
 Every case has an ID that also appears in the CHECK names of its test file.
-The per-case results below record the 5 Dec 2026 run (g++ 13.3.0). The current source has 105 automated test cases and 443 CHECKs; all 443 passed in a strict C++11 run on 6 Dec 2026 (g++ 15.2, `-Wall -Wextra -pedantic -Werror`).
+The per-case results below reflect the 5 Dec 2026 run (g++ 13.3.0), with BS-16 verified on 6 Dec 2026 (g++ 15.2, strict C++11 flags). IM-56 has since been added to cover invoice-ID reuse after deletion. The current source contains 106 automated test cases and 447 CHECKs; rerun the complete suite on this combined revision before recording a final PASS total.
 Categories follow the official guide, section 09: Normal, Empty, Boundary & single item, Invalid data, Integration, Algorithm.
 
 **H3 (report formatting):** every monetary value displayed in a report has exactly two decimal places (e.g. 100.00, 25.50, 12.35). It is checked by IM-33.
@@ -12,13 +12,13 @@ Run these commands from the project folder. Each test file is compiled on its ow
 InvoiceManager test files need all the `src` files except `main.cpp`.
 
 ```bash
-g++ -std=c++11 tests/stack_tests.cpp src/stack.cpp -o stack_tests
-g++ -std=c++11 tests/sorting_tests.cpp src/sorting.cpp -o sorting_tests
-g++ -std=c++11 tests/queue_tests.cpp src/queue.cpp -o queue_tests
-g++ -std=c++11 tests/linkedlist_tests.cpp src/linkedlist.cpp -o linkedlist_tests
-g++ -std=c++11 tests/bst_tests.cpp src/bst.cpp -o bst_tests
-g++ -std=c++11 tests/integration_tests.cpp src/invoice_manager.cpp src/invoice_manager_services.cpp src/sorting.cpp src/stack.cpp src/queue.cpp src/linkedlist.cpp src/bst.cpp -o integration_tests
-g++ -std=c++11 tests/manager_services_tests.cpp src/invoice_manager.cpp src/invoice_manager_services.cpp src/sorting.cpp src/stack.cpp src/queue.cpp src/linkedlist.cpp src/bst.cpp -o manager_services_tests
+g++ -std=c++11 -Wall -Wextra -pedantic -Werror tests/stack_tests.cpp src/stack.cpp -o stack_tests
+g++ -std=c++11 -Wall -Wextra -pedantic -Werror tests/sorting_tests.cpp src/sorting.cpp -o sorting_tests
+g++ -std=c++11 -Wall -Wextra -pedantic -Werror tests/queue_tests.cpp src/queue.cpp -o queue_tests
+g++ -std=c++11 -Wall -Wextra -pedantic -Werror tests/linkedlist_tests.cpp src/linkedlist.cpp -o linkedlist_tests
+g++ -std=c++11 -Wall -Wextra -pedantic -Werror tests/bst_tests.cpp src/bst.cpp -o bst_tests
+g++ -std=c++11 -Wall -Wextra -pedantic -Werror tests/integration_tests.cpp src/invoice_manager.cpp src/invoice_manager_services.cpp src/sorting.cpp src/stack.cpp src/queue.cpp src/linkedlist.cpp src/bst.cpp -o integration_tests
+g++ -std=c++11 -Wall -Wextra -pedantic -Werror tests/manager_services_tests.cpp src/invoice_manager.cpp src/invoice_manager_services.cpp src/sorting.cpp src/stack.cpp src/queue.cpp src/linkedlist.cpp src/bst.cpp -o manager_services_tests
 ```
 
 Then run each program, for example `./stack_tests` on Linux or `stack_tests.exe` on Windows. Each
@@ -26,11 +26,11 @@ program prints one line per CHECK and ends with `N passed, 0 failed.` when every
 
 ## Ownership of the IM cases
 
-Every IM case belongs to exactly **one** file (54 in total):
+Every IM case belongs to exactly **one** file (55 in total):
 
 | File | Owner | IM cases |
 |---|---|---|
-| `tests/integration_tests.cpp` | Mostafa Mohamed (Part A) | IM-01…IM-17, IM-28, IM-36, IM-37, IM-38, IM-42…IM-43, IM-49…IM-51, IM-53 (27 cases) |
+| `tests/integration_tests.cpp` | Mostafa Mohamed (Part A) | IM-01…IM-17, IM-28, IM-36, IM-37, IM-38, IM-42…IM-43, IM-49…IM-51, IM-53, IM-56 (28 cases) |
 | `tests/manager_services_tests.cpp` | Hala Mohamed (Part B) | IM-18…IM-27, IM-29…IM-35, IM-39, IM-40, IM-41, IM-45…IM-48, IM-52, IM-54, IM-55 (27 cases) |
 
 Cross-part dependencies. These cases can pass only when **both** parts work:
@@ -144,6 +144,7 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | IM-50 | Integration | edit INV-001 total 1000 -> 2000 -> 3000 -> 4000; undo x4 | undos give 3000, 2000, 1000 (LIFO); 4th undo false | 5/5 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-51 | Integration | queue A,B,C; edit A (unpaid); undo | A restored in every field; queue B,C,A (undone unpaid invoice goes to the rear, F5) | 3/3 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-53 | Invalid | queue A,B,C; one real edit of B (total 2000 -> 2500); edit B date -> 2025-02-29 (non-leap) | rejected; message mentions a valid Gregorian date; date 2026-11-20 and every other field unchanged; queue A,B,C unchanged; the rejected edit pushed no undo record (one undo restores 2000, then the stack is empty) | 7/7 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
+| IM-56 | Integration | Delete Paid INV-001, add a new invoice with the same ID, then undo the delete | Undo is rejected because a newer invoice uses the ID; the new invoice and pending queue remain unchanged | Pending full-suite rerun on this combined revision | PENDING |
 
 ### InvoiceManager Part B: payments, receipts, suppliers, pending view, reports — Hala Mohamed (tests/manager_services_tests.cpp)
 

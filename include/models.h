@@ -4,6 +4,7 @@
 #include <string>
 #include <iostream>
 #include <iomanip>
+#include <sstream>
 
 const std::string TYPE_PURCHASE = "PURCHASE";
 const std::string TYPE_SALES = "SALES";
@@ -44,6 +45,12 @@ struct PaymentReceipt {
     double remainingAfter;
     bool fullyPaid;
 };
+
+inline std::string moneyText(double value) {
+    std::ostringstream ss;
+    ss << std::fixed << std::setprecision(2) << value;
+    return ss.str();
+}
 
 inline void printInvoiceTableHeader() {
     std::cout << std::left

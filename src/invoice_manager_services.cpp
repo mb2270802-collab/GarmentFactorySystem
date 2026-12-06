@@ -228,7 +228,7 @@ void InvoiceManager::showPendingInvoices() {
 }
 
 void InvoiceManager::showReports() const {
-    cout << "=== Report 1: Summary and system status ===\n";
+    cout << "Report 1: Summary and system status\n";
 
     int n = invoices.size();
 
@@ -301,22 +301,22 @@ void InvoiceManager::showReports() const {
 }
 
 void InvoiceManager::showAllInvoices() const {
-    cout << "=== Report 2: All invoices sorted by ID ===\n";
+    cout << "Report 2: All invoices sorted by ID\n";
     invoices.inorder();
 }
 
 void InvoiceManager::showInvoicesPreorder() const {
-    cout << "=== Report 3a: Preorder (Root, Left, Right) ===\n";
+    cout << "Report 3a: Preorder (Root, Left, Right)\n";
     invoices.preorder();
 }
 
 void InvoiceManager::showInvoicesPostorder() const {
-    cout << "=== Report 3b: Postorder (Left, Right, Root) ===\n";
+    cout << "Report 3b: Postorder (Left, Right, Root)\n";
     invoices.postorder();
 }
 
 void InvoiceManager::showAlgorithmReport() const {
-    cout << "=== Report 4: Invoices ranked by remaining balance (Merge Sort) ===\n";
+    cout << "Report 4: Invoices ranked by remaining balance (Merge Sort)\n";
 
     int n = invoices.size();
 

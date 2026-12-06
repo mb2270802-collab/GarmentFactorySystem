@@ -352,5 +352,17 @@ int main() {
         CHECK(!m.undoLastCorrection(), "IM-53 undo stack unchanged (stack empty after the one real undo)");
     }
 
+
+    {
+        InvoiceManager m;
+        m.addInvoice(sales("INV-001", 3000, 3000));
+        CHECK(m.deleteInvoice("INV-001"), "IM-56 setup: Paid INV-001 deleted");
+        CHECK(m.addInvoice(sales("INV-001", 500, 0)), "IM-56 setup: a new INV-001 added with the same ID");
+        Invoice newer = m.findInvoice("INV-001");
+        CHECK(!m.undoLastCorrection() && m.getLastMessage().find("newer invoice") != std::string::npos,
+              "IM-56 undo of the delete refused because the ID is used again");
+        CHECK(sameInv(m.findInvoice("INV-001"), newer) && pendingOrder(m) == "INV-001,", "IM-56 the new INV-001 is kept and still pending");
+    }
+
     return testSummary();
 }

@@ -1,5 +1,4 @@
 #include <iostream>
-#include <iomanip>
 #include <sstream>
 #include <string>
 #include <cstdlib>
@@ -25,12 +24,6 @@ static string toUpper(string s) {
         }
     }
     return s;
-}
-
-static string money(double value) {
-    stringstream ss;
-    ss << fixed << setprecision(2) << value;
-    return ss.str();
 }
 
 static string readLine(const string& prompt) {
@@ -141,7 +134,7 @@ static bool readYesNo(const string& prompt) {
 
 static void readOptionalAmount(const string& label, double& amount) {
     while (true) {
-        string s = readLine(label + " [" + money(amount) + "]: ");
+        string s = readLine(label + " [" + moneyText(amount) + "]: ");
         double v;
 
         if (s.empty()) {
@@ -257,14 +250,14 @@ static void editInvoiceUI(InvoiceManager& mgr) {
     }
 
     if (inv.totalAmount != before.totalAmount) {
-        cout << "  Total amount: " << money(before.totalAmount)
-             << " -> " << money(inv.totalAmount) << "\n";
+        cout << "  Total amount: " << moneyText(before.totalAmount)
+             << " -> " << moneyText(inv.totalAmount) << "\n";
         changed = true;
     }
 
     if (inv.paidAmount != before.paidAmount) {
-        cout << "  Paid amount : " << money(before.paidAmount)
-             << " -> " << money(inv.paidAmount) << "\n";
+        cout << "  Paid amount : " << moneyText(before.paidAmount)
+             << " -> " << moneyText(inv.paidAmount) << "\n";
         changed = true;
     }
 
@@ -424,10 +417,8 @@ static void reportsUI(InvoiceManager& mgr) {
         } else if (c == 2) {
             mgr.showAllInvoices();
         } else if (c == 3) {
-            cout << "Preorder (Root-Left-Right):\n";
             mgr.showInvoicesPreorder();
-
-            cout << "\nPostorder (Left-Right-Root):\n";
+            cout << "\n";
             mgr.showInvoicesPostorder();
         } else {
             mgr.showAlgorithmReport();
