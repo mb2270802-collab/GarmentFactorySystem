@@ -217,5 +217,21 @@ int main() {
         CHECK(arrayIds(t) == "INV-030,INV-070,INV-080,", "BS-15 inorder sorted");
     }
 
+    {
+        InvoiceBST t;
+        const int nums[] = {50, 30, 80, 60, 90, 70};
+        insertAll(t, nums, 6);
+        CHECK(t.remove("INV-050") && t.size() == 5, "BS-16 remove root with a deep successor");
+        CHECK(idsInOrder(capture(t, 1)) == "INV-060,INV-030,INV-080,INV-070,INV-090,",
+              "BS-16 deep successor becomes root and keeps the tree shape");
+        CHECK(arrayIds(t) == "INV-030,INV-060,INV-070,INV-080,INV-090,",
+              "BS-16 inorder remains sorted after removal");
+        Invoice out;
+        CHECK(t.search("INV-060", out) && sameInv(out, makeInv("INV-060", 6000, 600)),
+              "BS-16 successor keeps its own invoice data");
+        CHECK(t.search("INV-070", out) && sameInv(out, makeInv("INV-070", 7000, 700)),
+              "BS-16 successor's right child remains in the tree");
+    }
+
     return testSummary();
 }
