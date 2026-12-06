@@ -73,6 +73,8 @@ int main() {
     CHECK(list.size() == 1, "LL-06: Check size");
     CHECK(list.search("SUP-02", result) == false, "LL-06: Middle removed");
     CHECK(list.search("SUP-03", result) == true, "LL-06: Remaining supplier exists");
+    CHECK(list.remove("SUP-99") == false, "LL-06: Remove missing supplier");
+    CHECK(list.size() == 1 && list.search("SUP-03", result), "LL-06: List unchanged");
 
     SupplierList tailList;
 
@@ -112,25 +114,7 @@ int main() {
     CHECK(singleList.size() == 1, "LL-08: Size is 1 after reinsertion");
     CHECK(singleList.search("SUP-11", result) == true && result.name == "Again", "LL-08: Search finds the reinserted supplier");
 
-    Supplier s4 = createSupplier("SUP-04", "Omar", "01055555555");
-
-    CHECK(list.insert(s4) == true, "LL-09 setup: Insert supplier");
-    CHECK(list.size() == 2, "LL-09 setup: Check size");
-
-    CHECK(list.remove("SUP-04") == true, "LL-09 setup: Remove supplier");
-    CHECK(list.size() == 1, "LL-09 setup: Check size after removal");
-    CHECK(list.isEmpty() == false, "LL-09 setup: List still has one supplier");
-
-    Supplier s5 = createSupplier("SUP-05", "Nour", "01066666666");
-
-    CHECK(list.insert(s5) == true, "LL-09 setup: Insert after removing a node");
-    CHECK(list.size() == 2, "LL-09 setup: Check size after reinsertion");
-
-    CHECK(list.search("SUP-05", result) == true, "LL-09 setup: Search reinserted supplier");
-
-    CHECK(list.remove("SUP-99") == false, "LL-09: Remove missing supplier");
-    CHECK(list.size() == 2, "LL-09: Size unchanged");
-    CHECK(list.search("SUP-05", result) == true, "LL-09: Existing supplier remains");
+    list.insert(createSupplier("SUP-05", "Nour", "01066666666"));
 
     string displayOutput = captureDisplay(list);
 

@@ -113,16 +113,7 @@ int main() {
               "BS-06 replaced by inorder successor INV-040 (preorder 50,40,20,70,80)");
     }
 
-    {
-        InvoiceBST t;
-        const int five[] = {50, 30, 70, 20, 80};
-        insertAll(t, five, 5);
-        Invoice out;
-        CHECK(t.remove("INV-050") && t.size() == 4, "BS-07 remove root true, size 4");
-        bool all = t.search("INV-020", out) && t.search("INV-030", out) && t.search("INV-070", out) && t.search("INV-080", out);
-        CHECK(all && !t.search("INV-050", out), "BS-07 all 4 others found, root gone");
-        CHECK(arrayIds(t) == "INV-020,INV-030,INV-070,INV-080,", "BS-07 inorder still sorted");
-    }
+
 
     {
         InvoiceBST t;

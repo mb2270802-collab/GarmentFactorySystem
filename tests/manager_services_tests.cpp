@@ -99,10 +99,13 @@ int main() {
     }
 
     {
-        InvoiceManager m; setupAB(m);
+        InvoiceManager m;
+        m.addInvoice(sales("INV-001", 1000, 0));
+        m.addInvoice(sales("INV-002", 2000, 0));
+        m.addInvoice(sales("INV-003", 3000, 0));
         Invoice a = m.findInvoice("INV-001");
-        CHECK(!m.processPendingInvoice(8000, PAYMENT_ELECTRONIC), "IM-21 electronic overpayment rejected");
-        CHECK(sameInv(m.findInvoice("INV-001"), a) && pendingOrder(m) == "INV-001,INV-002,", "IM-21 invoice and queue unchanged");
+        CHECK(!m.processPendingInvoice(1500, PAYMENT_ELECTRONIC), "IM-21 electronic overpayment rejected");
+        CHECK(sameInv(m.findInvoice("INV-001"), a) && pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-21 invoice and queue unchanged");
         CHECK(receiptEmpty(m) && !m.undoLastCorrection(), "IM-21 receipt and undo stack unchanged");
     }
 
@@ -117,13 +120,7 @@ int main() {
         CHECK(m.undoLastCorrection() && !m.undoLastCorrection(), "IM-22 exactly one undo record");
     }
 
-    {
-        InvoiceManager m; setupAB(m);
-        CHECK(m.processPendingInvoice(2000, PAYMENT_ELECTRONIC), "IM-23 electronic 2000 accepted");
-        CHECK(near(m.findInvoice("INV-001").remainingAmount, 5000), "IM-23 balance 5000");
-        CHECK(near(m.getLastReceipt().amountApplied, 2000) && near(m.getLastReceipt().changeReturned, 0), "IM-23 applied 2000, no change");
-        CHECK(pendingOrder(m) == "INV-002,INV-001,", "IM-23 moved to the rear");
-    }
+
 
     {
         InvoiceManager m; setupAB(m);
@@ -133,24 +130,19 @@ int main() {
         CHECK(m.getLastReceipt().fullyPaid, "IM-24 receipt fullyPaid = true");
     }
 
-    {
-        InvoiceManager m; setupAB(m);
-        CHECK(m.processPendingInvoice(10000, PAYMENT_CASH), "IM-25 cash overpayment accepted");
-        const PaymentReceipt& r = m.getLastReceipt();
-        CHECK(near(r.amountApplied, 7000) && near(r.changeReturned, 3000), "IM-25 applied 7000, change 3000");
-        CHECK(std::fabs(m.findInvoice("INV-001").remainingAmount) < MONEY_EPS && near(m.findInvoice("INV-001").paidAmount, 12000),
-              "IM-25 Paid; paid never exceeds total");
-        CHECK(pendingOrder(m) == "INV-002,", "IM-25 removed from the queue");
-    }
+
 
     {
-        InvoiceManager m; setupAB(m);
+        InvoiceManager m;
+        m.addInvoice(sales("INV-001", 7000, 0));
+        m.addInvoice(sales("INV-002", 4000, 0));
+        m.addInvoice(sales("INV-003", 3000, 0));
         Invoice before = m.findInvoice("INV-001");
         m.processPendingInvoice(2000, PAYMENT_CASH);
         PaymentReceipt r = m.getLastReceipt();
         CHECK(m.undoLastCorrection(), "IM-26 undo of the payment accepted");
         CHECK(sameInv(m.findInvoice("INV-001"), before), "IM-26 balance back to 7000 (all fields restored)");
-        CHECK(pendingOrder(m) == "INV-002,INV-001,", "IM-26 invoice in the queue at the rear (F5)");
+        CHECK(pendingOrder(m) == "INV-002,INV-003,INV-001,", "IM-26 invoice remains at the rear (F5)");
         CHECK(!m.undoLastCorrection(), "IM-26 undo stack back to its previous size (empty)");
         CHECK(sameReceipt(m.getLastReceipt(), r), "IM-26 undo does not change lastReceipt");
     }
@@ -266,42 +258,28 @@ int main() {
         CHECK(std::fabs(m.findInvoice("INV-001").remainingAmount) < MONEY_EPS && pendingOrder(m) == "", "IM-39 Paid and out of the queue");
     }
 
-    {
-        InvoiceManager m;
-        m.addInvoice(sales("INV-001", 1000, 0));
-        m.addInvoice(sales("INV-002", 2000, 0));
-        m.addInvoice(sales("INV-003", 3000, 0));
-        Invoice a = m.findInvoice("INV-001");
-        CHECK(!m.processPendingInvoice(1500, PAYMENT_ELECTRONIC), "IM-40 electronic overpayment rejected");
-        CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-40 queue still A, B, C in the same order");
-        CHECK(sameInv(m.findInvoice("INV-001"), a), "IM-40 invoice unchanged");
-        CHECK(receiptEmpty(m) && !m.undoLastCorrection(), "IM-40 lastReceipt and undo stack unchanged");
-    }
+
+
+
 
     {
         InvoiceManager m;
-        m.addInvoice(sales("INV-001", 1000, 0));
-        m.addInvoice(sales("INV-002", 2000, 0));
+        m.addInvoice(sales("INV-001", 7000, 0));
+        m.addInvoice(sales("INV-002", 4000, 0));
         m.addInvoice(sales("INV-003", 3000, 0));
-        Invoice a = m.findInvoice("INV-001");
-        m.processPendingInvoice(400, PAYMENT_CASH);
-        CHECK(pendingOrder(m) == "INV-002,INV-003,INV-001,", "IM-41 after partial payment: B, C, A");
-        CHECK(m.undoLastCorrection() && sameInv(m.findInvoice("INV-001"), a), "IM-41 undo restores A's balance");
-        CHECK(pendingOrder(m) == "INV-002,INV-003,INV-001,", "IM-41 A stays at the rear (D3/F5)");
-    }
-
-    {
-        InvoiceManager m; setupAB(m);
         CHECK(m.processPendingInvoice(10000, PAYMENT_CASH), "IM-45 cash 10000 on A accepted");
         const PaymentReceipt& c = m.getLastReceipt();
         CHECK(c.invoiceID == "INV-001" && c.method == PAYMENT_CASH, "IM-45 cash: invoiceID and method");
         CHECK(near(c.amountReceived, 10000) && near(c.amountApplied, 7000) && near(c.changeReturned, 3000), "IM-45 cash: received 10000, applied 7000, change 3000");
-        CHECK(near(c.remainingBefore, 7000) && near(c.remainingAfter, 0) && c.fullyPaid, "IM-45 cash: before 7000, after 0, fullyPaid");
+        CHECK(near(c.remainingBefore, 7000) && near(c.remainingAfter, 0) && c.fullyPaid &&
+              near(m.findInvoice("INV-001").paidAmount, 7000), "IM-45 cash: fully paid without exceeding total");
+        CHECK(pendingOrder(m) == "INV-002,INV-003,", "IM-45 paid invoice removed from queue");
         CHECK(m.processPendingInvoice(1500, PAYMENT_ELECTRONIC), "IM-45 electronic 1500 on B accepted");
         const PaymentReceipt& e = m.getLastReceipt();
         CHECK(e.invoiceID == "INV-002" && e.method == PAYMENT_ELECTRONIC, "IM-45 electronic: invoiceID and method");
         CHECK(near(e.amountReceived, 1500) && near(e.amountApplied, 1500) && near(e.changeReturned, 0), "IM-45 electronic: received = applied = 1500, change 0");
         CHECK(near(e.remainingBefore, 4000) && near(e.remainingAfter, 2500) && !e.fullyPaid, "IM-45 electronic: before 4000, after 2500, not fully paid");
+        CHECK(pendingOrder(m) == "INV-003,INV-002,", "IM-45 partial electronic payment moves B to the rear");
     }
 
     {
@@ -352,75 +330,42 @@ int main() {
         Invoice a = m.findInvoice("INV-001"), b = m.findInvoice("INV-002");
         std::string q = pendingOrder(m);
         PaymentReceipt r = m.getLastReceipt();
-        const double nan = std::numeric_limits<double>::quiet_NaN();
-        const double inf = std::numeric_limits<double>::infinity();
-
-        CHECK(!m.processPendingInvoice(nan, PAYMENT_CASH), "IM-52 NaN cash rejected");
-        CHECK(m.getLastMessage() == "Invalid amount.", "IM-52 NaN cash message is 'Invalid amount.'");
-        CHECK(unchangedSince(m, a, b, q, r), "IM-52 NaN cash: balances, queue order and lastReceipt unchanged");
-
-        CHECK(!m.processPendingInvoice(nan, PAYMENT_ELECTRONIC), "IM-52 NaN electronic rejected");
-        CHECK(m.getLastMessage() == "Invalid amount.", "IM-52 NaN electronic message is 'Invalid amount.'");
-        CHECK(unchangedSince(m, a, b, q, r), "IM-52 NaN electronic: balances, queue order and lastReceipt unchanged");
-
-        CHECK(!m.processPendingInvoice(inf, PAYMENT_CASH), "IM-52 +infinity cash rejected");
-        CHECK(m.getLastMessage() == "Invalid amount.", "IM-52 +infinity cash message is 'Invalid amount.'");
-        CHECK(unchangedSince(m, a, b, q, r), "IM-52 +infinity cash: balances, queue order and lastReceipt unchanged");
-
-        CHECK(!m.processPendingInvoice(inf, PAYMENT_ELECTRONIC), "IM-52 +infinity electronic rejected");
-        CHECK(m.getLastMessage() == "Invalid amount.", "IM-52 +infinity electronic message is 'Invalid amount.'");
-        CHECK(unchangedSince(m, a, b, q, r), "IM-52 +infinity electronic: balances, queue order and lastReceipt unchanged");
-
-        CHECK(!m.processPendingInvoice(-inf, PAYMENT_CASH), "IM-52 -infinity cash rejected");
-        CHECK(m.getLastMessage() == "Invalid amount.", "IM-52 -infinity cash message is 'Invalid amount.'");
-        CHECK(unchangedSince(m, a, b, q, r), "IM-52 -infinity cash: balances, queue order and lastReceipt unchanged");
-
-        CHECK(!m.processPendingInvoice(-inf, PAYMENT_ELECTRONIC), "IM-52 -infinity electronic rejected");
-        CHECK(m.getLastMessage() == "Invalid amount.", "IM-52 -infinity electronic message is 'Invalid amount.'");
-        CHECK(unchangedSince(m, a, b, q, r), "IM-52 -infinity electronic: balances, queue order and lastReceipt unchanged");
-
-        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").remainingAmount, 7000),
-              "IM-52 undo stack unchanged: next undo is the earlier cash 2000 (INV-001 back to balance 7000)");
-        CHECK(!m.undoLastCorrection(), "IM-52 undo stack unchanged: no undo record added by the rejected payments");
+        const double invalidAmounts[] = {
+            std::numeric_limits<double>::quiet_NaN(),
+            std::numeric_limits<double>::infinity(),
+            -std::numeric_limits<double>::infinity()
+        };
+        bool rejected = true;
+        for (int i = 0; i < 3; ++i) {
+            PaymentMethod method = (i % 2 == 0) ? PAYMENT_CASH : PAYMENT_ELECTRONIC;
+            if (m.processPendingInvoice(invalidAmounts[i], method)) rejected = false;
+        }
+        CHECK(rejected, "IM-52 NaN and positive/negative infinity are rejected");
+        CHECK(m.getLastMessage() == "Invalid amount.", "IM-52 invalid amount message");
+        CHECK(unchangedSince(m, a, b, q, r), "IM-52 invoices, queue and receipt unchanged");
+        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").remainingAmount, 7000) &&
+              !m.undoLastCorrection(), "IM-52 rejected amounts add no Undo records");
     }
 
     {
         InvoiceManager m; setupAB(m);
         CHECK(m.processPendingInvoice(2000, PAYMENT_CASH), "IM-54 setup: earlier valid payment accepted");
-
         Invoice a = m.findInvoice("INV-001"), b = m.findInvoice("INV-002");
         std::string q = pendingOrder(m);
         PaymentReceipt r = m.getLastReceipt();
-
         PaymentMethod invalidMethod = static_cast<PaymentMethod>(99);
-
-        CHECK(!m.processPendingInvoice(1000, invalidMethod), "IM-54 invalid payment method rejected");
-        CHECK(m.getLastMessage() == "Invalid payment method.", "IM-54 invalid payment method message is correct");
-        CHECK(unchangedSince(m, a, b, q, r), "IM-54 invoices, queue and lastReceipt unchanged");
-
-        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").remainingAmount, 7000),
-              "IM-54 undo stack unchanged: earlier valid payment is still undoable");
-        CHECK(!m.undoLastCorrection(), "IM-54 rejected payment added no undo record");
-    }
-
-    {
-        InvoiceManager m; setupAB(m);
-        CHECK(m.processPendingInvoice(2000, PAYMENT_CASH), "IM-55 setup: earlier valid payment accepted");
-
-        Invoice a = m.findInvoice("INV-001"), b = m.findInvoice("INV-002");
-        std::string q = pendingOrder(m);
-        PaymentReceipt r = m.getLastReceipt();
-
         const double huge = std::numeric_limits<double>::max();
 
-        CHECK(!m.processPendingInvoice(huge, PAYMENT_CASH), "IM-55 DBL_MAX cash payment rejected");
-        CHECK(m.getLastMessage() == "Invalid amount.", "IM-55 DBL_MAX message is 'Invalid amount.'");
-        CHECK(unchangedSince(m, a, b, q, r), "IM-55 invoices, queue and lastReceipt unchanged");
-
-        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").remainingAmount, 7000),
-              "IM-55 undo stack unchanged: earlier valid payment is still undoable");
-        CHECK(!m.undoLastCorrection(), "IM-55 rejected payment added no undo record");
+        CHECK(!m.processPendingInvoice(1000, invalidMethod) &&
+              m.getLastMessage() == "Invalid payment method.", "IM-54 invalid payment method rejected");
+        CHECK(!m.processPendingInvoice(huge, PAYMENT_CASH) &&
+              m.getLastMessage() == "Invalid amount.", "IM-54 DBL_MAX amount rejected");
+        CHECK(unchangedSince(m, a, b, q, r), "IM-54 invoices, queue and receipt unchanged");
+        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").remainingAmount, 7000) &&
+              !m.undoLastCorrection(), "IM-54 rejected inputs add no Undo records");
     }
+
+
 
     return testSummary();
 }

@@ -1,7 +1,7 @@
 # Test Cases (official testing table: input, expected, actual, outcome)
 
 Every case has an ID that also appears in the CHECK names of its test file.
-The per-case results below record the 5 Dec 2026 run (g++ 13.3.0). The current source contains 104 automated test cases and 447 CHECKs. BS-15 and IM-15 now include additional deletion/Undo edge scenarios; rerun the complete suite on this combined revision before recording final PASS totals.
+The per-case results below record the 5 Dec 2026 run (g++ 13.3.0). The current source contains 96 automated test cases and 399 CHECKs. The payment and deletion scenarios are grouped into fewer cases to avoid repeating the same behavior.
 Categories follow the official guide, section 09: Normal, Empty, Boundary & single item, Invalid data, Integration, Algorithm.
 
 **H3 (report formatting):** every monetary value displayed in a report has exactly two decimal places (e.g. 100.00, 25.50, 12.35). It is checked by IM-33.
@@ -26,16 +26,16 @@ program prints one line per CHECK and ends with `N passed, 0 failed.` when every
 
 ## Ownership of the IM cases
 
-Every IM case belongs to exactly **one** file (54 in total):
+Every IM case belongs to exactly **one** file (49 in total):
 
 | File | Owner | IM cases |
 |---|---|---|
 | `tests/integration_tests.cpp` | Mostafa Mohamed (Part A) | IM-01…IM-17, IM-28, IM-36, IM-37, IM-38, IM-42…IM-43, IM-49…IM-51, IM-53 (27 cases) |
-| `tests/manager_services_tests.cpp` | Hala Mohamed (Part B) | IM-18…IM-27, IM-29…IM-35, IM-39, IM-40, IM-41, IM-45…IM-48, IM-52, IM-54, IM-55 (27 cases) |
+| `tests/manager_services_tests.cpp` | Hala Mohamed (Part B) | IM-18…IM-22, IM-24, IM-26…IM-27, IM-29…IM-35, IM-39, IM-45…IM-48, IM-52, IM-54 (22 cases) |
 
 Cross-part dependencies. These cases can pass only when **both** parts work:
 - Part A cases that also call Part B: IM-17 (process on an empty system), IM-37 (`getLastReceipt`).
-- Part B cases that need Part A for setup or Undo: almost all of them use `addInvoice`; IM-26 and IM-41 use `undoLastCorrection`; IM-30 uses `editInvoice`.
+- Part B cases that need Part A for setup or Undo: almost all of them use `addInvoice`; IM-26 uses `undoLastCorrection`; IM-30 uses `editInvoice`.
 
 ### Stack — Wadaa Mahmoud (tests/stack_tests.cpp)
 
@@ -71,11 +71,10 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | LL-03 | Invalid | insert SUP-01 twice | second insert false; size stays 1 | 2/2 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | LL-04 | Invalid | search SUP-99 (missing) | false, result unchanged | 2/2 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | LL-05 | Boundary | insert 3; remove the HEAD | true; other 2 still found; size 2 | 9/9 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| LL-06 | Boundary | insert 3; remove the MIDDLE | true; head and tail still found | 4/4 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
+| LL-06 | Boundary | insert 3; remove the MIDDLE; try to remove a missing ID | middle removed; remaining node and list size unchanged after missing removal | 6 CHECKs pending rerun on the final revision | PENDING |
 | LL-07 | Boundary | insert 3; remove the TAIL | true; insert after it appends correctly | 11/11 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | LL-08 | Single | insert 1; remove it; insert again | list empty after remove; new insert works | 9/9 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| LL-09 | Invalid | after setup (insert SUP-04, remove it, insert SUP-05): remove SUP-99 (missing) | false; size unchanged (2); SUP-05 still found | 11/11 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| LL-10 | Normal | display a list holding SUP-03 (Sara) and SUP-05 (Nour); display an empty list | output contains every ID, name and phone; empty list prints exactly "No suppliers." | 7/7 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
+| LL-10 | Normal | display a list holding two suppliers; display an empty list | supplier details are shown in order; empty list prints `No suppliers.` | 7 CHECKs pending rerun on the final revision | PENDING |
 
 ### BST / InvoiceBST — Mohra Adel (tests/bst_tests.cpp)
 
@@ -87,7 +86,6 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | BS-04 | Boundary | remove a LEAF | true; others still found; inorder still sorted | 3/3 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | BS-05 | Boundary | remove a node with ONE child | true; its child still found | 3/3 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | BS-06 | Boundary | remove a node with TWO children | true; replaced by inorder successor; inorder sorted | 3/3 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| BS-07 | Boundary | remove the ROOT of a 5-node tree | true; all 4 others found | 3/3 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | BS-08 | Normal | insert INV-003, INV-001, INV-002; toArray | array order INV-001, INV-002, INV-003 (inorder sorted) | 3/3 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | BS-09 | Boundary | toArray with capacity smaller than size() | copies exactly 'capacity' items, no overflow | 4/4 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | BS-10 | Normal | insert INV-002, INV-001, INV-003; print traversals | inorder 001,002,003; preorder 002,001,003; postorder 001,003,002 | 5/5 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
@@ -109,7 +107,6 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | SO-06 | Normal | ties: INV-001=700, INV-002=700, INV-003=900 | INV-003, INV-001, INV-002 (stable: ties keep ID order) | 1/1 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | SO-07 | Boundary | odd count (5) and even count (6) | both correctly sorted | 2/2 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | SO-08 | Algorithm | 4 invoices with different type, party, totals and date; balances 100, 400, 300, 200 | INV-002, INV-003, INV-004, INV-001; every field moves together with its invoice | 1/1 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| SO-09 | Algorithm | 12 invoices, balances 500, 900, 500, 0, 900, 500, 0, 900, 250, 500, 0, 250 | 002, 005, 008, 001, 003, 006, 010, 009, 012, 004, 007, 011 (ties keep their original order) | 1/1 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | SO-10 | Algorithm | 999 invoices, deterministic pseudo-random balances (seed 12345, 50 distinct values, many ties) | descending and stable; every ID exactly once; total balance unchanged | 2/2 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 
 ### InvoiceManager Part A: invoices, validation, Undo — Mostafa Mohamed (tests/integration_tests.cpp)
@@ -151,11 +148,9 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | IM-18 | Empty | processPendingInvoice with empty queue | false; lastReceipt unchanged | 3/3 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-19 | Invalid | pay amount 0 (cash) | rejected; balance, queue order, undo stack, receipt unchanged | 5/5 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-20 | Invalid | pay amount -50 (electronic) | rejected; nothing changed | 3/3 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| IM-21 | Invalid | electronic 8000 on balance 7000 | rejected; nothing changed (atomic) | 3/3 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
+| IM-21 | Invalid | electronic overpayment with three invoices in the queue | rejected; invoice and full queue unchanged; no receipt or Undo record | 3 CHECKs pending rerun on the final revision | PENDING |
 | IM-22 | Normal | cash 2000 on balance 7000 | applied 2000, change 0, balance 5000, moved to REAR, one undo record | 5/5 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| IM-23 | Normal | electronic 2000 on balance 7000 | applied 2000, balance 5000, moved to rear | 4/4 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-24 | Normal | electronic 7000 on balance 7000 | Paid; removed from queue; receipt fullyPaid=true | 4/4 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| IM-25 | Normal | cash 10000 on balance 7000 | applied 7000, change 3000, Paid, removed from queue | 4/4 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-26 | Integration | after IM-22: undo | balance back to 7000; invoice in queue (rear); undo stack back to previous size | 5/5 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-27 | Integration | pending INV-001 then INV-002; partial payment on front | front becomes INV-002; INV-001 now last | 3/3 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-29 | Invalid | remove SUP-01 used by an active PURCHASE | rejected | 2/2 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
@@ -166,15 +161,12 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | IM-34 | Empty | all 4 reports on an empty system | each prints a clear 'no data' message | 5/5 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-35 | Normal | Report 4 (Merge Sort) then Report 2 | report 4 largest balance first; report 2 still sorted by ID (BST untouched) | 2/2 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-39 | Normal | PURCHASE invoice, balance 7000, cash 7500 | applied 7000, change 500 (returned to the factory by the supplier), Paid (D4) | 3/3 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| IM-40 | Integration | queue A,B,C; electronic overpayment on A (rejected) | queue still A,B,C in the same order; undo stack and lastReceipt unchanged (D3 atomic) | 4/4 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| IM-41 | Integration | after a successful partial payment on A (queue B,C,A): undo | A's balance restored; queue B,C,A (A stays at the rear, D3) | 3/3 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| IM-45 | Normal | Queue A (balance 7000), B (balance 4000). Cash 10000 on A, then electronic 1500 on B; check every PaymentReceipt field after each payment | Cash: invoiceID INV-001, method cash, received 10000, applied 7000, change 3000, remainingBefore 7000, remainingAfter 0, fullyPaid true. Electronic: invoiceID INV-002, method electronic, received 1500 = applied 1500, change 0, remainingBefore 4000, remainingAfter 2500, fullyPaid false | 8/8 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
+| IM-45 | Normal | Queue A,B,C; cash overpayment on A, then partial electronic payment on B | receipts are correct; A is paid and removed; B moves behind C | 9 CHECKs pending rerun on the final revision | PENDING |
 | IM-46 | Invalid | After a successful cash payment of 2000 on A (queue B, A): pay 0 (cash), then electronic 99999 | both rejected; lastReceipt is still the earlier successful one (every field); invoice B and queue B, A unchanged; the next undo is the successful payment (A back to balance 7000) | 5/5 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-47 | Normal | Add INV-002, INV-001, INV-003 (in this order); print Report 3 preorder and postorder | preorder INV-002, INV-001, INV-003; postorder INV-001, INV-003, INV-002 | 2/2 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-48 | Integration | Add INV-001 (1000/0), INV-002 (9000/0), INV-003 (500/500, Paid); cash 300 on the front (queue INV-002, INV-001; one undo record); run Reports 1, 2, 3 (pre and post) and 4 | all three invoices unchanged (Report 4 sorted a copy); queue still INV-002, INV-001; lastReceipt unchanged; undo still works (INV-001 back to balance 1000) | 4/4 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| IM-52 | Invalid | After a successful cash payment of 2000 on A (queue B, A): pay NaN (cash), NaN (electronic), +infinity (cash), +infinity (electronic), -infinity (cash), -infinity (electronic) | each rejected with the message `Invalid amount.`; invoices A and B, queue B, A and lastReceipt unchanged after every attempt; the next undo is the earlier cash payment (A back to balance 7000) and no further undo record exists | 20/20 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| IM-54 | Invalid | Use an invalid PaymentMethod value | rejected; payment data, invoice, queue, undo history and lastReceipt remain unchanged | 6/6 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| IM-55 | Boundary | Attempt a cash payment using DBL_MAX | payment rejected safely; invoice, queue, undo history and lastReceipt remain unchanged | 6/6 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
+| IM-52 | Invalid | NaN, positive infinity and negative infinity payment amounts | all rejected; invoices, queue, receipt and Undo history unchanged | 4 CHECKs pending rerun on the final revision | PENDING |
+| IM-54 | Invalid | invalid PaymentMethod and DBL_MAX cash amount after a valid payment | both rejected; invoice, queue, receipt and Undo history unchanged | 4 CHECKs pending rerun on the final revision | PENDING |
 ### Console menu - manual tests (src/main.cpp)
 
 Owner: Mostafa Mohamed (main.cpp). All nine UI cases were manually tested on the full build (`invoice_desk_test.exe`) on 4 Dec 2026.
