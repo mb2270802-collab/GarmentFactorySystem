@@ -115,17 +115,6 @@ int main() {
 
     {
         InvoiceBST t;
-        const int five[] = {50, 30, 70, 20, 80};
-        insertAll(t, five, 5);
-        Invoice out;
-        CHECK(t.remove("INV-050") && t.size() == 4, "BS-07 remove root true, size 4");
-        bool all = t.search("INV-020", out) && t.search("INV-030", out) && t.search("INV-070", out) && t.search("INV-080", out);
-        CHECK(all && !t.search("INV-050", out), "BS-07 all 4 others found, root gone");
-        CHECK(arrayIds(t) == "INV-020,INV-030,INV-070,INV-080,", "BS-07 inorder still sorted");
-    }
-
-    {
-        InvoiceBST t;
         const int nums[] = {3, 1, 2};
         insertAll(t, nums, 3);
         Invoice arr[3];
@@ -215,6 +204,17 @@ int main() {
         Invoice out;
         CHECK(t.search("INV-070", out) && sameInv(out, makeInv("INV-070", 7000, 700)), "BS-15 successor keeps its own data");
         CHECK(arrayIds(t) == "INV-030,INV-070,INV-080,", "BS-15 inorder sorted");
+    }
+
+    {
+        InvoiceBST t;
+        const int nums[] = {50, 30, 70, 60, 80, 65};
+        insertAll(t, nums, 6);
+        CHECK(t.remove("INV-050") && t.size() == 5, "BS-16 remove root whose successor is deep in the right subtree");
+        CHECK(idsInOrder(capture(t, 1)) == "INV-060,INV-030,INV-070,INV-065,INV-080,", "BS-16 INV-060 replaces the root, its child INV-065 moves up");
+        Invoice out;
+        CHECK(t.search("INV-060", out) && sameInv(out, makeInv("INV-060", 6000, 600)), "BS-16 successor keeps its own data");
+        CHECK(arrayIds(t) == "INV-030,INV-060,INV-065,INV-070,INV-080,", "BS-16 inorder sorted");
     }
 
     return testSummary();

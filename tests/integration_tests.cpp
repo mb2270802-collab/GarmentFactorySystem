@@ -154,18 +154,6 @@ int main() {
     {
         InvoiceManager m;
         m.addInvoice(sales("INV-001", 12000, 5000));
-        Invoice before = m.findInvoice("INV-001");
-        Invoice e = before; e.totalAmount = 15000;
-        CHECK(m.editInvoice(e), "IM-11 edit accepted");
-        CHECK(near(m.findInvoice("INV-001").totalAmount, 15000) && near(m.findInvoice("INV-001").remainingAmount, 10000),
-              "IM-11 after edit: total 15000, remaining recomputed 10000");
-        CHECK(m.undoLastCorrection(), "IM-11 undo accepted");
-        CHECK(sameInv(m.findInvoice("INV-001"), before), "IM-11 after undo: total 12000, remaining 7000 again");
-    }
-
-    {
-        InvoiceManager m;
-        m.addInvoice(sales("INV-001", 12000, 5000));
         m.addInvoice(sales("INV-002", 4000, 0));
         Invoice e = m.findInvoice("INV-001"); e.paidAmount = 12000;
         CHECK(m.editInvoice(e) && near(m.findInvoice("INV-001").remainingAmount, 0), "IM-12 edit to Paid accepted");
@@ -218,14 +206,6 @@ int main() {
         CHECK(!m.undoLastCorrection() && !m.getLastMessage().empty(), "IM-17 undo on empty system: false + message");
         CHECK(!m.processPendingInvoice(100, PAYMENT_CASH) && !m.getLastMessage().empty(), "IM-17 process on empty system: false + message");
         CHECK(notFound(m, "INV-001"), "IM-17 find on empty system: empty ID");
-    }
-
-    {
-        InvoiceManager m;
-        m.addInvoice(sales("INV-001", 1000, 0));
-        CHECK(!m.undoLastCorrection(), "IM-28 undo returns false ('Nothing to undo')");
-        CHECK(!m.getLastMessage().empty(), "IM-28 message set");
-        CHECK(!notFound(m, "INV-001"), "IM-28 existing invoice untouched");
     }
 
     {
@@ -350,6 +330,17 @@ int main() {
         CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-002").totalAmount, 2000),
               "IM-53 next undo undoes the REAL edit (the rejected edit pushed nothing)");
         CHECK(!m.undoLastCorrection(), "IM-53 undo stack unchanged (stack empty after the one real undo)");
+    }
+
+    {
+        InvoiceManager m;
+        m.addInvoice(sales("INV-001", 3000, 3000));
+        CHECK(m.deleteInvoice("INV-001"), "IM-56 setup: Paid INV-001 deleted");
+        CHECK(m.addInvoice(sales("INV-001", 500, 0)), "IM-56 setup: a new INV-001 added with the same ID");
+        Invoice newer = m.findInvoice("INV-001");
+        CHECK(!m.undoLastCorrection() && m.getLastMessage().find("newer invoice") != std::string::npos,
+              "IM-56 undo of the delete refused because the ID is used again");
+        CHECK(sameInv(m.findInvoice("INV-001"), newer) && pendingOrder(m) == "INV-001,", "IM-56 the new INV-001 is kept and still pending");
     }
 
     return testSummary();

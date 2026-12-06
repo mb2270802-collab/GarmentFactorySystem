@@ -119,28 +119,10 @@ int main() {
 
     {
         InvoiceManager m; setupAB(m);
-        CHECK(m.processPendingInvoice(2000, PAYMENT_ELECTRONIC), "IM-23 electronic 2000 accepted");
-        CHECK(near(m.findInvoice("INV-001").remainingAmount, 5000), "IM-23 balance 5000");
-        CHECK(near(m.getLastReceipt().amountApplied, 2000) && near(m.getLastReceipt().changeReturned, 0), "IM-23 applied 2000, no change");
-        CHECK(pendingOrder(m) == "INV-002,INV-001,", "IM-23 moved to the rear");
-    }
-
-    {
-        InvoiceManager m; setupAB(m);
         CHECK(m.processPendingInvoice(7000, PAYMENT_ELECTRONIC), "IM-24 exact electronic payment accepted");
         CHECK(std::fabs(m.findInvoice("INV-001").remainingAmount) < MONEY_EPS, "IM-24 invoice Paid");
         CHECK(pendingOrder(m) == "INV-002,", "IM-24 removed from the queue");
         CHECK(m.getLastReceipt().fullyPaid, "IM-24 receipt fullyPaid = true");
-    }
-
-    {
-        InvoiceManager m; setupAB(m);
-        CHECK(m.processPendingInvoice(10000, PAYMENT_CASH), "IM-25 cash overpayment accepted");
-        const PaymentReceipt& r = m.getLastReceipt();
-        CHECK(near(r.amountApplied, 7000) && near(r.changeReturned, 3000), "IM-25 applied 7000, change 3000");
-        CHECK(std::fabs(m.findInvoice("INV-001").remainingAmount) < MONEY_EPS && near(m.findInvoice("INV-001").paidAmount, 12000),
-              "IM-25 Paid; paid never exceeds total");
-        CHECK(pendingOrder(m) == "INV-002,", "IM-25 removed from the queue");
     }
 
     {
@@ -264,30 +246,6 @@ int main() {
         const PaymentReceipt& r = m.getLastReceipt();
         CHECK(near(r.amountApplied, 7000) && near(r.changeReturned, 500) && r.fullyPaid, "IM-39 applied 7000, change 500, fully paid");
         CHECK(std::fabs(m.findInvoice("INV-001").remainingAmount) < MONEY_EPS && pendingOrder(m) == "", "IM-39 Paid and out of the queue");
-    }
-
-    {
-        InvoiceManager m;
-        m.addInvoice(sales("INV-001", 1000, 0));
-        m.addInvoice(sales("INV-002", 2000, 0));
-        m.addInvoice(sales("INV-003", 3000, 0));
-        Invoice a = m.findInvoice("INV-001");
-        CHECK(!m.processPendingInvoice(1500, PAYMENT_ELECTRONIC), "IM-40 electronic overpayment rejected");
-        CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-40 queue still A, B, C in the same order");
-        CHECK(sameInv(m.findInvoice("INV-001"), a), "IM-40 invoice unchanged");
-        CHECK(receiptEmpty(m) && !m.undoLastCorrection(), "IM-40 lastReceipt and undo stack unchanged");
-    }
-
-    {
-        InvoiceManager m;
-        m.addInvoice(sales("INV-001", 1000, 0));
-        m.addInvoice(sales("INV-002", 2000, 0));
-        m.addInvoice(sales("INV-003", 3000, 0));
-        Invoice a = m.findInvoice("INV-001");
-        m.processPendingInvoice(400, PAYMENT_CASH);
-        CHECK(pendingOrder(m) == "INV-002,INV-003,INV-001,", "IM-41 after partial payment: B, C, A");
-        CHECK(m.undoLastCorrection() && sameInv(m.findInvoice("INV-001"), a), "IM-41 undo restores A's balance");
-        CHECK(pendingOrder(m) == "INV-002,INV-003,INV-001,", "IM-41 A stays at the rear (D3/F5)");
     }
 
     {

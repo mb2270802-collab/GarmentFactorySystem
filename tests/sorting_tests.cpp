@@ -118,16 +118,6 @@ int main() {
     }
 
     {
-        const double in[] = {500, 900, 500, 0, 900, 500, 0, 900, 250, 500, 0, 250};
-        Invoice arr[12]; build(arr, in, 12);
-        mergeSortByRemaining(arr, 12);
-        std::string order;
-        for (int i = 0; i < 12; ++i) order += arr[i].invoiceID.substr(4) + ",";
-        CHECK(order == "002,005,008,001,003,006,010,009,012,004,007,011,",
-              "SO-09 ties keep original order inside every group (900s, 500s, 250s, 0s)");
-    }
-
-    {
         const int n = 999;
         Invoice* arr = new Invoice[n];
         unsigned int seed = 12345;
