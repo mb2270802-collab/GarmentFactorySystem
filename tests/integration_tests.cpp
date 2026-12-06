@@ -205,9 +205,10 @@ int main() {
         CHECK(m.addInvoice(original) && m.deleteInvoice("INV-001"), "IM-15 second paid invoice added and deleted");
         CHECK(m.addInvoice(sales("INV-001", 500, 0)), "IM-15 a new invoice can reuse the deleted ID");
         Invoice newer = m.findInvoice("INV-001");
-        CHECK(!m.undoLastCorrection() && m.getLastMessage().find("newer invoice") != std::string::npos &&
-              sameInv(m.findInvoice("INV-001"), newer),
-              "IM-15 undo refuses the conflicting deletion and keeps the newer invoice");
+        CHECK(!m.undoLastCorrection() && m.getLastMessage().find("newer invoice") != std::string::npos,
+              "IM-15 undo refuses the conflicting deletion");
+        CHECK(sameInv(m.findInvoice("INV-001"), newer), "IM-15 the newer invoice remains unchanged");
+        CHECK(pendingOrder(m) == "INV-001,", "IM-15 the newer unpaid invoice remains in the queue");
     }
 
     {
