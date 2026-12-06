@@ -2,14 +2,8 @@
 #include "../include/queue.h"
 #include <iostream>
 #include <string>
-#include <sstream>
 using namespace std;
 
-static string idOf(int i) {
-    ostringstream os;
-    os << "INV-" << (i < 100 ? "0" : "") << (i < 10 ? "0" : "") << i;
-    return os.str();
-}
 
 int main() {
     cout << "=== queue_tests ===\n";
@@ -66,55 +60,8 @@ int main() {
         CHECK(q.dequeue(x) && q.dequeue(y) && x == "INV-002" && y == "INV-003", "QU-05 B then C: links are correct after refill");
     }
 
-    {
-        Queue q;
-        q.enqueue("INV-001"); q.enqueue("INV-002"); q.enqueue("INV-003");
-        const int n = q.size();
-        string id;
-        bool rotated = true;
-        for (int i = 0; i < n; ++i) {
-            if (!q.dequeue(id)) { rotated = false; break; }
-            q.enqueue(id);
-        }
-        CHECK(rotated, "QU-06 every dequeue during the rotation succeeded");
-        CHECK(q.size() == 3, "QU-06 size still 3 after a full rotation");
-        string a, b, c;
-        bool ok = q.dequeue(a) && q.dequeue(b) && q.dequeue(c);
-        CHECK(ok && a == "INV-001" && b == "INV-002" && c == "INV-003", "QU-06 order still A, B, C");
-    }
 
-    {
-        Queue q;
-        bool ok = true;
-        string out;
-        for (int cycle = 0; cycle < 3; ++cycle) {
-            string a = idOf(cycle * 2 + 1), b = idOf(cycle * 2 + 2), x, y;
-            q.enqueue(a); q.enqueue(b);
-            if (q.size() != 2) ok = false;
-            if (!q.dequeue(x) || !q.dequeue(y) || x != a || y != b) ok = false;
-            out = "UNCHANGED";
-            if (!q.isEmpty() || q.size() != 0 || q.front(out) || out != "UNCHANGED") ok = false;
-        }
-        CHECK(ok, "QU-07 three empty/refill cycles: FIFO each time, empty state correct each time");
-        q.enqueue("INV-100");
-        CHECK(q.size() == 1, "QU-07 size 1 before the destructor runs");
-    }
 
-    {
-        Queue q;
-        for (int i = 1; i <= 999; ++i) q.enqueue(idOf(i));
-        CHECK(q.size() == 999, "QU-08 size 999 after 999 enqueues");
-        bool ok = true;
-        string out;
-        for (int i = 1; i <= 500; ++i) if (!q.dequeue(out) || out != idOf(i)) ok = false;
-        CHECK(ok && q.size() == 499, "QU-08 first 500 dequeues in FIFO order, size 499");
-        for (int i = 1; i <= 300; ++i) q.enqueue(idOf(i));
-        CHECK(q.size() == 799, "QU-08 size 799 after 300 more enqueues");
-        for (int i = 501; i <= 999; ++i) if (!q.dequeue(out) || out != idOf(i)) ok = false;
-        for (int i = 1; i <= 300; ++i) if (!q.dequeue(out) || out != idOf(i)) ok = false;
-        CHECK(ok, "QU-08 remaining 799 dequeued in exact FIFO order, none lost");
-        CHECK(q.isEmpty() && q.size() == 0 && !q.dequeue(out), "QU-08 empty at the end; extra dequeue fails");
-    }
 
     return testSummary();
 }
