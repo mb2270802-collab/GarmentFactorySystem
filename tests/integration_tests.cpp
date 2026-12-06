@@ -355,13 +355,13 @@ int main() {
 
     {
         InvoiceManager m;
-        m.addInvoice(sales("INV-001", 3000, 3000));
-        CHECK(m.deleteInvoice("INV-001"), "IM-56 setup: Paid INV-001 deleted");
-        CHECK(m.addInvoice(sales("INV-001", 500, 0)), "IM-56 setup: a new INV-001 added with the same ID");
-        Invoice newer = m.findInvoice("INV-001");
-        CHECK(!m.undoLastCorrection() && m.getLastMessage().find("newer invoice") != std::string::npos,
-              "IM-56 undo of the delete refused because the ID is used again");
-        CHECK(sameInv(m.findInvoice("INV-001"), newer) && pendingOrder(m) == "INV-001,", "IM-56 the new INV-001 is kept and still pending");
+        Invoice original = sales("INV-001", 3000, 3000);
+        CHECK(m.addInvoice(original), "IM-56 setup: paid INV-001 added");
+        CHECK(m.deleteInvoice("INV-001"), "IM-56 paid INV-001 deleted");
+        CHECK(!m.addInvoice(sales("INV-001", 500, 0)) && m.getLastMessage().find("reserved") != std::string::npos,
+              "IM-56 the deleted ID cannot be reused while its deletion is undoable");
+        CHECK(m.undoLastCorrection() && sameInv(m.findInvoice("INV-001"), original),
+              "IM-56 undo still restores the original invoice");
     }
 
     return testSummary();

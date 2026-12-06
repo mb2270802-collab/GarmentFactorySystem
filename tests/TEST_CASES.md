@@ -144,7 +144,7 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | IM-50 | Integration | edit INV-001 total 1000 -> 2000 -> 3000 -> 4000; undo x4 | undos give 3000, 2000, 1000 (LIFO); 4th undo false | 5/5 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-51 | Integration | queue A,B,C; edit A (unpaid); undo | A restored in every field; queue B,C,A (undone unpaid invoice goes to the rear, F5) | 3/3 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
 | IM-53 | Invalid | queue A,B,C; one real edit of B (total 2000 -> 2500); edit B date -> 2025-02-29 (non-leap) | rejected; message mentions a valid Gregorian date; date 2026-11-20 and every other field unchanged; queue A,B,C unchanged; the rejected edit pushed no undo record (one undo restores 2000, then the stack is empty) | 7/7 CHECKs passed (final run, 5 Dec 2026: g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`) | PASS |
-| IM-56 | Integration | Delete Paid INV-001, add a new invoice with the same ID, then undo the delete | Undo is rejected because a newer invoice uses the ID; the new invoice and pending queue remain unchanged | Pending full-suite rerun on this combined revision | PENDING |
+| IM-56 | Integration | Delete Paid INV-001, try to add a new invoice with the same ID, then undo the delete | Reuse is rejected while the deletion is undoable; Undo restores the original invoice | Pending full-suite rerun on this combined revision | PENDING |
 
 ### InvoiceManager Part B: payments, receipts, suppliers, pending view, reports — Hala Mohamed (tests/manager_services_tests.cpp)
 

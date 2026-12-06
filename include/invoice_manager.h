@@ -43,6 +43,7 @@ private:
         bool top(int& depth, Invoice& snapshot) const;
         bool pop();
         void discardDeeperThan(int stackSize);
+        bool contains(const std::string& invoiceID) const;
         DeleteMarks(const DeleteMarks&) = delete;
         DeleteMarks& operator=(const DeleteMarks&) = delete;
 

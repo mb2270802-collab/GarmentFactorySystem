@@ -102,6 +102,20 @@ void InvoiceManager::DeleteMarks::discardDeeperThan(int stackSize) {
     }
 }
 
+bool InvoiceManager::DeleteMarks::contains(const string& invoiceID) const {
+    Node* current = head;
+
+    while (current != nullptr) {
+        if (current->snapshot.invoiceID == invoiceID) {
+            return true;
+        }
+
+        current = current->next;
+    }
+
+    return false;
+}
+
 InvoiceManager::InvoiceManager() : lastMessage(""), lastReceipt(PaymentReceipt()) {}
 
 bool InvoiceManager::addInvoice(const Invoice& inv) {
@@ -111,6 +125,11 @@ bool InvoiceManager::addInvoice(const Invoice& inv) {
     v.remainingAmount = roundMoney(v.totalAmount - v.paidAmount);
 
     if (!validate(v)) {
+        return false;
+    }
+
+    if (deleteMarks.contains(v.invoiceID)) {
+        lastMessage = "Invoice ID " + v.invoiceID + " is still reserved by the undo history.";
         return false;
     }
 
