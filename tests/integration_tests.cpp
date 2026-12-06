@@ -207,8 +207,8 @@ int main() {
         Invoice newer = m.findInvoice("INV-001");
         CHECK(!m.undoLastCorrection() && m.getLastMessage().find("newer invoice") != std::string::npos,
               "IM-15 undo refuses the conflicting deletion");
-        CHECK(sameInv(m.findInvoice("INV-001"), newer), "IM-15 the newer invoice remains unchanged");
-        CHECK(pendingOrder(m) == "INV-001,", "IM-15 the newer unpaid invoice remains in the queue");
+        CHECK(sameInv(m.findInvoice("INV-001"), newer) && pendingOrder(m) == "INV-001,",
+              "IM-15 the newer invoice and its pending queue entry remain unchanged");
     }
 
     {

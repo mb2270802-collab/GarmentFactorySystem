@@ -226,9 +226,8 @@ int main() {
               "BS-15 deep successor removal keeps inorder sorted");
         CHECK(deep.search("INV-060", out) && sameInv(out, makeInv("INV-060", 6000, 600)),
               "BS-15 deep successor keeps its invoice data");
-        CHECK(deep.search("INV-070", out), "BS-15 deep successor's right child remains in the tree");
-        CHECK(sameInv(out, makeInv("INV-070", 7000, 700)),
-              "BS-15 deep successor's right child keeps its invoice data");
+        CHECK(deep.search("INV-070", out) && sameInv(out, makeInv("INV-070", 7000, 700)),
+              "BS-15 deep successor's right child remains with its invoice data");
     }
 
     return testSummary();
