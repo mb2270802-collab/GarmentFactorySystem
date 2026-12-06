@@ -29,6 +29,11 @@ bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) 
         return false;
     }
 
+    if (amount > MAX_AMOUNT) {
+        lastMessage = "Payment amount cannot exceed " + moneyText(MAX_AMOUNT) + " EGP.";
+        return false;
+    }
+
     if (method != PAYMENT_CASH && method != PAYMENT_ELECTRONIC) {
         lastMessage = "Invalid payment method.";
         return false;
@@ -47,11 +52,6 @@ bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) 
     }
 
     amount = roundMoney(amount);
-
-    if (!std::isfinite(amount)) {
-        lastMessage = "Invalid amount.";
-        return false;
-    }
 
     if (amount < MONEY_EPS) {
         lastMessage = "Payment amount must be greater than zero.";
@@ -78,20 +78,8 @@ bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) 
     newInv.remainingAmount = roundMoney(oldInv.totalAmount - newInv.paidAmount);
 
     undoStack.push(oldInv);
-
-    Invoice scratch;
-    if (!invoices.remove(frontID)) {
-        undoStack.pop(scratch);
-        lastMessage = "Payment failed: could not update the invoice.";
-        return false;
-    }
-
-    if (!invoices.insert(newInv)) {
-        invoices.insert(oldInv);
-        undoStack.pop(scratch);
-        lastMessage = "Payment failed: could not update the invoice.";
-        return false;
-    }
+    invoices.remove(frontID);
+    invoices.insert(newInv);
 
     string removed;
     pending.dequeue(removed);
@@ -171,16 +159,12 @@ bool InvoiceManager::removeSupplier(const string& supplierID) {
         }
     }
 
-    if (undoHistoryUsesSupplier(supplierID)) {
+    if (undoHistoryUses("", supplierID)) {
         lastMessage = "Cannot remove: the undo history uses this supplier.";
         return false;
     }
 
-    if (!suppliers.remove(supplierID)) {
-        lastMessage = "Supplier not found.";
-        return false;
-    }
-
+    suppliers.remove(supplierID);
     lastMessage = "Supplier removed.";
     return true;
 }
@@ -357,13 +341,14 @@ void InvoiceManager::showAlgorithmReport() const {
     delete[] arr;
 }
 
-bool InvoiceManager::undoHistoryUsesSupplier(const string& supplierID) {
+bool InvoiceManager::undoHistoryUses(const string& invoiceID, const string& supplierID) {
     Stack temp;
     bool found = false;
     Invoice snap;
 
     while (undoStack.pop(snap)) {
-        if (snap.type == TYPE_PURCHASE && snap.partyID == supplierID) {
+        if (snap.invoiceID == invoiceID ||
+            (snap.type == TYPE_PURCHASE && snap.partyID == supplierID)) {
             found = true;
         }
 

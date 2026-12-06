@@ -360,7 +360,7 @@ int main() {
         CHECK(!m.processPendingInvoice(1000, invalidMethod) &&
               m.getLastMessage() == "Invalid payment method.", "IM-54 invalid payment method rejected");
         CHECK(!m.processPendingInvoice(huge, PAYMENT_CASH) &&
-              m.getLastMessage() == "Invalid amount.", "IM-54 DBL_MAX amount rejected");
+              m.getLastMessage().find("cannot exceed 1000000000.00") != std::string::npos, "IM-54 DBL_MAX amount rejected");
         CHECK(unchangedSince(m, a, b, q, r), "IM-54 invoices, queue and receipt unchanged");
         CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").remainingAmount, 7000) &&
               !m.undoLastCorrection(), "IM-54 rejected inputs add no Undo records");

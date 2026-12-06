@@ -55,6 +55,8 @@ int main() {
         CHECK(!m.addInvoice(sales("INV-001", -100, 0)), "IM-01 negative total rejected");
         CHECK(notFound(m, "INV-001"), "IM-01 nothing stored");
         CHECK(!m.getLastMessage().empty(), "IM-01 message explains the rejection");
+        CHECK(!m.addInvoice(sales("INV-002", 1000000000.01, 0)) && m.addInvoice(sales("INV-003", 1000000000, 0)),
+              "IM-01 total above 1000000000.00 rejected, exactly 1000000000.00 accepted");
     }
 
     {
@@ -213,14 +215,17 @@ int main() {
         CHECK(sameInv(m.findInvoice("INV-002"), before), "IM-15 INV-002 restored with all the same values");
         CHECK(pendingOrder(m) == "", "IM-15 restored Paid invoice stays out of the queue [needs Part B]");
 
+        m.addInvoice(sales("INV-003", 1000, 0));
+        m.editInvoice(sales("INV-003", 1500, 0));
         Invoice original = sales("INV-001", 3000, 3000);
         CHECK(m.addInvoice(original) && m.deleteInvoice("INV-001"), "IM-15 second paid invoice added and deleted");
-        CHECK(m.addInvoice(sales("INV-001", 500, 0)), "IM-15 a new invoice can reuse the deleted ID");
-        Invoice newer = m.findInvoice("INV-001");
-        CHECK(!m.undoLastCorrection() && m.getLastMessage().find("newer invoice") != std::string::npos,
-              "IM-15 undo refuses the conflicting deletion");
-        CHECK(sameInv(m.findInvoice("INV-001"), newer) && pendingOrder(m) == "INV-001,",
-              "IM-15 the newer invoice and its pending queue entry remain unchanged");
+        CHECK(!m.addInvoice(sales("INV-001", 500, 0)) && notFound(m, "INV-001") &&
+              m.getLastMessage().find("restored with Undo") != std::string::npos,
+              "IM-15 the deleted ID cannot be reused while its deletion can be undone");
+        CHECK(m.undoLastCorrection() && sameInv(m.findInvoice("INV-001"), original),
+              "IM-15 undo restores the deleted invoice");
+        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-003").totalAmount, 1000) && pendingOrder(m) == "INV-003,",
+              "IM-15 the older edit can still be undone after that");
     }
 
     {

@@ -13,6 +13,7 @@ const std::string INVOICE_ID_PREFIX = "INV-";
 const int INVOICE_ID_DIGITS = 3;
 
 const double MONEY_EPS = 0.005;
+const double MAX_AMOUNT = 1000000000.0;
 
 struct Invoice {
     std::string invoiceID;

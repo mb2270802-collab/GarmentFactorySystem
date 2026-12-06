@@ -35,30 +35,9 @@ public:
     void showAlgorithmReport() const;
 
 private:
-    struct DeleteMarks {
-    public:
-        DeleteMarks();
-        ~DeleteMarks();
-        void push(int depth, const Invoice& snapshot);
-        bool top(int& depth, Invoice& snapshot) const;
-        bool pop();
-        void discardDeeperThan(int stackSize);
-        DeleteMarks(const DeleteMarks&) = delete;
-        DeleteMarks& operator=(const DeleteMarks&) = delete;
-
-    private:
-        struct Node {
-            int depth;
-            Invoice snapshot;
-            Node* next;
-        };
-        Node* head;
-    };
-
     InvoiceBST invoices;
     Queue pending;
     Stack undoStack;
-    DeleteMarks deleteMarks;
     SupplierList suppliers;
     std::string lastMessage;
     PaymentReceipt lastReceipt;
@@ -70,7 +49,7 @@ private:
     bool isPending(const std::string& invoiceID);
     void removeFromPending(const std::string& invoiceID);
     void syncPending(const Invoice& inv);
-    bool undoHistoryUsesSupplier(const std::string& supplierID);
+    bool undoHistoryUses(const std::string& invoiceID, const std::string& supplierID);
 };
 
 #endif
