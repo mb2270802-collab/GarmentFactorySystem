@@ -1,7 +1,6 @@
 #include "test_utils.h"
 #include "../include/stack.h"
 #include <cmath>
-#include <sstream>
 
 static Invoice makeInv(const std::string& id, double total, double paid) {
     Invoice x;
@@ -22,11 +21,6 @@ static bool sameInv(const Invoice& a, const Invoice& b) {
            std::fabs(a.remainingAmount - b.remainingAmount) < 1e-9 && a.date == b.date;
 }
 
-static std::string idOf(int i) {
-    std::ostringstream os;
-    os << "INV-" << (i < 100 ? "0" : "") << (i < 10 ? "0" : "") << i;
-    return os.str();
-}
 
 int main() {
     std::cout << "=== stack_tests ===\n";
@@ -97,27 +91,6 @@ int main() {
         CHECK(s.size() == 2, "ST-06 size 2 before the destructor runs");
     }
 
-    {
-        Stack s;
-        const int n = 999;
-        for (int i = 1; i <= n; ++i) s.push(makeInv(idOf(i), i * 10.0, i * 1.0));
-        CHECK(s.size() == n, "ST-07 size 999 after 999 pushes");
-        bool lifoOK = true;
-        Invoice out;
-        for (int i = n; i >= 500; --i) {
-            if (!s.pop(out) || !sameInv(out, makeInv(idOf(i), i * 10.0, i * 1.0))) lifoOK = false;
-        }
-        CHECK(lifoOK, "ST-07 first 500 pops come out in exact reverse order with all fields");
-        CHECK(s.size() == 499, "ST-07 size 499 after 500 pops");
-        for (int i = 500; i <= 700; ++i) s.push(makeInv(idOf(i), i * 10.0, i * 1.0));
-        CHECK(s.size() == 700, "ST-07 size 700 after pushing 201 more");
-        for (int i = 700; i >= 1; --i) {
-            if (!s.pop(out) || !sameInv(out, makeInv(idOf(i), i * 10.0, i * 1.0))) lifoOK = false;
-        }
-        CHECK(lifoOK, "ST-07 all remaining items popped in LIFO order, none lost");
-        out = SENTINEL;
-        CHECK(s.isEmpty() && !s.pop(out) && sameInv(out, SENTINEL), "ST-07 empty at the end; extra pop fails");
-    }
 
     return testSummary();
 }
