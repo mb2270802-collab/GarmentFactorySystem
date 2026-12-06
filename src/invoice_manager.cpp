@@ -122,14 +122,8 @@ bool InvoiceManager::addInvoice(const Invoice& inv) {
         return false;
     }
 
-    Invoice existing;
-    if (invoices.search(v.invoiceID, existing)) {
-        lastMessage = "Invoice ID " + v.invoiceID + " already exists.";
-        return false;
-    }
-
     if (!invoices.insert(v)) {
-        lastMessage = "Could not store invoice " + v.invoiceID + ".";
+        lastMessage = "Invoice ID " + v.invoiceID + " already exists.";
         return false;
     }
 
@@ -302,7 +296,10 @@ bool InvoiceManager::undoLastCorrection() {
     }
 
     removeFromPending(snap.invoiceID);
-    syncPending(snap);
+
+    if (!isPaid(snap)) {
+        pending.enqueue(snap.invoiceID);
+    }
 
     lastMessage = "Undo: invoice " + snap.invoiceID + " restored (remaining "
                 + moneyText(snap.remainingAmount) + " EGP).";
