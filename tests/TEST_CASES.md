@@ -1,7 +1,7 @@
 # Test Cases (official testing table: input, expected, actual, outcome)
 
 Every case has an ID that also appears in the CHECK names of its test file.
-The results below are from the final run on 7 Dec 2026 (g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`): 100 automated test cases, 381 CHECKs (updated inventory; rerun required before claiming pass). The manual UI cases at the end are not part of this total.
+The results below are from the final run on 7 Dec 2026 (g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`): 100 automated test cases, 380 CHECKs. The previous 96-case / 364-CHECK run passed; the 4 restored cases (16 CHECKs) are pending a fresh full rerun.. The manual UI cases at the end are not part of this total.
 Categories follow the official guide, section 09: Normal, Empty, Boundary & single item, Invalid data, Integration, Algorithm.
 
 **H3 (report formatting):** every monetary value displayed in a report has exactly two decimal places (e.g. 100.00, 25.50, 12.35). It is checked by IM-33.
@@ -64,6 +64,8 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 
 ### Singly Linked List / SupplierList — Dmianah Amgad (tests/linkedlist_tests.cpp)
 
+Suite total: 10 cases, 48 CHECKs.
+
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
 | LL-01 | Empty | search / remove on a new list; size; isEmpty | search false, remove false, size 0, isEmpty true | 4/4 CHECKs passed | PASS |
@@ -74,7 +76,7 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | LL-06 | Boundary | remove the MIDDLE; try to remove a missing ID | middle removed; remaining node and size unchanged | 6/6 CHECKs passed | PASS |
 | LL-07 | Boundary | remove the TAIL; insert another supplier | tail updated; new supplier appended in order | 7/7 CHECKs passed | PASS |
 | LL-08 | Single | insert 1; remove it; insert again | list empty after remove; new insert works | 9/9 CHECKs passed | PASS |
-| LL-09 | Boundary | insert SUP-04; remove it; insert SUP-05 | insertion after removing a non-tail node works; size and search remain correct | 8/8 CHECKs (restored; rerun required) | PENDING |
+| LL-09 | Boundary | insert SUP-04; remove it; insert SUP-05 | insertion after removing a non-tail node works; size and search remain correct | 7/7 CHECKs (restored; rerun required) | PENDING |
 | LL-10 | Normal | display a populated and an empty list | supplier details shown; empty list message correct | 2/2 CHECKs passed | PASS |
 
 ### BST / InvoiceBST — Mohra Adel (tests/bst_tests.cpp)
@@ -97,6 +99,8 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | BS-15 | Boundary | remove a two-child node with an immediate successor, and a root with a deep successor that has a right child | both removals preserve the expected tree shape, sorted inorder, successor data and right-child data | 9/9 CHECKs passed | PASS |
 
 ### Merge Sort, Algorithm category — Wadaa Mahmoud (tests/sorting_tests.cpp)
+
+Suite total: 10 cases, 14 CHECKs.
 
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
@@ -145,6 +149,8 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 
 ### InvoiceManager Part B: payments, receipts, suppliers, pending view, reports — Hala Mohamed (tests/manager_services_tests.cpp)
 
+Suite total: 24 cases, 101 CHECKs.
+
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
 | IM-18 | Empty | processPendingInvoice with empty queue | false; lastReceipt unchanged | 3/3 CHECKs passed | PASS |
@@ -153,8 +159,8 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | IM-21 | Invalid | electronic overpayment with three invoices in the queue | rejected; invoice and full queue unchanged; no receipt or Undo record | 3/3 CHECKs passed | PASS |
 | IM-22 | Normal | cash 2000 on balance 7000 | applied 2000, change 0, balance 5000, moved to REAR, one undo record | 5/5 CHECKs passed | PASS |
 | IM-23 | Normal | electronic partial payment of 2000 on balance 7000 | balance 5000; receipt applied 2000 with no change; invoice moves to rear | 4/4 CHECKs (restored; rerun required) | PENDING |
-| IM-25 | Normal | cash payment of 10000 on balance 7000 | 7000 applied, 3000 change, invoice fully paid and removed from queue | 4/4 CHECKs (restored; rerun required) | PENDING |
 | IM-24 | Normal | electronic 7000 on balance 7000 | Paid; removed from queue; receipt fullyPaid=true | 4/4 CHECKs passed | PASS |
+| IM-25 | Normal | cash payment of 10000 on balance 7000 | 7000 applied, 3000 change, invoice fully paid and removed from queue | 4/4 CHECKs (restored; rerun required) | PENDING |
 | IM-26 | Integration | partially pay A in queue A,B,C; then Undo | invoice restored; A remains at the rear; receipt unchanged; no extra Undo record | 5/5 CHECKs passed | PASS |
 | IM-27 | Integration | pending INV-001 then INV-002; partial payment on front | front becomes INV-002; INV-001 now last | 3/3 CHECKs passed | PASS |
 | IM-29 | Invalid | remove SUP-01 used by an active PURCHASE | rejected | 2/2 CHECKs passed | PASS |
