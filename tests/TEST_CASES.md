@@ -1,7 +1,7 @@
 # Test Cases (official testing table: input, expected, actual, outcome)
 
 Every case has an ID that also appears in the CHECK names of its test file.
-The results below are from the final run on 7 Dec 2026 (g++ 13.3.0, `-std=c++11 -Wall -Wextra -pedantic -Werror`): 100 automated test cases, 380 CHECKs. The previous 96-case / 364-CHECK run passed; the 4 restored cases (16 CHECKs) are pending a fresh full rerun.. The manual UI cases at the end are not part of this total.
+The inventory below contains 100 automated test cases and 382 CHECKs. A complete build and test run on the current branch head has not yet been verified. The earlier 96-case / 364-CHECK run was reported as passing before the restored tests and latest code changes. Cases marked PENDING still require a fresh run. The manual UI cases at the end are not part of this total.
 Categories follow the official guide, section 09: Normal, Empty, Boundary & single item, Invalid data, Integration, Algorithm.
 
 **H3 (report formatting):** every monetary value displayed in a report has exactly two decimal places (e.g. 100.00, 25.50, 12.35). It is checked by IM-33.
@@ -26,7 +26,7 @@ program prints one line per CHECK and ends with `N passed, 0 failed.` when every
 
 ## Ownership of the IM cases
 
-Every IM case belongs to exactly **one** file (49 in total):
+Every IM case belongs to exactly **one** file (51 in total):
 
 | File | Owner | IM cases |
 |---|---|---|
@@ -64,7 +64,7 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 
 ### Singly Linked List / SupplierList — Dmianah Amgad (tests/linkedlist_tests.cpp)
 
-Suite total: 10 cases, 48 CHECKs.
+Suite total: 10 cases, 50 CHECKs.
 
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
@@ -76,7 +76,7 @@ Suite total: 10 cases, 48 CHECKs.
 | LL-06 | Boundary | remove the MIDDLE; try to remove a missing ID | middle removed; remaining node and size unchanged | 6/6 CHECKs passed | PASS |
 | LL-07 | Boundary | remove the TAIL; insert another supplier | tail updated; new supplier appended in order | 7/7 CHECKs passed | PASS |
 | LL-08 | Single | insert 1; remove it; insert again | list empty after remove; new insert works | 9/9 CHECKs passed | PASS |
-| LL-09 | Boundary | insert SUP-04; remove it; insert SUP-05 | insertion after removing a non-tail node works; size and search remain correct | 7/7 CHECKs (restored; rerun required) | PENDING |
+| LL-09 | Boundary | insert SUP-04; remove it; insert SUP-05 | remove a middle node; insert another supplier; remaining nodes, size and search stay correct | 9/9 CHECKs (rerun required) | PENDING |
 | LL-10 | Normal | display a populated and an empty list | supplier details shown; empty list message correct | 2/2 CHECKs passed | PASS |
 
 ### BST / InvoiceBST — Mohra Adel (tests/bst_tests.cpp)
