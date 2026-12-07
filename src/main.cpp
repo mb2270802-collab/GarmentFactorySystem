@@ -85,14 +85,17 @@ static double readAmount(const string& prompt) {
 
 static int readChoice(const string& prompt, int minV, int maxV) {
     while (true) {
-        double v;
+        string input = readLine(prompt);
+        stringstream ss(input);
+        int choice;
+        char extra;
 
-        if (parseDouble(readLine(prompt), v) &&
-            v >= minV && v <= maxV && v == static_cast<int>(v)) {
-            return static_cast<int>(v);
+        if ((ss >> choice) && !(ss >> extra) &&
+            choice >= minV && choice <= maxV) {
+            return choice;
         }
 
-        cout << "  Choose a number from " << minV << " to " << maxV << ".\n";
+        cout << "  Choose a whole number from " << minV << " to " << maxV << ".\n";
     }
 }
 
