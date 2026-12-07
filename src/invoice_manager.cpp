@@ -120,7 +120,8 @@ bool InvoiceManager::editInvoice(const Invoice& updated) {
         return false;
     }
 
-    undoStack.push(old);
+    const int oldPendingPosition = pendingPosition(old.invoiceID);
+    undoStack.pushWithPosition(old, oldPendingPosition);
     invoices.remove(v.invoiceID);
     invoices.insert(v);
     syncPending(v);
@@ -145,7 +146,7 @@ bool InvoiceManager::deleteInvoice(const string& invoiceID) {
         return false;
     }
 
-    undoStack.push(old);
+    undoStack.pushWithPosition(old, -1);
     invoices.remove(invoiceID);
     removeFromPending(invoiceID);
 
@@ -155,20 +156,25 @@ bool InvoiceManager::deleteInvoice(const string& invoiceID) {
 
 bool InvoiceManager::undoLastCorrection() {
     Invoice snap;
+    int oldPendingPosition = -1;
 
-    if (!undoStack.peek(snap)) {
+    if (!undoStack.peekWithPosition(snap, oldPendingPosition)) {
         lastMessage = "Nothing to undo.";
         return false;
     }
 
     invoices.remove(snap.invoiceID);
     invoices.insert(snap);
-    undoStack.pop(snap);
+    undoStack.popWithPosition(snap, oldPendingPosition);
 
     removeFromPending(snap.invoiceID);
 
     if (!isPaid(snap)) {
-        pending.enqueue(snap.invoiceID);
+        if (oldPendingPosition >= 0) {
+            pending.enqueueAt(snap.invoiceID, oldPendingPosition);
+        } else {
+            pending.enqueue(snap.invoiceID);
+        }
     }
 
     lastMessage = "Undo: invoice " + snap.invoiceID + " restored (remaining "
@@ -304,6 +310,24 @@ bool InvoiceManager::isPending(const string& invoiceID) {
     }
 
     return found;
+}
+
+int InvoiceManager::pendingPosition(const string& invoiceID) {
+    int position = -1;
+    int n = pending.size();
+
+    for (int i = 0; i < n; i++) {
+        string id;
+        pending.dequeue(id);
+
+        if (id == invoiceID && position == -1) {
+            position = i;
+        }
+
+        pending.enqueue(id);
+    }
+
+    return position;
 }
 
 void InvoiceManager::removeFromPending(const string& invoiceID) {

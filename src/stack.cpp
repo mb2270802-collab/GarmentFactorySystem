@@ -11,17 +11,27 @@ Stack::~Stack() {
 }
 
 void Stack::push(const Invoice& inv) {
-    topNode = new Node{inv, topNode};
+    pushWithPosition(inv, -1);
+}
+
+void Stack::pushWithPosition(const Invoice& inv, int pendingPosition) {
+    topNode = new Node{inv, pendingPosition, topNode};
     ++count;
 }
 
 bool Stack::pop(Invoice& out) {
+    int pendingPosition;
+    return popWithPosition(out, pendingPosition);
+}
+
+bool Stack::popWithPosition(Invoice& out, int& pendingPosition) {
     if (topNode == nullptr) {
         return false;
     }
 
     Node* top = topNode;
     out = top->data;
+    pendingPosition = top->pendingPosition;
     topNode = top->next;
     delete top;
     --count;
@@ -29,11 +39,17 @@ bool Stack::pop(Invoice& out) {
 }
 
 bool Stack::peek(Invoice& out) const {
+    int pendingPosition;
+    return peekWithPosition(out, pendingPosition);
+}
+
+bool Stack::peekWithPosition(Invoice& out, int& pendingPosition) const {
     if (topNode == nullptr) {
         return false;
     }
 
     out = topNode->data;
+    pendingPosition = topNode->pendingPosition;
     return true;
 }
 

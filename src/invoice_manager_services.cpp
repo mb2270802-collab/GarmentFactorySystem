@@ -77,7 +77,7 @@ bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) 
     newInv.paidAmount = roundMoney(oldInv.paidAmount + applied);
     newInv.remainingAmount = roundMoney(oldInv.totalAmount - newInv.paidAmount);
 
-    undoStack.push(oldInv);
+    undoStack.pushWithPosition(oldInv, -1);
     invoices.remove(frontID);
     invoices.insert(newInv);
 
@@ -345,18 +345,19 @@ bool InvoiceManager::undoHistoryUses(const string& invoiceID, const string& supp
     Stack temp;
     bool found = false;
     Invoice snap;
+    int position = -1;
 
-    while (undoStack.pop(snap)) {
+    while (undoStack.popWithPosition(snap, position)) {
         if (snap.invoiceID == invoiceID ||
             (snap.type == TYPE_PURCHASE && snap.partyID == supplierID)) {
             found = true;
         }
 
-        temp.push(snap);
+        temp.pushWithPosition(snap, position);
     }
 
-    while (temp.pop(snap)) {
-        undoStack.push(snap);
+    while (temp.popWithPosition(snap, position)) {
+        undoStack.pushWithPosition(snap, position);
     }
 
     return found;

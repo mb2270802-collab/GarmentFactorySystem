@@ -47,6 +47,7 @@ private:
     double roundMoney(double value) const;
     bool isPaid(const Invoice& inv) const;
     bool isPending(const std::string& invoiceID);
+    int pendingPosition(const std::string& invoiceID);
     void removeFromPending(const std::string& invoiceID);
     void syncPending(const Invoice& inv);
     bool undoHistoryUses(const std::string& invoiceID, const std::string& supplierID);

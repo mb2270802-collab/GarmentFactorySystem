@@ -179,13 +179,14 @@ int main() {
 
     {
         InvoiceManager m;
-        m.addInvoice(sales("INV-001", 12000, 5000));
+        m.addInvoice(sales("INV-001", 7000, 0));
         m.addInvoice(sales("INV-002", 4000, 0));
-        Invoice e = m.findInvoice("INV-001"); e.paidAmount = 12000;
-        CHECK(m.editInvoice(e) && near(m.findInvoice("INV-001").remainingAmount, 0), "IM-12 edit to Paid accepted");
-        CHECK(pendingOrder(m) == "INV-002,", "IM-12 Paid invoice left the queue");
-        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").remainingAmount, 7000), "IM-12 undo: unpaid again");
-        CHECK(pendingOrder(m) == "INV-002,INV-001,", "IM-12 undo: back in the queue at the REAR");
+        m.addInvoice(sales("INV-003", 3000, 0));
+        Invoice e = m.findInvoice("INV-002"); e.paidAmount = 4000;
+        CHECK(m.editInvoice(e) && near(m.findInvoice("INV-002").remainingAmount, 0), "IM-12 edit to Paid accepted");
+        CHECK(pendingOrder(m) == "INV-001,INV-003,", "IM-12 Paid middle invoice left the queue");
+        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-002").remainingAmount, 4000), "IM-12 undo: unpaid again");
+        CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-12 undo restores the original queue position");
     }
 
     {
@@ -279,13 +280,14 @@ int main() {
 
     {
         InvoiceManager m;
-        m.addInvoice(sales("INV-001", 12000, 12000));
-        m.addInvoice(sales("INV-002", 4000, 0));
-        Invoice e = m.findInvoice("INV-001"); e.paidAmount = 10000;
-        CHECK(m.editInvoice(e) && near(m.findInvoice("INV-001").remainingAmount, 2000), "IM-38 unpaid again (remaining 2000)");
-        CHECK(pendingOrder(m) == "INV-002,INV-001,", "IM-38 enters the queue at the REAR");
-        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").remainingAmount, 0), "IM-38 undo makes it Paid again");
-        CHECK(pendingOrder(m) == "INV-002,", "IM-38 undo removes it from the queue");
+        m.addInvoice(sales("INV-001", 1000, 0));
+        m.addInvoice(sales("INV-002", 4000, 4000));
+        m.addInvoice(sales("INV-003", 3000, 0));
+        Invoice e = m.findInvoice("INV-002"); e.paidAmount = 2000;
+        CHECK(m.editInvoice(e) && near(m.findInvoice("INV-002").remainingAmount, 2000), "IM-38 paid invoice corrected to unpaid");
+        CHECK(pendingOrder(m) == "INV-001,INV-003,INV-002,", "IM-38 newly unpaid invoice enters the queue at the rear");
+        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-002").remainingAmount, 0), "IM-38 undo makes it Paid again");
+        CHECK(pendingOrder(m) == "INV-001,INV-003,", "IM-38 undo leaves no duplicate or paid queue entry");
     }
 
     {
@@ -335,16 +337,19 @@ int main() {
 
     {
         InvoiceManager m;
-        m.addInvoice(sales("INV-001", 1000, 0));
-        Invoice e = m.findInvoice("INV-001");
+        m.addInvoice(sales("INV-001", 500, 0));
+        m.addInvoice(sales("INV-002", 1000, 0));
+        m.addInvoice(sales("INV-003", 1500, 0));
+        Invoice e = m.findInvoice("INV-002");
         e.totalAmount = 2000; m.editInvoice(e);
-        e = m.findInvoice("INV-001"); e.totalAmount = 3000; m.editInvoice(e);
-        e = m.findInvoice("INV-001"); e.totalAmount = 4000; m.editInvoice(e);
-        CHECK(near(m.findInvoice("INV-001").totalAmount, 4000), "IM-50 three edits applied (total 4000)");
-        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").totalAmount, 3000), "IM-50 undo 1 -> 3000");
-        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").totalAmount, 2000), "IM-50 undo 2 -> 2000");
-        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").totalAmount, 1000), "IM-50 undo 3 -> 1000");
-        CHECK(!m.undoLastCorrection() && near(m.findInvoice("INV-001").totalAmount, 1000), "IM-50 undo 4 -> nothing to undo");
+        e = m.findInvoice("INV-002"); e.totalAmount = 3000; m.editInvoice(e);
+        e = m.findInvoice("INV-002"); e.totalAmount = 4000; m.editInvoice(e);
+        CHECK(near(m.findInvoice("INV-002").totalAmount, 4000) && pendingOrder(m) == "INV-001,INV-002,INV-003,",
+              "IM-50 three edits applied while middle invoice keeps its position");
+        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-002").totalAmount, 3000) && pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-50 undo 1 -> 3000, queue restored");
+        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-002").totalAmount, 2000) && pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-50 undo 2 -> 2000, queue restored");
+        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-002").totalAmount, 1000) && pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-50 undo 3 -> 1000, queue restored");
+        CHECK(!m.undoLastCorrection() && near(m.findInvoice("INV-002").totalAmount, 1000), "IM-50 undo 4 -> nothing to undo");
     }
 
     {
@@ -352,12 +357,12 @@ int main() {
         m.addInvoice(sales("INV-001", 1000, 0));
         m.addInvoice(sales("INV-002", 2000, 0));
         m.addInvoice(sales("INV-003", 3000, 0));
-        Invoice before = m.findInvoice("INV-001");
-        Invoice e = before; e.totalAmount = 1500;
+        Invoice before = m.findInvoice("INV-002");
+        Invoice e = before; e.totalAmount = 2500;
         m.editInvoice(e);
-        CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-51 edit keeps INV-001 at the front");
-        CHECK(m.undoLastCorrection() && sameInv(m.findInvoice("INV-001"), before), "IM-51 undo restores every field");
-        CHECK(pendingOrder(m) == "INV-002,INV-003,INV-001,", "IM-51 undone unpaid invoice goes to the REAR (approved F5)");
+        CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-51 editing the middle unpaid invoice keeps its position");
+        CHECK(m.undoLastCorrection() && sameInv(m.findInvoice("INV-002"), before), "IM-51 undo restores every field");
+        CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-51 undo restores the complete original queue order");
     }
 
     {
