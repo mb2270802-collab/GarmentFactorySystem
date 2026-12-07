@@ -30,14 +30,14 @@ Every IM case belongs to exactly **one** file (49 in total):
 
 | File | Owner | IM cases |
 |---|---|---|
-| `tests/integration_tests.cpp` | Mostafa Mohamed (Part A) | IM-01â€¦IM-17, IM-28, IM-36, IM-37, IM-38, IM-42â€¦IM-43, IM-49â€¦IM-51, IM-53 (27 cases) |
-| `tests/manager_services_tests.cpp` | Hala Mohamed (Part B) | IM-18â€¦IM-22, IM-24, IM-26â€¦IM-27, IM-29â€¦IM-35, IM-39, IM-45â€¦IM-48, IM-52, IM-54 (22 cases) |
+| `tests/integration_tests.cpp` | Mostafa Mohamed (Part A) | IM-01…IM-17, IM-28, IM-36, IM-37, IM-38, IM-42…IM-43, IM-49…IM-51, IM-53 (27 cases) |
+| `tests/manager_services_tests.cpp` | Hala Mohamed (Part B) | IM-18…IM-22, IM-24, IM-26…IM-27, IM-29…IM-35, IM-39, IM-45…IM-48, IM-52, IM-54 (22 cases) |
 
 Cross-part dependencies. These cases can pass only when **both** parts work:
 - Part A cases that also call Part B: IM-17 (process on an empty system), IM-37 (`getLastReceipt`).
 - Part B cases that need Part A for setup or Undo: almost all of them use `addInvoice`; IM-26 uses `undoLastCorrection`; IM-30 uses `editInvoice`.
 
-### Stack â€” Wadaa Mahmoud (tests/stack_tests.cpp)
+### Stack — Wadaa Mahmoud (tests/stack_tests.cpp)
 
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
@@ -49,7 +49,7 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | ST-06 | Boundary | push A, B; pop both; push C; peek; push A (2 items left for the destructor) | both pops true, then empty; peek gives C, size 1; size 2 before the destructor; remaining nodes are released when the stack is destroyed | 3/3 CHECKs passed | PASS |
 | ST-07 | Boundary | push 999 invoices; pop 500; push 201 more; pop all remaining; one extra pop | size 999 after pushes; first 500 pops in exact reverse order with all fields; size 499; size 700 after pushing 201 more; all remaining items popped in LIFO order with none lost; empty at the end and extra pop fails | 6/6 CHECKs passed | PASS |
 
-### Queue â€” Mohamed Adel (tests/queue_tests.cpp)
+### Queue — Mohamed Adel (tests/queue_tests.cpp)
 
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
@@ -62,7 +62,7 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | QU-07 | Boundary | 3 empty/refill cycles (enqueue 2, dequeue 2); then enqueue 1 and leave it for the destructor | FIFO in every cycle; empty state correct each time (head and tail reset); size 1 before the destructor; remaining node is released when the queue is destroyed | 2/2 CHECKs passed | PASS |
 | QU-08 | Boundary | enqueue 999; dequeue 500; enqueue 300 more; dequeue all; one extra dequeue | exact FIFO order, nothing lost; sizes 999, 499, 799, 0; extra dequeue fails | 5/5 CHECKs passed | PASS |
 
-### Singly Linked List / SupplierList â€” Dmianah Amgad (tests/linkedlist_tests.cpp)
+### Singly Linked List / SupplierList — Dmianah Amgad (tests/linkedlist_tests.cpp)
 
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
@@ -76,7 +76,7 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | LL-08 | Single | insert 1; remove it; insert again | list empty after remove; new insert works | 9/9 CHECKs passed | PASS |
 | LL-10 | Normal | display a populated and an empty list | supplier details shown; empty list message correct | 2/2 CHECKs passed | PASS |
 
-### BST / InvoiceBST â€” Mohra Adel (tests/bst_tests.cpp)
+### BST / InvoiceBST — Mohra Adel (tests/bst_tests.cpp)
 
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
@@ -95,7 +95,7 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | BS-14 | Empty | inorder / preorder / postorder / toArray on an empty tree | each traversal prints 'No invoices.'; toArray returns 0, writes nothing; size 0 | 5/5 CHECKs passed | PASS |
 | BS-15 | Boundary | remove a two-child node with an immediate successor, and a root with a deep successor that has a right child | both removals preserve the expected tree shape, sorted inorder, successor data and right-child data | 9/9 CHECKs passed | PASS |
 
-### Merge Sort, Algorithm category â€” Wadaa Mahmoud (tests/sorting_tests.cpp)
+### Merge Sort, Algorithm category — Wadaa Mahmoud (tests/sorting_tests.cpp)
 
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
@@ -109,7 +109,7 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | SO-08 | Algorithm | 4 invoices with different type, party, totals and date; balances 100, 400, 300, 200 | INV-002, INV-003, INV-004, INV-001; every field moves together with its invoice | 1/1 CHECKs passed | PASS |
 | SO-10 | Algorithm | 999 invoices, deterministic pseudo-random balances (seed 12345, 50 distinct values, many ties) | descending and stable; every ID exactly once; total balance unchanged | 2/2 CHECKs passed | PASS |
 
-### InvoiceManager Part A: invoices, validation, Undo â€” Mostafa Mohamed (tests/integration_tests.cpp)
+### InvoiceManager Part A: invoices, validation, Undo — Mostafa Mohamed (tests/integration_tests.cpp)
 
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
@@ -141,7 +141,7 @@ Cross-part dependencies. These cases can pass only when **both** parts work:
 | IM-51 | Integration | queue INV-001, INV-002, INV-003; edit middle unpaid INV-002; undo | INV-002 restored in every field and the complete original queue order is preserved | 3/3 CHECKs passed | PASS |
 | IM-53 | Invalid | queue A,B,C; one real edit of B (total 2000 -> 2500); edit B date -> 2025-02-29 (non-leap) | rejected; message mentions a valid Gregorian date; date 2026-11-20 and every other field unchanged; queue A,B,C unchanged; the rejected edit pushed no undo record (one undo restores 2000, then the stack is empty) | 7/7 CHECKs passed | PASS |
 
-### InvoiceManager Part B: payments, receipts, suppliers, pending view, reports â€” Hala Mohamed (tests/manager_services_tests.cpp)
+### InvoiceManager Part B: payments, receipts, suppliers, pending view, reports — Hala Mohamed (tests/manager_services_tests.cpp)
 
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
