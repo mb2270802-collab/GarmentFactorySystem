@@ -359,10 +359,16 @@ int main() {
         };
         bool rejected = true;
         for (int i = 0; i < 3; ++i) {
-            PaymentMethod method = (i % 2 == 0) ? PAYMENT_CASH : PAYMENT_ELECTRONIC;
-            if (m.processPendingInvoice(invalidAmounts[i], method)) rejected = false;
+            for (int j = 0; j < 2; ++j) {
+                PaymentMethod method = j == 0 ? PAYMENT_CASH : PAYMENT_ELECTRONIC;
+                if (m.processPendingInvoice(invalidAmounts[i], method) ||
+                    m.getLastMessage() != "Invalid amount." ||
+                    !unchangedSince(m, a, b, q, r)) {
+                    rejected = false;
+                }
+            }
         }
-        CHECK(rejected, "IM-52 NaN and positive/negative infinity are rejected");
+        CHECK(rejected, "IM-52 NaN and positive/negative infinity rejected for both payment methods");
         CHECK(m.getLastMessage() == "Invalid amount.", "IM-52 invalid amount message");
         CHECK(unchangedSince(m, a, b, q, r), "IM-52 invoices, queue and receipt unchanged");
         CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").remainingAmount, 7000) &&
