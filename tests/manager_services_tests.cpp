@@ -124,6 +124,27 @@ int main() {
 
     {
         InvoiceManager m; setupAB(m);
+        CHECK(m.processPendingInvoice(2000, PAYMENT_ELECTRONIC), "IM-23 electronic partial payment accepted");
+        CHECK(near(m.findInvoice("INV-001").remainingAmount, 5000), "IM-23 remaining balance is 5000");
+        CHECK(near(m.getLastReceipt().amountApplied, 2000) &&
+              near(m.getLastReceipt().changeReturned, 0), "IM-23 applied amount and change are correct");
+        CHECK(pendingOrder(m) == "INV-002,INV-001,", "IM-23 partially paid invoice moves to the rear");
+    }
+
+    {
+        InvoiceManager m; setupAB(m);
+        CHECK(m.processPendingInvoice(10000, PAYMENT_CASH), "IM-25 cash overpayment accepted");
+        const PaymentReceipt& r = m.getLastReceipt();
+        CHECK(near(r.amountApplied, 7000) && near(r.changeReturned, 3000),
+              "IM-25 applied amount and cash change are correct");
+        CHECK(std::fabs(m.findInvoice("INV-001").remainingAmount) < MONEY_EPS &&
+              near(m.findInvoice("INV-001").paidAmount, 12000),
+              "IM-25 invoice is fully paid without exceeding its total");
+        CHECK(pendingOrder(m) == "INV-002,", "IM-25 fully paid invoice is removed from the queue");
+    }
+
+    {
+        InvoiceManager m; setupAB(m);
         CHECK(m.processPendingInvoice(7000, PAYMENT_ELECTRONIC), "IM-24 exact electronic payment accepted");
         CHECK(std::fabs(m.findInvoice("INV-001").remainingAmount) < MONEY_EPS, "IM-24 invoice Paid");
         CHECK(pendingOrder(m) == "INV-002,", "IM-24 removed from the queue");
