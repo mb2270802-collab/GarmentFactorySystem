@@ -62,6 +62,8 @@ int main() {
     {
         InvoiceManager m;
         CHECK(!m.addInvoice(sales("INV-001", 1000, -1)) && notFound(m, "INV-001"), "IM-02 negative paid rejected, nothing stored");
+        CHECK(!m.addInvoice(sales("INV-001", std::nan(""), 0)) && !m.addInvoice(sales("INV-001", 1000, HUGE_VAL)) &&
+              notFound(m, "INV-001"), "IM-02 NaN total and infinite paid rejected, nothing stored");
     }
 
     {
@@ -80,10 +82,10 @@ int main() {
 
     {
         InvoiceManager m;
-        const char* bad[] = {"INV-1", "INV-0001", "ABC-001", "INV-01A", ""};
+        const char* bad[] = {"INV-1", "INV-0001", "ABC-001", "INV-01A", "", "INV-000"};
         bool allRejected = true;
-        for (int i = 0; i < 5; ++i) if (m.addInvoice(sales(bad[i], 1000, 0))) allRejected = false;
-        CHECK(allRejected, "IM-05 all malformed IDs rejected (format INV- + 3 digits)");
+        for (int i = 0; i < 6; ++i) if (m.addInvoice(sales(bad[i], 1000, 0))) allRejected = false;
+        CHECK(allRejected, "IM-05 all malformed IDs and INV-000 rejected (format INV- + 3 digits, 001 to 999)");
         CHECK(notFound(m, "INV-1") && notFound(m, "INV-0001") && notFound(m, "ABC-001"), "IM-05 none stored");
         CHECK(m.addInvoice(sales("INV-999", 1, 0)), "IM-05 boundary ID INV-999 accepted");
     }
@@ -110,10 +112,11 @@ int main() {
         };
         bool invalidRejected = true, validAccepted = true;
         CHECK(!m.addInvoice(inv("INV-001", TYPE_SALES, "CUST-01", 1000, 0, "2026/11/20")) &&
+              !m.addInvoice(inv("INV-001", TYPE_SALES, "CUST-01", 1000, 0, "2026-1A-20")) &&
               !m.addInvoice(inv("INV-002", TYPE_SALES, "CUST-01", 1000, 0, "")) &&
               !m.addInvoice(inv("INV-003", "RETURN", "CUST-01", 1000, 0)) &&
               !m.addInvoice(inv("INV-004", TYPE_SALES, "", 1000, 0)),
-              "IM-07 malformed date, empty date, type and party are rejected");
+              "IM-07 malformed dates (2026/11/20, 2026-1A-20), empty date, type and party are rejected");
         for (int i = 0; i < 7; ++i) {
             if (m.addInvoice(inv(invalidIDs[i], TYPE_SALES, "CUST-01", 1000, 0, invalidDates[i]))) invalidRejected = false;
         }
@@ -163,18 +166,6 @@ int main() {
         CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").totalAmount, 12000),
               "IM-10 next undo undoes the REAL edit (the rejected edit pushed nothing)");
         CHECK(!m.undoLastCorrection(), "IM-10 stack empty afterwards (add is not undoable)");
-    }
-
-    {
-        InvoiceManager m;
-        m.addInvoice(sales("INV-001", 12000, 5000));
-        Invoice before = m.findInvoice("INV-001");
-        Invoice e = before; e.totalAmount = 15000;
-        CHECK(m.editInvoice(e), "IM-11 edit accepted");
-        CHECK(near(m.findInvoice("INV-001").totalAmount, 15000) && near(m.findInvoice("INV-001").remainingAmount, 10000),
-              "IM-11 after edit: total 15000, remaining recomputed 10000");
-        CHECK(m.undoLastCorrection(), "IM-11 undo accepted");
-        CHECK(sameInv(m.findInvoice("INV-001"), before), "IM-11 after undo: total 12000, remaining 7000 again");
     }
 
     {
@@ -245,14 +236,8 @@ int main() {
         CHECK(!m.undoLastCorrection() && !m.getLastMessage().empty(), "IM-17 undo on empty system: false + message");
         CHECK(!m.processPendingInvoice(100, PAYMENT_CASH) && !m.getLastMessage().empty(), "IM-17 process on empty system: false + message");
         CHECK(notFound(m, "INV-001"), "IM-17 find on empty system: empty ID");
-    }
-
-    {
-        InvoiceManager m;
-        m.addInvoice(sales("INV-001", 1000, 0));
-        CHECK(!m.undoLastCorrection(), "IM-28 undo returns false ('Nothing to undo')");
-        CHECK(!m.getLastMessage().empty(), "IM-28 message set");
-        CHECK(!notFound(m, "INV-001"), "IM-28 existing invoice untouched");
+        CHECK(!m.editInvoice(sales("INV-001", 100, 0)) && m.getLastMessage() == "Invoice INV-001 not found.",
+              "IM-17 edit on empty system: false + 'not found'");
     }
 
     {
@@ -314,6 +299,15 @@ int main() {
         Invoice c = m.findInvoice("INV-003");
         CHECK(std::fabs(c.remainingAmount - 0.01) < 1e-9, "IM-43 remaining 0.01 is NOT zero (above MONEY_EPS)");
         CHECK(pendingOrder(m) == "INV-001,INV-003,", "IM-43 INV-002 (Paid) not queued, INV-003 (0.01) queued [needs Part B]");
+        Invoice e = a; e.totalAmount = 100.004;
+        Invoice big = sales("INV-004", 1000000000, 0);
+        m.addInvoice(big);
+        big.totalAmount = 1000000000.004;
+        CHECK(!m.editInvoice(e) && m.getLastMessage().find("No changes") != std::string::npos &&
+              !m.editInvoice(big) && m.getLastMessage().find("No changes") != std::string::npos,
+              "IM-43 edits that change a total by less than half a cent (100.004, 1000000000.004) are 'No changes'");
+        CHECK(m.addInvoice(sales("INV-005", 100, -0.004)) && moneyText(m.findInvoice("INV-005").paidAmount) == "0.00",
+              "IM-43 paid -0.004 rounds to 0.00 (not -0.00) and is accepted");
     }
 
     {
@@ -340,29 +334,18 @@ int main() {
         m.addInvoice(sales("INV-001", 500, 0));
         m.addInvoice(sales("INV-002", 1000, 0));
         m.addInvoice(sales("INV-003", 1500, 0));
-        Invoice e = m.findInvoice("INV-002");
+        Invoice before = m.findInvoice("INV-002");
+        Invoice e = before;
         e.totalAmount = 2000; m.editInvoice(e);
         e = m.findInvoice("INV-002"); e.totalAmount = 3000; m.editInvoice(e);
         e = m.findInvoice("INV-002"); e.totalAmount = 4000; m.editInvoice(e);
-        CHECK(near(m.findInvoice("INV-002").totalAmount, 4000) && pendingOrder(m) == "INV-001,INV-002,INV-003,",
-              "IM-50 three edits applied while middle invoice keeps its position");
+        CHECK(near(m.findInvoice("INV-002").totalAmount, 4000) && near(m.findInvoice("INV-002").remainingAmount, 4000) &&
+              pendingOrder(m) == "INV-001,INV-002,INV-003,",
+              "IM-50 three edits applied, remaining recalculated to 4000, middle invoice keeps its position");
         CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-002").totalAmount, 3000) && pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-50 undo 1 -> 3000, queue restored");
         CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-002").totalAmount, 2000) && pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-50 undo 2 -> 2000, queue restored");
-        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-002").totalAmount, 1000) && pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-50 undo 3 -> 1000, queue restored");
+        CHECK(m.undoLastCorrection() && sameInv(m.findInvoice("INV-002"), before) && pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-50 undo 3 -> every original field restored, queue restored");
         CHECK(!m.undoLastCorrection() && near(m.findInvoice("INV-002").totalAmount, 1000), "IM-50 undo 4 -> nothing to undo");
-    }
-
-    {
-        InvoiceManager m;
-        m.addInvoice(sales("INV-001", 1000, 0));
-        m.addInvoice(sales("INV-002", 2000, 0));
-        m.addInvoice(sales("INV-003", 3000, 0));
-        Invoice before = m.findInvoice("INV-002");
-        Invoice e = before; e.totalAmount = 2500;
-        m.editInvoice(e);
-        CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-51 editing the middle unpaid invoice keeps its position");
-        CHECK(m.undoLastCorrection() && sameInv(m.findInvoice("INV-002"), before), "IM-51 undo restores every field");
-        CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-51 undo restores the complete original queue order");
     }
 
     {
@@ -382,7 +365,6 @@ int main() {
               "IM-53 next undo undoes the REAL edit (the rejected edit pushed nothing)");
         CHECK(!m.undoLastCorrection(), "IM-53 undo stack unchanged (stack empty after the one real undo)");
     }
-
 
     return testSummary();
 }

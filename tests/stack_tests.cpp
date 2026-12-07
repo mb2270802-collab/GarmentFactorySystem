@@ -119,5 +119,17 @@ int main() {
         CHECK(s.isEmpty() && !s.pop(out) && sameInv(out, SENTINEL), "ST-07 empty at the end; extra pop fails");
     }
 
+    {
+        Stack s;
+        Invoice out;
+        int position = 99;
+        s.push(makeInv("INV-001", 100, 0));
+        s.push(makeInv("INV-002", 200, 0), 3);
+        CHECK(s.pop(out, position) && out.invoiceID == "INV-002" && position == 3,
+              "ST-08 pop gives back the invoice and its saved queue position (3)");
+        CHECK(s.pop(out, position) && out.invoiceID == "INV-001" && position == -1,
+              "ST-08 push without a position saves -1");
+    }
+
     return testSummary();
 }

@@ -24,34 +24,6 @@ void Queue::enqueue(const std::string& invoiceID) {
     count++;
 }
 
-void Queue::enqueueAt(const std::string& invoiceID, int position) {
-    if (position <= 0) {
-        Node* node = new Node{invoiceID, head};
-        head = node;
-
-        if (tail == nullptr) {
-            tail = node;
-        }
-
-        ++count;
-        return;
-    }
-
-    if (position >= count) {
-        enqueue(invoiceID);
-        return;
-    }
-
-    Node* previous = head;
-    for (int i = 1; i < position; ++i) {
-        previous = previous->next;
-    }
-
-    Node* node = new Node{invoiceID, previous->next};
-    previous->next = node;
-    ++count;
-}
-
 bool Queue::dequeue(std::string& out) {
     if (head == nullptr) {
         return false;
