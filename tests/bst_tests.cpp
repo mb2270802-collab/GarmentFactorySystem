@@ -113,6 +113,8 @@ int main() {
               "BS-06 replaced by inorder successor INV-040 (preorder 50,40,20,70,80)");
     }
 
+
+
     {
         InvoiceBST t;
         const int five[] = {50, 30, 70, 20, 80};
@@ -215,6 +217,19 @@ int main() {
         Invoice out;
         CHECK(t.search("INV-070", out) && sameInv(out, makeInv("INV-070", 7000, 700)), "BS-15 successor keeps its own data");
         CHECK(arrayIds(t) == "INV-030,INV-070,INV-080,", "BS-15 inorder sorted");
+
+        InvoiceBST deep;
+        const int successorNums[] = {50, 30, 80, 60, 90, 70};
+        insertAll(deep, successorNums, 6);
+        CHECK(deep.remove("INV-050") && deep.size() == 5, "BS-15 deep successor removal succeeds");
+        CHECK(idsInOrder(capture(deep, 1)) == "INV-060,INV-030,INV-080,INV-070,INV-090,",
+              "BS-15 deep successor becomes root and keeps the tree shape");
+        CHECK(arrayIds(deep) == "INV-030,INV-060,INV-070,INV-080,INV-090,",
+              "BS-15 deep successor removal keeps inorder sorted");
+        CHECK(deep.search("INV-060", out) && sameInv(out, makeInv("INV-060", 6000, 600)),
+              "BS-15 deep successor keeps its invoice data");
+        CHECK(deep.search("INV-070", out) && sameInv(out, makeInv("INV-070", 7000, 700)),
+              "BS-15 deep successor's right child remains with its invoice data");
     }
 
     return testSummary();

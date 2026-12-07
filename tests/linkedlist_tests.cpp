@@ -34,14 +34,11 @@ int main() {
 
     Supplier s1 = createSupplier("SUP-01", "Ahmed", "01011111111");
 
-    CHECK(list.insert(s1) == true, "LL-02: Insert supplier");
-    CHECK(list.size() == 1, "LL-02: Check size");
-    CHECK(list.isEmpty() == false, "LL-02: Check not empty");
-
-    CHECK(list.search("SUP-01", result) == true, "LL-02: Search supplier");
-    CHECK(result.supplierID == "SUP-01", "LL-02: Check supplier ID");
-    CHECK(result.name == "Ahmed", "LL-02: Check supplier name");
-    CHECK(result.phone == "01011111111", "LL-02: Check supplier phone");
+    CHECK(list.insert(s1), "LL-02: Insert supplier");
+    CHECK(list.size() == 1 && !list.isEmpty(), "LL-02: Size and non-empty state");
+    CHECK(list.search("SUP-01", result) && result.supplierID == "SUP-01" &&
+          result.name == "Ahmed" && result.phone == "01011111111",
+          "LL-02: Search returns the supplier data");
 
     Supplier duplicate = createSupplier("SUP-01", "Mohamed", "01022222222");
 
@@ -63,16 +60,16 @@ int main() {
     CHECK(list.insert(s3) == true, "LL-05 setup: Insert third supplier");
     CHECK(list.size() == 3, "LL-05 setup: Check size after third insert");
 
-    CHECK(list.remove("SUP-01") == true, "LL-05: Remove head");
-    CHECK(list.size() == 2, "LL-05: Check size");
-    CHECK(list.search("SUP-01", result) == false, "LL-05: Head removed");
-    CHECK(list.search("SUP-02", result) == true, "LL-05: Second supplier exists");
-    CHECK(list.search("SUP-03", result) == true, "LL-05: Third supplier exists");
+    CHECK(list.remove("SUP-01") && list.size() == 2, "LL-05: Remove head and update size");
+    CHECK(!list.search("SUP-01", result) && list.search("SUP-02", result) &&
+          list.search("SUP-03", result), "LL-05: Other suppliers remain");
 
     CHECK(list.remove("SUP-02") == true, "LL-06: Remove middle");
     CHECK(list.size() == 1, "LL-06: Check size");
     CHECK(list.search("SUP-02", result) == false, "LL-06: Middle removed");
     CHECK(list.search("SUP-03", result) == true, "LL-06: Remaining supplier exists");
+    CHECK(list.remove("SUP-99") == false, "LL-06: Remove missing supplier");
+    CHECK(list.size() == 1 && list.search("SUP-03", result), "LL-06: List unchanged");
 
     SupplierList tailList;
 
@@ -83,20 +80,15 @@ int main() {
     CHECK(tailList.remove("C") == true, "LL-07: Remove tail C");
     CHECK(tailList.insert(createSupplier("D", "Delta", "444")) == true, "LL-07: Insert D");
 
-    CHECK(tailList.size() == 3, "LL-07: Check size");
-    CHECK(tailList.search("A", result) == true, "LL-07: A exists");
-    CHECK(tailList.search("B", result) == true, "LL-07: B exists");
-    CHECK(tailList.search("C", result) == false, "LL-07: C removed");
-    CHECK(tailList.search("D", result) == true, "LL-07: D exists");
-
+    CHECK(tailList.size() == 3 && tailList.search("A", result) &&
+          tailList.search("B", result) && !tailList.search("C", result) &&
+          tailList.search("D", result), "LL-07: Tail removal and reinsertion keep the list correct");
     string tailOutput = captureDisplay(tailList);
-
     size_t posA = tailOutput.find("Alpha");
     size_t posB = tailOutput.find("Beta");
     size_t posD = tailOutput.find("Delta");
-
-    CHECK(posA != string::npos && posB != string::npos && posD != string::npos && posA < posB && posB < posD,
-          "LL-07: Check supplier order");
+    CHECK(posA != string::npos && posB != string::npos && posD != string::npos &&
+          posA < posB && posB < posD, "LL-07: Supplier order is preserved");
 
     SupplierList singleList;
 
@@ -113,39 +105,39 @@ int main() {
     CHECK(singleList.search("SUP-11", result) == true && result.name == "Again", "LL-08: Search finds the reinserted supplier");
 
     Supplier s4 = createSupplier("SUP-04", "Omar", "01055555555");
-
-    CHECK(list.insert(s4) == true, "LL-09 setup: Insert supplier");
-    CHECK(list.size() == 2, "LL-09 setup: Check size");
-
-    CHECK(list.remove("SUP-04") == true, "LL-09 setup: Remove supplier");
-    CHECK(list.size() == 1, "LL-09 setup: Check size after removal");
-    CHECK(list.isEmpty() == false, "LL-09 setup: List still has one supplier");
-
     Supplier s5 = createSupplier("SUP-05", "Nour", "01066666666");
 
-    CHECK(list.insert(s5) == true, "LL-09 setup: Insert after removing a node");
-    CHECK(list.size() == 2, "LL-09 setup: Check size after reinsertion");
+    CHECK(list.insert(s4), "LL-09 setup: Insert SUP-04");
+    CHECK(list.insert(s5), "LL-09 setup: Insert SUP-05 after it");
+    CHECK(list.size() == 3, "LL-09 setup: Check size");
 
-    CHECK(list.search("SUP-05", result) == true, "LL-09 setup: Search reinserted supplier");
+    CHECK(list.remove("SUP-04"), "LL-09: Remove a middle supplier");
+    CHECK(list.size() == 2, "LL-09: Check size after removing the middle node");
+    CHECK(list.search("SUP-03", result) && list.search("SUP-05", result) &&
+          !list.search("SUP-04", result), "LL-09: Other suppliers remain in order");
 
-    CHECK(list.remove("SUP-99") == false, "LL-09: Remove missing supplier");
-    CHECK(list.size() == 2, "LL-09: Size unchanged");
-    CHECK(list.search("SUP-05", result) == true, "LL-09: Existing supplier remains");
+    Supplier s6 = createSupplier("SUP-06", "Mona", "01077777777");
+
+    CHECK(list.insert(s6), "LL-09: Insert after removing a middle node");
+    CHECK(list.size() == 3, "LL-09: Check size after reinsertion");
+    CHECK(list.search("SUP-06", result) && result.name == "Mona",
+          "LL-09: Search finds the reinserted supplier");
+
 
     string displayOutput = captureDisplay(list);
 
-    CHECK(displayOutput.find("SUP-03") != string::npos, "LL-10: Check supplier ID");
-    CHECK(displayOutput.find("Sara") != string::npos, "LL-10: Check supplier name");
-    CHECK(displayOutput.find("01044444444") != string::npos, "LL-10: Check supplier phone");
-
-    CHECK(displayOutput.find("SUP-05") != string::npos, "LL-10: Check second supplier ID");
-    CHECK(displayOutput.find("Nour") != string::npos, "LL-10: Check second supplier name");
-    CHECK(displayOutput.find("01066666666") != string::npos, "LL-10: Check second supplier phone");
-
+    CHECK(displayOutput.find("SUP-03") != string::npos &&
+          displayOutput.find("Sara") != string::npos &&
+          displayOutput.find("01044444444") != string::npos &&
+          displayOutput.find("SUP-05") != string::npos &&
+          displayOutput.find("Nour") != string::npos &&
+          displayOutput.find("01066666666") != string::npos &&
+          displayOutput.find("SUP-06") != string::npos &&
+          displayOutput.find("Mona") != string::npos &&
+          displayOutput.find("01077777777") != string::npos,
+          "LL-10: Display shows supplier IDs, names and phones");
     SupplierList emptyList;
-    string emptyOutput = captureDisplay(emptyList);
-
-    CHECK(emptyOutput == "No suppliers.\n", "LL-10: Check empty list display");
+    CHECK(captureDisplay(emptyList) == "No suppliers.\n", "LL-10: Empty list message");
 
     return testSummary();
 }

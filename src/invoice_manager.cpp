@@ -1,8 +1,6 @@
 #include "../include/invoice_manager.h"
 
 #include <cmath>
-#include <iomanip>
-#include <sstream>
 
 using namespace std;
 
@@ -53,63 +51,6 @@ static bool isValidDate(const string& d) {
     return day <= maxDay;
 }
 
-static string moneyText(double v) {
-    ostringstream ss;
-    ss << fixed << setprecision(2) << v;
-    return ss.str();
-}
-
-static bool sameInvoice(const Invoice& a, const Invoice& b) {
-    return a.invoiceID == b.invoiceID &&
-           a.type == b.type &&
-           a.partyID == b.partyID &&
-           a.date == b.date &&
-           a.totalAmount == b.totalAmount &&
-           a.paidAmount == b.paidAmount &&
-           a.remainingAmount == b.remainingAmount;
-}
-
-InvoiceManager::DeleteMarks::DeleteMarks() : head(nullptr) {}
-
-InvoiceManager::DeleteMarks::~DeleteMarks() {
-    while (head != nullptr) {
-        Node* next = head->next;
-        delete head;
-        head = next;
-    }
-}
-
-void InvoiceManager::DeleteMarks::push(int depth, const Invoice& snapshot) {
-    head = new Node{depth, snapshot, head};
-}
-
-bool InvoiceManager::DeleteMarks::top(int& depth, Invoice& snapshot) const {
-    if (head == nullptr) {
-        return false;
-    }
-
-    depth = head->depth;
-    snapshot = head->snapshot;
-    return true;
-}
-
-bool InvoiceManager::DeleteMarks::pop() {
-    if (head == nullptr) {
-        return false;
-    }
-
-    Node* old = head;
-    head = old->next;
-    delete old;
-    return true;
-}
-
-void InvoiceManager::DeleteMarks::discardDeeperThan(int stackSize) {
-    while (head != nullptr && head->depth > stackSize) {
-        pop();
-    }
-}
-
 InvoiceManager::InvoiceManager() : lastMessage(""), lastReceipt(PaymentReceipt()) {}
 
 bool InvoiceManager::addInvoice(const Invoice& inv) {
@@ -122,11 +63,20 @@ bool InvoiceManager::addInvoice(const Invoice& inv) {
         return false;
     }
 
-    if (!invoices.insert(v)) {
+    Invoice existing;
+
+    if (invoices.search(v.invoiceID, existing)) {
         lastMessage = "Invoice ID " + v.invoiceID + " already exists.";
         return false;
     }
 
+    if (undoHistoryUses(v.invoiceID, "")) {
+        lastMessage = "Invoice ID " + v.invoiceID
+                    + " was deleted and can still be restored with Undo. Use another ID.";
+        return false;
+    }
+
+    invoices.insert(v);
     syncPending(v);
 
     lastMessage = "Invoice " + v.invoiceID + " added"
@@ -170,22 +120,10 @@ bool InvoiceManager::editInvoice(const Invoice& updated) {
         return false;
     }
 
-    undoStack.push(old);
-    Invoice scratch;
-
-    if (!invoices.remove(v.invoiceID)) {
-        undoStack.pop(scratch);
-        lastMessage = "Edit failed: could not update invoice " + v.invoiceID + ".";
-        return false;
-    }
-
-    if (!invoices.insert(v)) {
-        invoices.insert(old);
-        undoStack.pop(scratch);
-        lastMessage = "Edit failed: could not update invoice " + v.invoiceID + ".";
-        return false;
-    }
-
+    const int oldPendingPosition = pendingPosition(old.invoiceID);
+    undoStack.pushWithPosition(old, oldPendingPosition);
+    invoices.remove(v.invoiceID);
+    invoices.insert(v);
     syncPending(v);
 
     lastMessage = "Invoice " + v.invoiceID + " corrected (remaining "
@@ -208,24 +146,8 @@ bool InvoiceManager::deleteInvoice(const string& invoiceID) {
         return false;
     }
 
-    deleteMarks.discardDeeperThan(undoStack.size());
-    deleteMarks.push(undoStack.size() + 1, old);
-
-    try {
-        undoStack.push(old);
-    } catch (...) {
-        deleteMarks.pop();
-        throw;
-    }
-
-    if (!invoices.remove(invoiceID)) {
-        Invoice scratch;
-        undoStack.pop(scratch);
-        deleteMarks.pop();
-        lastMessage = "Delete failed: could not remove invoice " + invoiceID + ".";
-        return false;
-    }
-
+    undoStack.pushWithPosition(old, -1);
+    invoices.remove(invoiceID);
     removeFromPending(invoiceID);
 
     lastMessage = "Invoice " + invoiceID + " deleted.";
@@ -233,72 +155,26 @@ bool InvoiceManager::deleteInvoice(const string& invoiceID) {
 }
 
 bool InvoiceManager::undoLastCorrection() {
-    deleteMarks.discardDeeperThan(undoStack.size());
-    int depth = undoStack.size();
-
     Invoice snap;
+    int oldPendingPosition = -1;
 
-    if (!undoStack.peek(snap)) {
+    if (!undoStack.peekWithPosition(snap, oldPendingPosition)) {
         lastMessage = "Nothing to undo.";
         return false;
     }
 
-    bool isDelete = false;
-    int markDepth = 0;
-    Invoice markSnap;
-
-    if (deleteMarks.top(markDepth, markSnap) && markDepth == depth) {
-        if (!sameInvoice(markSnap, snap)) {
-            lastMessage = "Cannot undo: the undo history is inconsistent. Nothing was changed.";
-            return false;
-        }
-
-        isDelete = true;
-    }
-
-    if (snap.type == TYPE_PURCHASE) {
-        Supplier s;
-
-        if (!suppliers.search(snap.partyID, s)) {
-            lastMessage = "Cannot undo " + snap.invoiceID + ": supplier "
-                        + snap.partyID + " no longer exists.";
-            return false;
-        }
-    }
-
-    Invoice current;
-    bool existed = invoices.search(snap.invoiceID, current);
-
-    if (isDelete && existed) {
-        lastMessage = "Cannot undo the deletion of " + snap.invoiceID
-                    + ": a newer invoice now uses this ID. Nothing was changed.";
-        return false;
-    }
-
-    if (existed && !invoices.remove(snap.invoiceID)) {
-        lastMessage = "Undo failed: could not update invoice " + snap.invoiceID + ".";
-        return false;
-    }
-
-    if (!invoices.insert(snap)) {
-        if (existed) {
-            invoices.insert(current);
-        }
-
-        lastMessage = "Undo failed: could not restore invoice " + snap.invoiceID + ".";
-        return false;
-    }
-
-    undoStack.pop(snap);
-
-    if (isDelete) {
-        deleteMarks.pop();
-    }
+    invoices.remove(snap.invoiceID);
+    invoices.insert(snap);
+    undoStack.popWithPosition(snap, oldPendingPosition);
 
     removeFromPending(snap.invoiceID);
 
     if (!isPaid(snap)) {
-        pending.enqueue(snap.invoiceID);
+        if (oldPendingPosition >= 0) {
+            pending.enqueueAt(snap.invoiceID, oldPendingPosition);
+        } else {
+            pending.enqueue(snap.invoiceID);
+        }
     }
 
     lastMessage = "Undo: invoice " + snap.invoiceID + " restored (remaining "
@@ -342,6 +218,11 @@ bool InvoiceManager::validate(const Invoice& inv) {
 
     if (inv.paidAmount < 0) {
         lastMessage = "Paid amount cannot be negative.";
+        return false;
+    }
+
+    if (inv.totalAmount > MAX_AMOUNT) {
+        lastMessage = "Total amount cannot exceed " + moneyText(MAX_AMOUNT) + " EGP.";
         return false;
     }
 
@@ -390,7 +271,7 @@ bool InvoiceManager::isValidInvoiceID(const string& id) const {
 }
 
 double InvoiceManager::roundMoney(double value) const {
-    if (!std::isfinite(value)) {
+    if (!std::isfinite(value) || fabs(value) > MAX_AMOUNT) {
         return value;
     }
 
@@ -413,22 +294,23 @@ bool InvoiceManager::isPaid(const Invoice& inv) const {
     return fabs(inv.remainingAmount) < MONEY_EPS;
 }
 
-bool InvoiceManager::isPending(const string& invoiceID) {
-    bool found = false;
+
+int InvoiceManager::pendingPosition(const string& invoiceID) {
+    int position = -1;
     int n = pending.size();
 
     for (int i = 0; i < n; i++) {
         string id;
         pending.dequeue(id);
 
-        if (id == invoiceID) {
-            found = true;
+        if (id == invoiceID && position == -1) {
+            position = i;
         }
 
         pending.enqueue(id);
     }
 
-    return found;
+    return position;
 }
 
 void InvoiceManager::removeFromPending(const string& invoiceID) {
@@ -445,7 +327,7 @@ void InvoiceManager::removeFromPending(const string& invoiceID) {
 }
 
 void InvoiceManager::syncPending(const Invoice& inv) {
-    bool present = isPending(inv.invoiceID);
+    bool present = pendingPosition(inv.invoiceID) >= 0;
     bool paid = isPaid(inv);
 
     if (!paid && !present) {

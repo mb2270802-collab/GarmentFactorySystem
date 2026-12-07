@@ -3,6 +3,8 @@
 
 #include "models.h"
 
+class InvoiceManager;
+
 struct Stack {
 public:
     Stack();
@@ -18,13 +20,20 @@ public:
     Stack& operator=(const Stack&) = delete;
 
 private:
+    friend class InvoiceManager;
+
     struct Node {
         Invoice data;
+        int pendingPosition;
         Node* next;
     };
 
     Node* topNode;
     int count;
+
+    void pushWithPosition(const Invoice& inv, int pendingPosition);
+    bool popWithPosition(Invoice& out, int& pendingPosition);
+    bool peekWithPosition(Invoice& out, int& pendingPosition) const;
 };
 
 #endif

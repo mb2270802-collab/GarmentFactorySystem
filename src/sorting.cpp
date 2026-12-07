@@ -45,12 +45,6 @@ void mergeSortByRemaining(Invoice arr[], int n) {
 
     Invoice* temp = new Invoice[n];
 
-    try {
-        mergeSort(arr, temp, 0, n);
-    } catch (...) {
-        delete[] temp;
-        throw;
-    }
-
+    mergeSort(arr, temp, 0, n);
     delete[] temp;
 }

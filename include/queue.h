@@ -3,6 +3,8 @@
 
 #include "models.h"
 
+class InvoiceManager;
+
 struct Queue {
 public:
     Queue();
@@ -18,6 +20,8 @@ public:
     Queue& operator=(const Queue&) = delete;
 
 private:
+    friend class InvoiceManager;
+
     struct Node {
         std::string invoiceID;
         Node* next;
@@ -26,6 +30,8 @@ private:
     Node* head;
     Node* tail;
     int count;
+
+    void enqueueAt(const std::string& invoiceID, int position);
 };
 
 #endif

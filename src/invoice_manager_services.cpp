@@ -29,6 +29,11 @@ bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) 
         return false;
     }
 
+    if (amount > MAX_AMOUNT) {
+        lastMessage = "Payment amount cannot exceed " + moneyText(MAX_AMOUNT) + " EGP.";
+        return false;
+    }
+
     if (method != PAYMENT_CASH && method != PAYMENT_ELECTRONIC) {
         lastMessage = "Invalid payment method.";
         return false;
@@ -47,11 +52,6 @@ bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) 
     }
 
     amount = roundMoney(amount);
-
-    if (!std::isfinite(amount)) {
-        lastMessage = "Invalid amount.";
-        return false;
-    }
 
     if (amount < MONEY_EPS) {
         lastMessage = "Payment amount must be greater than zero.";
@@ -77,21 +77,9 @@ bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) 
     newInv.paidAmount = roundMoney(oldInv.paidAmount + applied);
     newInv.remainingAmount = roundMoney(oldInv.totalAmount - newInv.paidAmount);
 
-    undoStack.push(oldInv);
-
-    Invoice scratch;
-    if (!invoices.remove(frontID)) {
-        undoStack.pop(scratch);
-        lastMessage = "Payment failed: could not update the invoice.";
-        return false;
-    }
-
-    if (!invoices.insert(newInv)) {
-        invoices.insert(oldInv);
-        undoStack.pop(scratch);
-        lastMessage = "Payment failed: could not update the invoice.";
-        return false;
-    }
+    undoStack.pushWithPosition(oldInv, -1);
+    invoices.remove(frontID);
+    invoices.insert(newInv);
 
     string removed;
     pending.dequeue(removed);
@@ -171,16 +159,12 @@ bool InvoiceManager::removeSupplier(const string& supplierID) {
         }
     }
 
-    if (undoHistoryUsesSupplier(supplierID)) {
+    if (undoHistoryUses("", supplierID)) {
         lastMessage = "Cannot remove: the undo history uses this supplier.";
         return false;
     }
 
-    if (!suppliers.remove(supplierID)) {
-        lastMessage = "Supplier not found.";
-        return false;
-    }
-
+    suppliers.remove(supplierID);
     lastMessage = "Supplier removed.";
     return true;
 }
@@ -228,7 +212,7 @@ void InvoiceManager::showPendingInvoices() {
 }
 
 void InvoiceManager::showReports() const {
-    cout << "=== Report 1: Summary and system status ===\n";
+    cout << "Report 1: Summary and system status\n";
 
     int n = invoices.size();
 
@@ -301,22 +285,22 @@ void InvoiceManager::showReports() const {
 }
 
 void InvoiceManager::showAllInvoices() const {
-    cout << "=== Report 2: All invoices sorted by ID ===\n";
+    cout << "Report 2: All invoices sorted by ID\n";
     invoices.inorder();
 }
 
 void InvoiceManager::showInvoicesPreorder() const {
-    cout << "=== Report 3a: Preorder (Root, Left, Right) ===\n";
+    cout << "Report 3a: Preorder (Root, Left, Right)\n";
     invoices.preorder();
 }
 
 void InvoiceManager::showInvoicesPostorder() const {
-    cout << "=== Report 3b: Postorder (Left, Right, Root) ===\n";
+    cout << "Report 3b: Postorder (Left, Right, Root)\n";
     invoices.postorder();
 }
 
 void InvoiceManager::showAlgorithmReport() const {
-    cout << "=== Report 4: Invoices ranked by remaining balance (Merge Sort) ===\n";
+    cout << "Report 4: Invoices ranked by remaining balance (Merge Sort)\n";
 
     int n = invoices.size();
 
@@ -357,21 +341,23 @@ void InvoiceManager::showAlgorithmReport() const {
     delete[] arr;
 }
 
-bool InvoiceManager::undoHistoryUsesSupplier(const string& supplierID) {
+bool InvoiceManager::undoHistoryUses(const string& invoiceID, const string& supplierID) {
     Stack temp;
     bool found = false;
     Invoice snap;
+    int position = -1;
 
-    while (undoStack.pop(snap)) {
-        if (snap.type == TYPE_PURCHASE && snap.partyID == supplierID) {
+    while (undoStack.popWithPosition(snap, position)) {
+        if (snap.invoiceID == invoiceID ||
+            (snap.type == TYPE_PURCHASE && snap.partyID == supplierID)) {
             found = true;
         }
 
-        temp.push(snap);
+        temp.pushWithPosition(snap, position);
     }
 
-    while (temp.pop(snap)) {
-        undoStack.push(snap);
+    while (temp.popWithPosition(snap, position)) {
+        undoStack.pushWithPosition(snap, position);
     }
 
     return found;

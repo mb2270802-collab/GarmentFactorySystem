@@ -4,6 +4,7 @@
 #include <string>
 #include <iostream>
 #include <iomanip>
+#include <sstream>
 
 const std::string TYPE_PURCHASE = "PURCHASE";
 const std::string TYPE_SALES = "SALES";
@@ -12,6 +13,7 @@ const std::string INVOICE_ID_PREFIX = "INV-";
 const int INVOICE_ID_DIGITS = 3;
 
 const double MONEY_EPS = 0.005;
+const double MAX_AMOUNT = 1000000000.0;
 
 struct Invoice {
     std::string invoiceID;
@@ -44,6 +46,12 @@ struct PaymentReceipt {
     double remainingAfter;
     bool fullyPaid;
 };
+
+inline std::string moneyText(double value) {
+    std::ostringstream ss;
+    ss << std::fixed << std::setprecision(2) << value;
+    return ss.str();
+}
 
 inline void printInvoiceTableHeader() {
     std::cout << std::left

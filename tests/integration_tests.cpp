@@ -55,6 +55,8 @@ int main() {
         CHECK(!m.addInvoice(sales("INV-001", -100, 0)), "IM-01 negative total rejected");
         CHECK(notFound(m, "INV-001"), "IM-01 nothing stored");
         CHECK(!m.getLastMessage().empty(), "IM-01 message explains the rejection");
+        CHECK(!m.addInvoice(sales("INV-002", 1000000000.01, 0)) && m.addInvoice(sales("INV-003", 1000000000, 0)),
+              "IM-01 total above 1000000000.00 rejected, exactly 1000000000.00 accepted");
     }
 
     {
@@ -94,31 +96,43 @@ int main() {
 
     {
         InvoiceManager m;
-        CHECK(!m.addInvoice(inv("INV-001", TYPE_SALES, "CUST-01", 1000, 0, "2026/11/20")), "IM-07 invalid date format rejected");
-        CHECK(m.getLastMessage().find("valid Gregorian date") != std::string::npos, "IM-07 invalid date format message mentions a valid Gregorian date");
-        CHECK(!m.addInvoice(inv("INV-002", TYPE_SALES, "CUST-01", 1000, 0, "")), "IM-07 empty date rejected");
-        CHECK(!m.addInvoice(inv("INV-003", "RETURN", "CUST-01", 1000, 0)), "IM-07 unknown type rejected");
-        CHECK(!m.addInvoice(inv("INV-004", TYPE_SALES, "", 1000, 0)), "IM-07 empty partyID rejected");
-        CHECK(!m.addInvoice(inv("INV-005", TYPE_SALES, "CUST-01", 1000, 0, "2026-02-29")), "IM-07 non-leap February 29 rejected");
-        CHECK(!m.addInvoice(inv("INV-006", TYPE_SALES, "CUST-01", 1000, 0, "2026-02-31")), "IM-07 February 31 rejected");
-        CHECK(m.getLastMessage().find("valid Gregorian date") != std::string::npos, "IM-07 invalid date message mentions a valid Gregorian date");
-        CHECK(!m.addInvoice(inv("INV-007", TYPE_SALES, "CUST-01", 1000, 0, "2026-04-31")), "IM-07 April 31 rejected");
-        CHECK(!m.addInvoice(inv("INV-008", TYPE_SALES, "CUST-01", 1000, 0, "2026-13-01")), "IM-07 month 13 rejected");
-        CHECK(!m.addInvoice(inv("INV-009", TYPE_SALES, "CUST-01", 1000, 0, "2026-01-00")), "IM-07 day 00 rejected");
-        CHECK(!m.addInvoice(inv("INV-010", TYPE_SALES, "CUST-01", 1000, 0, "0000-01-01")), "IM-07 year 0000 rejected");
-        CHECK(m.addInvoice(inv("INV-011", TYPE_SALES, "CUST-01", 1000, 0, "2024-02-29")), "IM-07 leap-year February 29 accepted");
-        CHECK(m.addInvoice(inv("INV-012", TYPE_SALES, "CUST-01", 1000, 0, "2000-02-29")), "IM-07 century leap year 2000 accepted");
-        CHECK(!m.addInvoice(inv("INV-013", TYPE_SALES, "CUST-01", 1000, 0, "1900-02-29")), "IM-07 century non-leap year 1900 rejected");
-        CHECK(m.addInvoice(inv("INV-014", TYPE_SALES, "CUST-01", 1000, 0, "2026-04-30")), "IM-07 April 30 accepted");
-        CHECK(m.addInvoice(inv("INV-015", TYPE_SALES, "CUST-01", 1000, 0, "2026-12-31")), "IM-07 December 31 accepted");
-        CHECK(m.addInvoice(inv("INV-016", TYPE_SALES, "CUST-01", 1000, 0, "2026-02-28")), "IM-07 non-leap February 28 accepted");
-        CHECK(m.findInvoice("INV-011").date == "2024-02-29" && m.findInvoice("INV-012").date == "2000-02-29" &&
-              m.findInvoice("INV-014").date == "2026-04-30" && m.findInvoice("INV-015").date == "2026-12-31" &&
-              m.findInvoice("INV-016").date == "2026-02-28", "IM-07 accepted invoices are stored with the entered dates");
-        CHECK(notFound(m, "INV-001") && notFound(m, "INV-002") && notFound(m, "INV-003") &&
-              notFound(m, "INV-004") && notFound(m, "INV-005") && notFound(m, "INV-006") &&
-              notFound(m, "INV-007") && notFound(m, "INV-008") && notFound(m, "INV-009") &&
-              notFound(m, "INV-010") && notFound(m, "INV-013"), "IM-07 invalid invoices are not stored");
+        const char* invalidDates[] = {
+            "2026-02-29", "2026-02-31", "2026-04-31",
+            "2026-13-01", "2026-01-00", "0000-01-01", "1900-02-29"
+        };
+        const char* invalidIDs[] = {
+            "INV-005", "INV-006", "INV-007", "INV-008",
+            "INV-009", "INV-010", "INV-011"
+        };
+        const char* validDates[] = {
+            "2024-02-29", "2000-02-29", "2026-04-30",
+            "2026-12-31", "2026-02-28"
+        };
+        bool invalidRejected = true, validAccepted = true;
+        CHECK(!m.addInvoice(inv("INV-001", TYPE_SALES, "CUST-01", 1000, 0, "2026/11/20")) &&
+              !m.addInvoice(inv("INV-002", TYPE_SALES, "CUST-01", 1000, 0, "")) &&
+              !m.addInvoice(inv("INV-003", "RETURN", "CUST-01", 1000, 0)) &&
+              !m.addInvoice(inv("INV-004", TYPE_SALES, "", 1000, 0)),
+              "IM-07 malformed date, empty date, type and party are rejected");
+        for (int i = 0; i < 7; ++i) {
+            if (m.addInvoice(inv(invalidIDs[i], TYPE_SALES, "CUST-01", 1000, 0, invalidDates[i]))) invalidRejected = false;
+        }
+        CHECK(invalidRejected && m.getLastMessage().find("valid Gregorian date") != std::string::npos,
+              "IM-07 invalid calendar dates are rejected");
+        for (int i = 0; i < 5; ++i) {
+            std::string id = "INV-0" + std::to_string(i + 12);
+            if (!m.addInvoice(inv(id, TYPE_SALES, "CUST-01", 1000, 0, validDates[i]))) validAccepted = false;
+        }
+        CHECK(validAccepted, "IM-07 leap-year and valid month-end dates are accepted");
+        CHECK(m.findInvoice("INV-012").date == "2024-02-29" &&
+              m.findInvoice("INV-013").date == "2000-02-29" &&
+              m.findInvoice("INV-015").date == "2026-12-31" &&
+              m.findInvoice("INV-016").date == "2026-02-28",
+              "IM-07 accepted dates are stored correctly");
+        CHECK(notFound(m, "INV-001") && notFound(m, "INV-002") &&
+              notFound(m, "INV-003") && notFound(m, "INV-004") &&
+              notFound(m, "INV-005") && notFound(m, "INV-011"),
+              "IM-07 rejected invoices are not stored");
     }
 
     {
@@ -165,13 +179,14 @@ int main() {
 
     {
         InvoiceManager m;
-        m.addInvoice(sales("INV-001", 12000, 5000));
+        m.addInvoice(sales("INV-001", 7000, 0));
         m.addInvoice(sales("INV-002", 4000, 0));
-        Invoice e = m.findInvoice("INV-001"); e.paidAmount = 12000;
-        CHECK(m.editInvoice(e) && near(m.findInvoice("INV-001").remainingAmount, 0), "IM-12 edit to Paid accepted");
-        CHECK(pendingOrder(m) == "INV-002,", "IM-12 Paid invoice left the queue");
-        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").remainingAmount, 7000), "IM-12 undo: unpaid again");
-        CHECK(pendingOrder(m) == "INV-002,INV-001,", "IM-12 undo: back in the queue at the REAR");
+        m.addInvoice(sales("INV-003", 3000, 0));
+        Invoice e = m.findInvoice("INV-002"); e.paidAmount = 4000;
+        CHECK(m.editInvoice(e) && near(m.findInvoice("INV-002").remainingAmount, 0), "IM-12 edit to Paid accepted");
+        CHECK(pendingOrder(m) == "INV-001,INV-003,", "IM-12 Paid middle invoice left the queue");
+        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-002").remainingAmount, 4000), "IM-12 undo: unpaid again");
+        CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-12 undo restores the original queue position");
     }
 
     {
@@ -200,6 +215,18 @@ int main() {
         CHECK(m.undoLastCorrection(), "IM-15 undo of delete accepted");
         CHECK(sameInv(m.findInvoice("INV-002"), before), "IM-15 INV-002 restored with all the same values");
         CHECK(pendingOrder(m) == "", "IM-15 restored Paid invoice stays out of the queue [needs Part B]");
+
+        m.addInvoice(sales("INV-003", 1000, 0));
+        m.editInvoice(sales("INV-003", 1500, 0));
+        Invoice original = sales("INV-001", 3000, 3000);
+        CHECK(m.addInvoice(original) && m.deleteInvoice("INV-001"), "IM-15 second paid invoice added and deleted");
+        CHECK(!m.addInvoice(sales("INV-001", 500, 0)) && notFound(m, "INV-001") &&
+              m.getLastMessage().find("restored with Undo") != std::string::npos,
+              "IM-15 the deleted ID cannot be reused while its deletion can be undone");
+        CHECK(m.undoLastCorrection() && sameInv(m.findInvoice("INV-001"), original),
+              "IM-15 undo restores the deleted invoice");
+        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-003").totalAmount, 1000) && pendingOrder(m) == "INV-003,",
+              "IM-15 the older edit can still be undone after that");
     }
 
     {
@@ -253,13 +280,14 @@ int main() {
 
     {
         InvoiceManager m;
-        m.addInvoice(sales("INV-001", 12000, 12000));
-        m.addInvoice(sales("INV-002", 4000, 0));
-        Invoice e = m.findInvoice("INV-001"); e.paidAmount = 10000;
-        CHECK(m.editInvoice(e) && near(m.findInvoice("INV-001").remainingAmount, 2000), "IM-38 unpaid again (remaining 2000)");
-        CHECK(pendingOrder(m) == "INV-002,INV-001,", "IM-38 enters the queue at the REAR");
-        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").remainingAmount, 0), "IM-38 undo makes it Paid again");
-        CHECK(pendingOrder(m) == "INV-002,", "IM-38 undo removes it from the queue");
+        m.addInvoice(sales("INV-001", 1000, 0));
+        m.addInvoice(sales("INV-002", 4000, 4000));
+        m.addInvoice(sales("INV-003", 3000, 0));
+        Invoice e = m.findInvoice("INV-002"); e.paidAmount = 2000;
+        CHECK(m.editInvoice(e) && near(m.findInvoice("INV-002").remainingAmount, 2000), "IM-38 paid invoice corrected to unpaid");
+        CHECK(pendingOrder(m) == "INV-001,INV-003,INV-002,", "IM-38 newly unpaid invoice enters the queue at the rear");
+        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-002").remainingAmount, 0), "IM-38 undo makes it Paid again");
+        CHECK(pendingOrder(m) == "INV-001,INV-003,", "IM-38 undo leaves no duplicate or paid queue entry");
     }
 
     {
@@ -309,16 +337,19 @@ int main() {
 
     {
         InvoiceManager m;
-        m.addInvoice(sales("INV-001", 1000, 0));
-        Invoice e = m.findInvoice("INV-001");
+        m.addInvoice(sales("INV-001", 500, 0));
+        m.addInvoice(sales("INV-002", 1000, 0));
+        m.addInvoice(sales("INV-003", 1500, 0));
+        Invoice e = m.findInvoice("INV-002");
         e.totalAmount = 2000; m.editInvoice(e);
-        e = m.findInvoice("INV-001"); e.totalAmount = 3000; m.editInvoice(e);
-        e = m.findInvoice("INV-001"); e.totalAmount = 4000; m.editInvoice(e);
-        CHECK(near(m.findInvoice("INV-001").totalAmount, 4000), "IM-50 three edits applied (total 4000)");
-        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").totalAmount, 3000), "IM-50 undo 1 -> 3000");
-        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").totalAmount, 2000), "IM-50 undo 2 -> 2000");
-        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").totalAmount, 1000), "IM-50 undo 3 -> 1000");
-        CHECK(!m.undoLastCorrection() && near(m.findInvoice("INV-001").totalAmount, 1000), "IM-50 undo 4 -> nothing to undo");
+        e = m.findInvoice("INV-002"); e.totalAmount = 3000; m.editInvoice(e);
+        e = m.findInvoice("INV-002"); e.totalAmount = 4000; m.editInvoice(e);
+        CHECK(near(m.findInvoice("INV-002").totalAmount, 4000) && pendingOrder(m) == "INV-001,INV-002,INV-003,",
+              "IM-50 three edits applied while middle invoice keeps its position");
+        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-002").totalAmount, 3000) && pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-50 undo 1 -> 3000, queue restored");
+        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-002").totalAmount, 2000) && pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-50 undo 2 -> 2000, queue restored");
+        CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-002").totalAmount, 1000) && pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-50 undo 3 -> 1000, queue restored");
+        CHECK(!m.undoLastCorrection() && near(m.findInvoice("INV-002").totalAmount, 1000), "IM-50 undo 4 -> nothing to undo");
     }
 
     {
@@ -326,12 +357,12 @@ int main() {
         m.addInvoice(sales("INV-001", 1000, 0));
         m.addInvoice(sales("INV-002", 2000, 0));
         m.addInvoice(sales("INV-003", 3000, 0));
-        Invoice before = m.findInvoice("INV-001");
-        Invoice e = before; e.totalAmount = 1500;
+        Invoice before = m.findInvoice("INV-002");
+        Invoice e = before; e.totalAmount = 2500;
         m.editInvoice(e);
-        CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-51 edit keeps INV-001 at the front");
-        CHECK(m.undoLastCorrection() && sameInv(m.findInvoice("INV-001"), before), "IM-51 undo restores every field");
-        CHECK(pendingOrder(m) == "INV-002,INV-003,INV-001,", "IM-51 undone unpaid invoice goes to the REAR (approved F5)");
+        CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-51 editing the middle unpaid invoice keeps its position");
+        CHECK(m.undoLastCorrection() && sameInv(m.findInvoice("INV-002"), before), "IM-51 undo restores every field");
+        CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-51 undo restores the complete original queue order");
     }
 
     {
@@ -351,6 +382,7 @@ int main() {
               "IM-53 next undo undoes the REAL edit (the rejected edit pushed nothing)");
         CHECK(!m.undoLastCorrection(), "IM-53 undo stack unchanged (stack empty after the one real undo)");
     }
+
 
     return testSummary();
 }

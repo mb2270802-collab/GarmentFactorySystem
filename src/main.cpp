@@ -1,5 +1,4 @@
 #include <iostream>
-#include <iomanip>
 #include <sstream>
 #include <string>
 #include <cstdlib>
@@ -25,12 +24,6 @@ static string toUpper(string s) {
         }
     }
     return s;
-}
-
-static string money(double value) {
-    stringstream ss;
-    ss << fixed << setprecision(2) << value;
-    return ss.str();
 }
 
 static string readLine(const string& prompt) {
@@ -92,14 +85,17 @@ static double readAmount(const string& prompt) {
 
 static int readChoice(const string& prompt, int minV, int maxV) {
     while (true) {
-        double v;
+        string input = readLine(prompt);
+        stringstream ss(input);
+        int choice;
+        char extra;
 
-        if (parseDouble(readLine(prompt), v) &&
-            v >= minV && v <= maxV && v == static_cast<int>(v)) {
-            return static_cast<int>(v);
+        if ((ss >> choice) && !(ss >> extra) &&
+            choice >= minV && choice <= maxV) {
+            return choice;
         }
 
-        cout << "  Choose a number from " << minV << " to " << maxV << ".\n";
+        cout << "  Choose a whole number from " << minV << " to " << maxV << ".\n";
     }
 }
 
@@ -141,7 +137,7 @@ static bool readYesNo(const string& prompt) {
 
 static void readOptionalAmount(const string& label, double& amount) {
     while (true) {
-        string s = readLine(label + " [" + money(amount) + "]: ");
+        string s = readLine(label + " [" + moneyText(amount) + "]: ");
         double v;
 
         if (s.empty()) {
@@ -257,26 +253,27 @@ static void editInvoiceUI(InvoiceManager& mgr) {
     }
 
     if (inv.totalAmount != before.totalAmount) {
-        cout << "  Total amount: " << money(before.totalAmount)
-             << " -> " << money(inv.totalAmount) << "\n";
+        cout << "  Total amount: " << moneyText(before.totalAmount)
+             << " -> " << moneyText(inv.totalAmount) << "\n";
         changed = true;
     }
 
     if (inv.paidAmount != before.paidAmount) {
-        cout << "  Paid amount : " << money(before.paidAmount)
-             << " -> " << money(inv.paidAmount) << "\n";
+        cout << "  Paid amount : " << moneyText(before.paidAmount)
+             << " -> " << moneyText(inv.paidAmount) << "\n";
         changed = true;
     }
 
-    if (changed) {
-        cout << "  (the remaining amount will be recalculated automatically)\n";
+    if (!changed) {
+        cout << "  (none)\n  Nothing was changed.\n";
+        return;
+    }
 
-        if (!readYesNo("Save this correction? (y/n): ")) {
-            cout << "  Cancelled. Nothing was changed.\n";
-            return;
-        }
-    } else {
-        cout << "  (none)\n";
+    cout << "  (the remaining amount will be recalculated automatically)\n";
+
+    if (!readYesNo("Save this correction? (y/n): ")) {
+        cout << "  Cancelled. Nothing was changed.\n";
+        return;
     }
 
     bool ok = mgr.editInvoice(inv);
@@ -296,6 +293,11 @@ static void deleteInvoiceUI(InvoiceManager& mgr) {
 
     cout << "\n";
     printInvoice(inv);
+
+    if (inv.remainingAmount >= MONEY_EPS) {
+        cout << "\n  This invoice is not fully paid, so it cannot be deleted.\n";
+        return;
+    }
 
     if (!readYesNo("\nDelete this invoice? (y/n): ")) {
         cout << "  Cancelled. Nothing was changed.\n";
@@ -424,10 +426,8 @@ static void reportsUI(InvoiceManager& mgr) {
         } else if (c == 2) {
             mgr.showAllInvoices();
         } else if (c == 3) {
-            cout << "Preorder (Root-Left-Right):\n";
             mgr.showInvoicesPreorder();
-
-            cout << "\nPostorder (Left-Right-Root):\n";
+            cout << "\n";
             mgr.showInvoicesPostorder();
         } else {
             mgr.showAlgorithmReport();
@@ -439,9 +439,7 @@ int main() {
     InvoiceManager mgr;
 
     while (true) {
-        cout << "\n=============================================\n"
-             << "   GARMENT FACTORY  |  INVOICE PROCESSING DESK\n"
-             << "=============================================\n"
+        cout << "\nGARMENT FACTORY - INVOICE PROCESSING DESK\n"
              << "MAIN MENU\n"
              << "1. Add new invoice\n"
              << "2. Search invoice by ID\n"

@@ -117,6 +117,8 @@ int main() {
               "SO-08 every field (type, party, totals, date) moved together with its invoice");
     }
 
+
+
     {
         const double in[] = {500, 900, 500, 0, 900, 500, 0, 900, 250, 500, 0, 250};
         Invoice arr[12]; build(arr, in, 12);
