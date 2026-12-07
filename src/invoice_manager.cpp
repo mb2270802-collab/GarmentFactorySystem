@@ -55,9 +55,6 @@ InvoiceManager::InvoiceManager() : lastMessage(""), lastReceipt(PaymentReceipt()
 
 bool InvoiceManager::addInvoice(const Invoice& inv) {
     Invoice v = inv;
-    v.totalAmount = roundMoney(v.totalAmount);
-    v.paidAmount = roundMoney(v.paidAmount);
-    v.remainingAmount = roundMoney(v.totalAmount - v.paidAmount);
 
     if (!validate(v)) {
         return false;
@@ -105,13 +102,10 @@ bool InvoiceManager::editInvoice(const Invoice& updated) {
     }
 
     Invoice v = updated;
-    v.totalAmount = roundMoney(v.totalAmount);
-    v.paidAmount = roundMoney(v.paidAmount);
-    v.remainingAmount = roundMoney(v.totalAmount - v.paidAmount);
 
     if (v.type == old.type && v.partyID == old.partyID && v.date == old.date &&
-        fabs(v.totalAmount - old.totalAmount) < MONEY_EPS &&
-        fabs(v.paidAmount - old.paidAmount) < MONEY_EPS) {
+        fabs(roundMoney(v.totalAmount) - old.totalAmount) < MONEY_EPS &&
+        fabs(roundMoney(v.paidAmount) - old.paidAmount) < MONEY_EPS) {
         lastMessage = "No changes: invoice " + v.invoiceID + " already has these values.";
         return false;
     }
@@ -120,8 +114,7 @@ bool InvoiceManager::editInvoice(const Invoice& updated) {
         return false;
     }
 
-    const int oldPendingPosition = pendingPosition(old.invoiceID);
-    undoStack.pushWithPosition(old, oldPendingPosition);
+    undoStack.push(old, pendingPosition(old.invoiceID));
     invoices.remove(v.invoiceID);
     invoices.insert(v);
     syncPending(v);
@@ -146,7 +139,7 @@ bool InvoiceManager::deleteInvoice(const string& invoiceID) {
         return false;
     }
 
-    undoStack.pushWithPosition(old, -1);
+    undoStack.push(old);
     invoices.remove(invoiceID);
     removeFromPending(invoiceID);
 
@@ -156,23 +149,31 @@ bool InvoiceManager::deleteInvoice(const string& invoiceID) {
 
 bool InvoiceManager::undoLastCorrection() {
     Invoice snap;
-    int oldPendingPosition = -1;
+    int oldPendingPosition;
 
-    if (!undoStack.peekWithPosition(snap, oldPendingPosition)) {
+    if (!undoStack.pop(snap, oldPendingPosition)) {
         lastMessage = "Nothing to undo.";
         return false;
     }
 
     invoices.remove(snap.invoiceID);
     invoices.insert(snap);
-    undoStack.popWithPosition(snap, oldPendingPosition);
-
     removeFromPending(snap.invoiceID);
 
     if (!isPaid(snap)) {
-        if (oldPendingPosition >= 0) {
-            pending.enqueueAt(snap.invoiceID, oldPendingPosition);
-        } else {
+        int n = pending.size();
+
+        for (int i = 0; i < n; i++) {
+            if (i == oldPendingPosition) {
+                pending.enqueue(snap.invoiceID);
+            }
+
+            string id;
+            pending.dequeue(id);
+            pending.enqueue(id);
+        }
+
+        if (oldPendingPosition < 0 || oldPendingPosition >= n) {
             pending.enqueue(snap.invoiceID);
         }
     }
@@ -183,7 +184,11 @@ bool InvoiceManager::undoLastCorrection() {
     return true;
 }
 
-bool InvoiceManager::validate(const Invoice& inv) {
+bool InvoiceManager::validate(Invoice& inv) {
+    inv.totalAmount = roundMoney(inv.totalAmount);
+    inv.paidAmount = roundMoney(inv.paidAmount);
+    inv.remainingAmount = roundMoney(inv.totalAmount - inv.paidAmount);
+
     if (!isValidInvoiceID(inv.invoiceID)) {
         lastMessage = "Invalid invoice ID '" + inv.invoiceID
                     + "': use INV- followed by 3 digits (INV-001 to INV-999).";
@@ -245,29 +250,11 @@ bool InvoiceManager::validate(const Invoice& inv) {
 }
 
 bool InvoiceManager::isValidInvoiceID(const string& id) const {
-    const string::size_type prefixLen = INVOICE_ID_PREFIX.size();
-
-    if (id.size() != prefixLen + INVOICE_ID_DIGITS) {
+    if (id.size() != 7 || id.compare(0, 4, "INV-") != 0 || id == "INV-000") {
         return false;
     }
 
-    if (id.compare(0, prefixLen, INVOICE_ID_PREFIX) != 0) {
-        return false;
-    }
-
-    bool allZero = true;
-
-    for (string::size_type i = prefixLen; i < id.size(); i++) {
-        if (!isDigitChar(id[i])) {
-            return false;
-        }
-
-        if (id[i] != '0') {
-            allZero = false;
-        }
-    }
-
-    return !allZero;
+    return isDigitChar(id[4]) && isDigitChar(id[5]) && isDigitChar(id[6]);
 }
 
 double InvoiceManager::roundMoney(double value) const {
@@ -275,25 +262,18 @@ double InvoiceManager::roundMoney(double value) const {
         return value;
     }
 
-    double r = 0.0;
+    double r = floor(fabs(value) * 100.0 + 0.5 + 1e-9) / 100.0;
 
-    if (value < 0) {
-        r = -floor(-value * 100.0 + 0.5 + 1e-9) / 100.0;
-    } else {
-        r = floor(value * 100.0 + 0.5 + 1e-9) / 100.0;
-    }
-
-    if (fabs(r) < MONEY_EPS) {
+    if (r < MONEY_EPS) {
         return 0.0;
     }
 
-    return r;
+    return value < 0 ? -r : r;
 }
 
 bool InvoiceManager::isPaid(const Invoice& inv) const {
     return fabs(inv.remainingAmount) < MONEY_EPS;
 }
-
 
 int InvoiceManager::pendingPosition(const string& invoiceID) {
     int position = -1;
@@ -303,7 +283,7 @@ int InvoiceManager::pendingPosition(const string& invoiceID) {
         string id;
         pending.dequeue(id);
 
-        if (id == invoiceID && position == -1) {
+        if (id == invoiceID) {
             position = i;
         }
 

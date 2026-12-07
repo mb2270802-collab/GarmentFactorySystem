@@ -42,7 +42,7 @@ private:
     std::string lastMessage;
     PaymentReceipt lastReceipt;
 
-    bool validate(const Invoice& inv);
+    bool validate(Invoice& inv);
     bool isValidInvoiceID(const std::string& id) const;
     double roundMoney(double value) const;
     bool isPaid(const Invoice& inv) const;

@@ -77,7 +77,7 @@ bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) 
     newInv.paidAmount = roundMoney(oldInv.paidAmount + applied);
     newInv.remainingAmount = roundMoney(oldInv.totalAmount - newInv.paidAmount);
 
-    undoStack.pushWithPosition(oldInv, -1);
+    undoStack.push(oldInv);
     invoices.remove(frontID);
     invoices.insert(newInv);
 
@@ -271,17 +271,10 @@ void InvoiceManager::showReports() const {
         delete[] arr;
     }
 
-    const ios::fmtflags savedFlags = cout.flags();
-    const streamsize savedPrecision = cout.precision();
-
-    cout << fixed << setprecision(2);
-    cout << "Total SALES      : " << totalSales << " EGP\n";
-    cout << "Total PURCHASE   : " << totalPurchase << " EGP\n";
-    cout << "Receivables      : " << receivables << " EGP\n";
-    cout << "Payables         : " << payables << " EGP\n";
-
-    cout.flags(savedFlags);
-    cout.precision(savedPrecision);
+    cout << "Total SALES      : " << moneyText(totalSales) << " EGP\n";
+    cout << "Total PURCHASE   : " << moneyText(totalPurchase) << " EGP\n";
+    cout << "Receivables      : " << moneyText(receivables) << " EGP\n";
+    cout << "Payables         : " << moneyText(payables) << " EGP\n";
 }
 
 void InvoiceManager::showAllInvoices() const {
@@ -347,17 +340,17 @@ bool InvoiceManager::undoHistoryUses(const string& invoiceID, const string& supp
     Invoice snap;
     int position = -1;
 
-    while (undoStack.popWithPosition(snap, position)) {
+    while (undoStack.pop(snap, position)) {
         if (snap.invoiceID == invoiceID ||
             (snap.type == TYPE_PURCHASE && snap.partyID == supplierID)) {
             found = true;
         }
 
-        temp.pushWithPosition(snap, position);
+        temp.push(snap, position);
     }
 
-    while (temp.popWithPosition(snap, position)) {
-        undoStack.pushWithPosition(snap, position);
+    while (temp.pop(snap, position)) {
+        undoStack.push(snap, position);
     }
 
     return found;
