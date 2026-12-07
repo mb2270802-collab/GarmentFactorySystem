@@ -294,23 +294,6 @@ bool InvoiceManager::isPaid(const Invoice& inv) const {
     return fabs(inv.remainingAmount) < MONEY_EPS;
 }
 
-bool InvoiceManager::isPending(const string& invoiceID) {
-    bool found = false;
-    int n = pending.size();
-
-    for (int i = 0; i < n; i++) {
-        string id;
-        pending.dequeue(id);
-
-        if (id == invoiceID) {
-            found = true;
-        }
-
-        pending.enqueue(id);
-    }
-
-    return found;
-}
 
 int InvoiceManager::pendingPosition(const string& invoiceID) {
     int position = -1;
@@ -344,7 +327,7 @@ void InvoiceManager::removeFromPending(const string& invoiceID) {
 }
 
 void InvoiceManager::syncPending(const Invoice& inv) {
-    bool present = isPending(inv.invoiceID);
+    bool present = pendingPosition(inv.invoiceID) >= 0;
     bool paid = isPaid(inv);
 
     if (!paid && !present) {
