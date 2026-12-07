@@ -1,7 +1,7 @@
 # Test Cases (official testing table: input, expected, actual, outcome)
 
 Every case has an ID that also appears in the CHECK names of its test file.
-The inventory below contains 104 automated test cases and 415 CHECKs. A complete build and test run on the current branch head has not yet been verified. The earlier 96-case / 364-CHECK run was reported as passing before the restored tests and latest code changes. All previously recorded PASS results below refer to an earlier branch head, not the current one. Every automated and manual case must be rerun on the current final head before it can be marked PASS. The manual UI cases at the end are not part of the automated total.
+The current source and test suite were verified by GitHub Actions on 7 Dec 2026 at commit `ae99d49`: **104 automated test cases, 415 CHECKs, all passed**. The strict C++11 application build, all seven test suites, AddressSanitizer, UndefinedBehaviorSanitizer, and `git diff --check` completed successfully. The later commits only update this test documentation. The manual UI cases at the end are separate and still need a fresh run on the final local build.
 Categories follow the official guide, section 09: Normal, Empty, Boundary & single item, Invalid data, Integration, Algorithm.
 
 **H3 (report formatting):** every monetary value displayed in a report has exactly two decimal places (e.g. 100.00, 25.50, 12.35). It is checked by IM-33.
