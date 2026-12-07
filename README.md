@@ -241,7 +241,8 @@ INV-001   SALES     CUST-01        8000.00     3000.00     5000.00  2026-12-01
 | BST insert / search / remove | O(h) |
 | BST inorder / preorder / postorder / toArray | O(n) |
 | Add invoice (BST, Undo history, supplier check and pending Queue check) | O(s + h + u + p) |
-| Queue update after an edit or Undo | O(p) |\n| Undo an invoice change | O(h + p) |
+| Queue update after an edit or Undo | O(p) |
+| Undo an invoice change | O(h + p) |
 | View pending invoices | O(p · h) |
 | Check before removing a supplier | O(s + n + u) |
 | Merge Sort (Report 4) | O(n log n) time, O(n) extra memory |
