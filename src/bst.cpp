@@ -1,6 +1,4 @@
 #include "../include/bst.h"
-#include <utility>
-
 using namespace std;
 
 InvoiceBST::InvoiceBST() : root(nullptr), count(0) {}
@@ -57,45 +55,53 @@ bool InvoiceBST::search(const string& invoiceID, Invoice& result) const {
 }
 
 bool InvoiceBST::remove(const string& invoiceID) {
-    Node** current = &root;
+    Node* current = root;
+    Node* parent = nullptr;
 
-    while (*current != nullptr &&
-           (*current)->data.invoiceID != invoiceID) {
-        if (invoiceID < (*current)->data.invoiceID) {
-            current = &((*current)->left);
+    while (current != nullptr && current->data.invoiceID != invoiceID) {
+        parent = current;
+
+        if (invoiceID < current->data.invoiceID) {
+            current = current->left;
         } else {
-            current = &((*current)->right);
+            current = current->right;
         }
     }
 
-    if (*current == nullptr) {
+    if (current == nullptr) {
         return false;
     }
 
-    Node* nodeToDelete = *current;
+    if (current->left != nullptr && current->right != nullptr) {
+        Node* successorParent = current;
+        Node* successor = current->right;
 
-    if (nodeToDelete->left == nullptr &&
-        nodeToDelete->right == nullptr) {
-        *current = nullptr;
-    } else if (nodeToDelete->left == nullptr) {
-        *current = nodeToDelete->right;
-    } else if (nodeToDelete->right == nullptr) {
-        *current = nodeToDelete->left;
-    } else {
-        Node** successor = &(nodeToDelete->right);
-
-        while ((*successor)->left != nullptr) {
-            successor = &((*successor)->left);
+        while (successor->left != nullptr) {
+            successorParent = successor;
+            successor = successor->left;
         }
 
-        swap(nodeToDelete->data, (*successor)->data);
-
-        nodeToDelete = *successor;
-        *successor = nodeToDelete->right;
+        current->data = successor->data;
+        parent = successorParent;
+        current = successor;
     }
 
-    delete nodeToDelete;
-    count--;
+    Node* child = current->left;
+
+    if (child == nullptr) {
+        child = current->right;
+    }
+
+    if (parent == nullptr) {
+        root = child;
+    } else if (parent->left == current) {
+        parent->left = child;
+    } else {
+        parent->right = child;
+    }
+
+    delete current;
+    --count;
     return true;
 }
 
