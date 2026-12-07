@@ -439,8 +439,7 @@ int main() {
     InvoiceManager mgr;
 
     while (true) {
-        cout << "\nGARMENT FACTORY - INVOICE PROCESSING DESK\n"
-             << "MAIN MENU\n"
+        cout << "\nMain menu\n"
              << "1. Add new invoice\n"
              << "2. Search invoice by ID\n"
              << "3. Edit invoice\n"
