@@ -22,7 +22,7 @@ actual implementation.
 7. **Testing:** normal, invalid, empty and boundary cases, from `tests/TEST_CASES.md`
    (input, expected, actual, outcome), with screenshots.
 8. **Complexity Analysis:** Big-O of the data-structure operations **and** of Merge Sort, related to
-   the actual code (including the O(n) BST chain caused by sequential IDs).
+   the actual code (including the fact that a normal BST can become a chain and take O(n) time).
 9. **Team Contributions:** each member's name, university ID, practical section, assigned
    responsibilities and actual contributions (with links to their pull requests as evidence).
 10. **Conclusion:** objectives achieved, main outcomes, current limitations (README → Limitations),
