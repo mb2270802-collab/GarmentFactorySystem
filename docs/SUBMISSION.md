@@ -1,5 +1,7 @@
 # Submission Checklist (official guide, sections 06, 07 and 13)
 
+**Final upload deadline:** Sunday, 13 December 2026, at 5:00 PM (eLearning).
+
 The project is uploaded **once** to this GitHub repository. Then **every member submits individually**
 on eLearning. A submission by the leader does **not** count for anyone else.
 
@@ -26,7 +28,7 @@ on eLearning. A submission by the leader does **not** count for anyone else.
 ```
 Course: CS212 - Data Structures
 Project Title: Invoice Processing Desk - Children's Garment Factory (Idea #66)
-Registered Practical Section: [section number/name]
+Registered Practical Section: 7205
 Team ID / Number: [if assigned]
 Student Name: [full name]
 Student University ID: [ID]
