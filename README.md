@@ -162,8 +162,10 @@ How to build and run the tests is explained in [`tests/TEST_CASES.md`](tests/TES
   undone. A rejected operation saves nothing.
 - Editing an unpaid invoice keeps it in the same place in the Queue.
 - A partial payment moves the invoice to the back of the Queue. A full payment removes it.
-- Undo puts a restored unpaid invoice at the back of the Queue. The other invoices keep their order,
-  and a paid invoice stays out of the Queue. For example: B, C, A, D → undo A → B, C, D, A.
+- Undo after an edit restores the invoice to its old place in the Queue.
+- Undo after a partial payment restores the invoice at the back of the Queue. The other invoices keep
+  their order, and a paid invoice stays out of the Queue. For example: B, C, A, D → undo the payment
+  for A → B, C, D, A.
 - Editing the paid amount is a correction, not a payment. The program checks `0 ≤ paid ≤ total`,
   recalculates the remaining amount, and does not create a receipt.
 - A supplier cannot be removed while an invoice or a saved Undo copy still uses it.
