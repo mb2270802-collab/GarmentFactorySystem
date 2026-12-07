@@ -32,7 +32,7 @@ Each member also wrote the tests for their own part (see [Tests](#tests)).
 | Queue (FIFO) | Unpaid invoices | The oldest unpaid invoice is paid first. A partly paid invoice goes to the back. |
 | Singly Linked List | Suppliers | Suppliers are added and removed often, and we only need to go through them in order. |
 | BST (key = invoice ID) | Storing and searching invoices | Search by ID. Inorder traversal gives the invoices sorted by ID. |
-| Merge Sort | Report 4 (sort by remaining balance) | O(n log n) in every case, and stable: equal balances keep their ID order. |
+| Merge Sort | Report 4 (sort by remaining balance) | It is stable: invoices with equal balances keep their ID order. |
 
 The Stack and the Queue are built from linked nodes, not arrays, so they have no fixed size. A new
 node is created with `new` for every push or enqueue and freed with `delete`.
@@ -100,29 +100,49 @@ InvoiceManager (Part A + Part B)
 `main.cpp` only talks to `InvoiceManager`. The four data structures and Merge Sort use the shared
 types in `models.h` (`Invoice`, `Supplier`, `PaymentReceipt`) and do not depend on one another.
 
-## How to build and run
+## How to Run
 
-You need a C++11 compiler such as g++. Open a terminal in the project folder.
+You need Git and a C++11 compiler such as g++.
 
-Build:
+1. Download the project from GitHub:
 
-```bash
-g++ -std=c++11 -Wall -Wextra -pedantic -Werror src/*.cpp -o invoice_desk
-```
+   ```bash
+   git clone https://github.com/mb2270802-collab/GarmentFactorySystem.git
+   ```
 
-On Windows, g++ creates `invoice_desk.exe`. Run it with:
+2. Go into the project folder:
 
-```bash
-invoice_desk.exe
-```
+   ```bash
+   cd GarmentFactorySystem
+   ```
 
-On Linux, run it with:
+3. Build the program:
 
-```bash
-./invoice_desk
-```
+   ```bash
+   g++ -std=c++11 -Wall -Wextra -pedantic -Werror src/*.cpp -o invoice_desk
+   ```
 
-How to build and run the tests is explained in [`tests/TEST_CASES.md`](tests/TEST_CASES.md#how-to-run-tests).
+4. Run the program.
+
+   On Windows (Command Prompt):
+
+   ```bash
+   invoice_desk.exe
+   ```
+
+   On Windows (PowerShell):
+
+   ```bash
+   .\invoice_desk.exe
+   ```
+
+   On Linux:
+
+   ```bash
+   ./invoice_desk
+   ```
+
+The main menu appears. Type the number of an option and press Enter.
 
 ## Menu options
 
@@ -231,26 +251,6 @@ ID        Type      Party            Total        Paid   Remaining  Date
 --------------------------------------------------------------------------------
 INV-001   SALES     CUST-01        8000.00     3000.00     5000.00  2026-12-01
 ```
-
-## Big-O summary
-
-| Operation | Complexity |
-|---|---|
-| Stack push / pop / peek / size | O(1) |
-| Queue enqueue / dequeue / front / size | O(1) |
-| Supplier insert / remove / search / display | O(s) |
-| BST insert / search / remove | O(h) |
-| BST inorder / preorder / postorder / toArray | O(n) |
-| Add invoice (BST, Undo history, supplier check and pending Queue check) | O(s + h + u + p) |
-| Queue update after an edit or Undo | O(p) |
-| Undo an invoice change | O(h + p) |
-| View pending invoices | O(p · h) |
-| Check before removing a supplier | O(s + n + u) |
-| Merge Sort (Report 4) | O(n log n) time, O(n) extra memory |
-
-n = invoices, p = pending invoices, s = suppliers, u = Undo copies, h = tree height.
-
-The BST is not balanced, so its operations can take O(n) in the worst case.
 
 ## Limitations
 
