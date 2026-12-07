@@ -1,7 +1,7 @@
 # Test Cases (official testing table: input, expected, actual, outcome)
 
 Every case has an ID that also appears in the CHECK names of its test file.
-The current source and test suite were verified by GitHub Actions on 7 Dec 2026 at commit `ae99d49`: **104 automated test cases, 415 CHECKs, all passed**. The strict C++11 application build, all seven test suites, AddressSanitizer, UndefinedBehaviorSanitizer, and `git diff --check` completed successfully. The later commits only update this test documentation. The manual UI cases at the end are separate and still need a fresh run on the final local build.
+The current source and test suite were verified by GitHub Actions on 7 Dec 2026 at commit `ae99d49`: **104 automated test cases, 415 CHECKs, all passed**. The strict C++11 application build, all seven test suites, AddressSanitizer, UndefinedBehaviorSanitizer, and `git diff --check` completed successfully. The later commits only update this test documentation. Subsequent commits only update documentation; no C++ source or test files changed. The manual UI cases at the end are separate and still need a fresh run on the final local build.
 Categories follow the official guide, section 09: Normal, Empty, Boundary & single item, Invalid data, Integration, Algorithm.
 
 **H3 (report formatting):** every monetary value displayed in a report has exactly two decimal places (e.g. 100.00, 25.50, 12.35). It is checked by IM-33.
@@ -189,9 +189,9 @@ Owner: Mostafa Mohamed (main.cpp). Earlier manual runs are historical only. All 
 
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
-| UI-01 | Invalid | main menu input: abc | re-asks 'Choose a number from 0 to 9'; no crash | Full Build: 'abc' was rejected with 'Choose a number from 0 to 9.'; returned to Choice; no crash | PENDING (rerun on current final head) |
-| UI-02 | Invalid | main menu input: 12 and -1 | re-asks; no crash | Full Build: both '12' and '-1' were rejected with 'Choose a number from 0 to 9.'; returned to Choice after each; no crash | PENDING (rerun on current final head) |
-| UI-03 | Invalid | main menu input: 99999999999999999999 | re-asks; no overflow | Full Build: the oversized integer was rejected with 'Choose a number from 0 to 9.'; returned to Choice; no overflow or crash | PENDING (rerun on current final head) |
+| UI-01 | Invalid | main menu input: abc | re-asks 'Choose a whole number from 0 to 9'; no crash | Full Build: 'abc' was rejected with 'Choose a whole number from 0 to 9.'; returned to Choice; no crash | PENDING (rerun on current final head) |
+| UI-02 | Invalid | main menu input: 12 and -1 | re-asks; no crash | Full Build: both '12' and '-1' were rejected with 'Choose a whole number from 0 to 9.'; returned to Choice after each; no crash | PENDING (rerun on current final head) |
+| UI-03 | Invalid | main menu input: 99999999999999999999 | re-asks; no overflow | Full Build: the oversized integer was rejected with 'Choose a whole number from 0 to 9.'; returned to Choice; no overflow or crash | PENDING (rerun on current final head) |
 | UI-04 | Boundary | send Ctrl+Z, then Enter, at the main menu Choice prompt | prints 'Input closed. Goodbye.' and exits cleanly | Full Build: Ctrl+Z then Enter at the main menu printed 'Input closed. Goodbye.' and returned to PowerShell cleanly | PENDING (rerun on current final head) |
 | UI-05 | Invalid | amount prompt input: 12abc, then retry with 100 | rejects non-numeric input and re-asks for a number | Full Build: '12abc' was rejected with 'Please enter a number, e.g. 1500 or 1500.50'; the amount prompt reappeared; '100' was accepted as numeric input. The invoice was not saved because the supplied test supplier ID was not registered; this case verifies amount validation only | PENDING (rerun on current final head) |
 | UI-06 | Invalid | payment method input: X | re-asks 'Choose C or E' | Manual run (4 Dec 2026), INV-003 next in line: 'X' printed 'Choose C or E.' and the method was asked again; then 'C' and 400 gave '[OK] Payment accepted. Invoice fully paid.' with a correct receipt (applied 400.00, change 0.00, PAID, removed from queue); no crash | PENDING (rerun on current final head) |
