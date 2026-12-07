@@ -104,7 +104,20 @@ int main() {
     CHECK(singleList.size() == 1, "LL-08: Size is 1 after reinsertion");
     CHECK(singleList.search("SUP-11", result) == true && result.name == "Again", "LL-08: Search finds the reinserted supplier");
 
-    list.insert(createSupplier("SUP-05", "Nour", "01066666666"));
+    Supplier s4 = createSupplier("SUP-04", "Omar", "01055555555");
+
+    CHECK(list.insert(s4), "LL-09 setup: Insert supplier");
+    CHECK(list.size() == 2, "LL-09 setup: Check size");
+
+    CHECK(list.remove("SUP-04"), "LL-09 setup: Remove supplier");
+    CHECK(list.size() == 1 && !list.isEmpty(), "LL-09 setup: List remains non-empty after removal");
+
+    Supplier s5 = createSupplier("SUP-05", "Nour", "01066666666");
+
+    CHECK(list.insert(s5), "LL-09 setup: Insert after removing a node");
+    CHECK(list.size() == 2, "LL-09 setup: Check size after reinsertion");
+    CHECK(list.search("SUP-05", result), "LL-09 setup: Search reinserted supplier");
+
 
     string displayOutput = captureDisplay(list);
 
