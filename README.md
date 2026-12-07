@@ -121,6 +121,8 @@ On Linux, run it with:
 ./invoice_desk
 ```
 
+How to build and run the tests is explained in [`tests/TEST_CASES.md`](tests/TEST_CASES.md#how-to-run-tests).
+
 ## Menu options
 
 1. **Add new invoice:** the ID must look like `INV-001` and be new, the date must be a real
@@ -129,8 +131,9 @@ On Linux, run it with:
 2. **Search invoice by ID:** finds the invoice in the BST and shows it.
 3. **Edit invoice:** fixes a mistake in an invoice (not a payment). It shows the changes and asks you to
    confirm. The same checks as Add are used, the old copy is saved on the Stack, and the Queue is
-   updated. An edit that changes nothing is rejected.
-4. **Delete invoice:** only for fully paid invoices. The old copy is saved on the Stack.
+   updated. If nothing was changed, nothing is saved.
+4. **Delete invoice:** only for fully paid invoices. An unpaid invoice is refused before the program asks
+   for confirmation. The old copy is saved on the Stack.
 5. **Undo last change:** brings back the newest copy from the Stack (edit, payment or delete).
 6. **Manage suppliers:** add, remove, search and display suppliers (Linked List).
 7. **View pending invoices:** shows the Queue, oldest first.
@@ -147,9 +150,11 @@ On Linux, run it with:
 
 - Money is rounded to 2 decimal places. A balance smaller than 0.005 counts as 0 (paid).
 - Invoice IDs go from `INV-001` to `INV-999` and are unique for both purchase and sales invoices.
+- The ID of a deleted invoice cannot be used for a new invoice while Undo can still bring the deleted
+  invoice back. This keeps every saved Undo copy valid.
 - Dates must be real calendar dates in `YYYY-MM-DD` form, with a year from 0001 to 9999. Leap years
   are checked, so `2024-02-29` is accepted but `2026-02-29` is rejected.
-- A payment amount must be greater than 0.
+- A total or a payment cannot be more than 1000000000.00 EGP. A payment amount must be greater than 0.
 - Cash can be more than the balance. Only the balance is used and the rest is returned as change: to
   the customer for a sales invoice, or by the supplier to the factory for a purchase invoice.
 - An electronic payment cannot be more than the balance. If it is, the payment is rejected.
@@ -165,7 +170,7 @@ On Linux, run it with:
 - If an operation fails, nothing changes: the BST, the Queue order, the Stack and the last receipt stay
   the same.
 
-## Example: add an invoice and search for it
+## Example 1: add an invoice and search for it
 
 Choose `1` and enter:
 
@@ -193,6 +198,37 @@ Invoice ID: INV-001
   Remaining  : 5000.00 EGP
 ```
 
+## Example 2: pay in cash and undo the payment
+
+Continue with `INV-001` from Example 1. Choose `8`, then pay 6000 in cash:
+
+```
+Payment method (C = CASH, E = ELECTRONIC): C
+Amount (EGP): 6000
+  [OK] Payment accepted. Invoice fully paid.
+
+Receipt:
+  Invoice ID      : INV-001
+  Method          : CASH
+  Amount received : 6000.00 EGP
+  Amount applied  : 5000.00 EGP
+  Change returned : 1000.00 EGP
+  Balance before  : 5000.00 EGP
+  Balance after   : 0.00 EGP
+  Status          : PAID (removed from queue)
+```
+
+Choose `5` to undo the payment, then `7` to see that the invoice is back in the Queue:
+
+```
+  [OK] Undo: invoice INV-001 restored (remaining 5000.00 EGP).
+
+Next to process: INV-001
+ID        Type      Party            Total        Paid   Remaining  Date
+--------------------------------------------------------------------------------
+INV-001   SALES     CUST-01        8000.00     3000.00     5000.00  2026-12-01
+```
+
 ## Big-O summary
 
 | Operation | Complexity |
@@ -202,6 +238,7 @@ Invoice ID: INV-001
 | Supplier insert / remove / search / display | O(s) |
 | BST insert / search / remove | O(h) |
 | BST inorder / preorder / postorder / toArray | O(n) |
+| Add invoice (ID check in the BST and the Undo copies) | O(h + u) |
 | Queue update after an edit or Undo | O(p) |
 | View pending invoices | O(p · h) |
 | Check before removing a supplier | O(n + u) |
@@ -220,4 +257,5 @@ The BST is not balanced, so its operations can take O(n) in the worst case.
 
 ## Tests
 
-Test cases for the data structures and system features are documented in `tests/TEST_CASES.md`.
+Test cases for the data structures and system features, the commands to build and run them, and the
+results of the latest run are in [`tests/TEST_CASES.md`](tests/TEST_CASES.md).

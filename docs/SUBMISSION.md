@@ -36,5 +36,5 @@ Project URL: https://github.com/mb2270802-collab/GarmentFactorySystem
 
 ## Discussion readiness
 
-- [ ] Every member can build and run the project and demo both scenarios.
+- [ ] Every member can build and run the project and demo both README examples.
 - [ ] Every member can explain their own module, LIFO vs FIFO, error/boundary cases, and the cost of the main operations.

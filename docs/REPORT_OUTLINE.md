@@ -15,7 +15,7 @@ actual implementation.
 4. **Data Structures Used:** Stack, Queue, Linked List and BST: the actual role of each and why it
    suits that role (rubric: 10 of 30 marks — include alternatives considered and why they were rejected).
 5. **System Features:** main menu, operations, principal functions, the end-to-end workflow, and the
-   two demo scenarios (README).
+   two demo examples in the README (add and search; pay in cash and undo).
 6. **Implementation Explanation:** important C++ functions and key decisions (atomic payment,
    R-QUEUE sync, undo integrity, BST delete with two children, Merge Sort), with captioned code
    screenshots.
