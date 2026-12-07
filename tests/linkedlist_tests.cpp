@@ -105,18 +105,23 @@ int main() {
     CHECK(singleList.search("SUP-11", result) == true && result.name == "Again", "LL-08: Search finds the reinserted supplier");
 
     Supplier s4 = createSupplier("SUP-04", "Omar", "01055555555");
-
-    CHECK(list.insert(s4), "LL-09 setup: Insert supplier");
-    CHECK(list.size() == 2, "LL-09 setup: Check size");
-
-    CHECK(list.remove("SUP-04"), "LL-09 setup: Remove supplier");
-    CHECK(list.size() == 1 && !list.isEmpty(), "LL-09 setup: List remains non-empty after removal");
-
     Supplier s5 = createSupplier("SUP-05", "Nour", "01066666666");
 
-    CHECK(list.insert(s5), "LL-09 setup: Insert after removing a node");
-    CHECK(list.size() == 2, "LL-09 setup: Check size after reinsertion");
-    CHECK(list.search("SUP-05", result), "LL-09 setup: Search reinserted supplier");
+    CHECK(list.insert(s4), "LL-09 setup: Insert SUP-04");
+    CHECK(list.insert(s5), "LL-09 setup: Insert SUP-05 after it");
+    CHECK(list.size() == 3, "LL-09 setup: Check size");
+
+    CHECK(list.remove("SUP-04"), "LL-09: Remove a middle supplier");
+    CHECK(list.size() == 2, "LL-09: Check size after removing the middle node");
+    CHECK(list.search("SUP-03", result) && list.search("SUP-05", result) &&
+          !list.search("SUP-04", result), "LL-09: Other suppliers remain in order");
+
+    Supplier s6 = createSupplier("SUP-06", "Mona", "01077777777");
+
+    CHECK(list.insert(s6), "LL-09: Insert after removing a middle node");
+    CHECK(list.size() == 3, "LL-09: Check size after reinsertion");
+    CHECK(list.search("SUP-06", result) && result.name == "Mona",
+          "LL-09: Search finds the reinserted supplier");
 
 
     string displayOutput = captureDisplay(list);
@@ -126,7 +131,10 @@ int main() {
           displayOutput.find("01044444444") != string::npos &&
           displayOutput.find("SUP-05") != string::npos &&
           displayOutput.find("Nour") != string::npos &&
-          displayOutput.find("01066666666") != string::npos,
+          displayOutput.find("01066666666") != string::npos &&
+          displayOutput.find("SUP-06") != string::npos &&
+          displayOutput.find("Mona") != string::npos &&
+          displayOutput.find("01077777777") != string::npos,
           "LL-10: Display shows supplier IDs, names and phones");
     SupplierList emptyList;
     CHECK(captureDisplay(emptyList) == "No suppliers.\n", "LL-10: Empty list message");
