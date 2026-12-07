@@ -1,7 +1,7 @@
 # Test Cases (official testing table: input, expected, actual, outcome)
 
 Every case has an ID that also appears in the CHECK names of its test file.
-The inventory below contains 100 automated test cases and 382 CHECKs. A complete build and test run on the current branch head has not yet been verified. The earlier 96-case / 364-CHECK run was reported as passing before the restored tests and latest code changes. All previously recorded PASS results below refer to an earlier branch head, not the current one. Every automated and manual case must be rerun on the current final head before it can be marked PASS. The manual UI cases at the end are not part of the automated total.
+The inventory below contains 104 automated test cases and 415 CHECKs. A complete build and test run on the current branch head has not yet been verified. The earlier 96-case / 364-CHECK run was reported as passing before the restored tests and latest code changes. All previously recorded PASS results below refer to an earlier branch head, not the current one. Every automated and manual case must be rerun on the current final head before it can be marked PASS. The manual UI cases at the end are not part of the automated total.
 Categories follow the official guide, section 09: Normal, Empty, Boundary & single item, Invalid data, Integration, Algorithm.
 
 **H3 (report formatting):** every monetary value displayed in a report has exactly two decimal places (e.g. 100.00, 25.50, 12.35). It is checked by IM-33.
@@ -26,16 +26,16 @@ program prints one line per CHECK and ends with `N passed, 0 failed.` when every
 
 ## Ownership of the IM cases
 
-Every IM case belongs to exactly **one** file (51 in total):
+Every IM case belongs to exactly **one** file (54 in total):
 
 | File | Owner | IM cases |
 |---|---|---|
 | `tests/integration_tests.cpp` | Mostafa Mohamed (Part A) | IM-01…IM-17, IM-28, IM-36, IM-37, IM-38, IM-42…IM-43, IM-49…IM-51, IM-53 (27 cases) |
-| `tests/manager_services_tests.cpp` | Hala Mohamed (Part B) | IM-18…IM-27, IM-29…IM-35, IM-39, IM-45…IM-48, IM-52, IM-54 (24 cases) |
+| `tests/manager_services_tests.cpp` | Hala Mohamed (Part B) | IM-18…IM-27, IM-29…IM-35, IM-39…IM-41, IM-45…IM-48, IM-52, IM-54…IM-55 (27 cases) |
 
 Cross-part dependencies. These cases can pass only when **both** parts work:
 - Part A cases that also call Part B: IM-17 (process on an empty system), IM-37 (`getLastReceipt`).
-- Part B cases that need Part A for setup or Undo: almost all of them use `addInvoice`; IM-26 uses `undoLastCorrection`; IM-30 uses `editInvoice`.
+- Part B cases that need Part A for setup or Undo: almost all of them use `addInvoice`; IM-26 and IM-41 use `undoLastCorrection`; IM-30 uses `editInvoice`.
 
 ### Stack — Wadaa Mahmoud (tests/stack_tests.cpp)
 
@@ -81,6 +81,8 @@ Suite total: 10 cases, 50 CHECKs.
 
 ### BST / InvoiceBST — Mohra Adel (tests/bst_tests.cpp)
 
+Suite total: 15 cases, 59 CHECKs.
+
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
 | BS-01 | Empty/Invalid | search INV-999 on empty tree, then on a tree with 3 invoices | false both times | 3/3 CHECKs passed on earlier head; rerun required | PENDING |
@@ -89,7 +91,7 @@ Suite total: 10 cases, 50 CHECKs.
 | BS-04 | Boundary | remove a LEAF | true; others still found; inorder still sorted | 3/3 CHECKs passed on earlier head; rerun required | PENDING |
 | BS-05 | Boundary | remove a node with ONE child | true; its child still found | 3/3 CHECKs passed on earlier head; rerun required | PENDING |
 | BS-06 | Boundary | remove a node with TWO children | true; replaced by inorder successor; inorder sorted | 3/3 CHECKs passed on earlier head; rerun required | PENDING |
-| BS-08 | Normal | insert INV-003, INV-001, INV-002; toArray | array order INV-001, INV-002, INV-003 (inorder sorted) | 3/3 CHECKs passed on earlier head; rerun required | PENDING |
+| BS-07 | Boundary | remove the root of a 5-node tree | true; all 4 other invoices remain; root is gone; inorder is sorted | 3/3 CHECKs (rerun required) | PENDING |\n| BS-08 | Normal | insert INV-003, INV-001, INV-002; toArray | array order INV-001, INV-002, INV-003 (inorder sorted) | 3/3 CHECKs passed on earlier head; rerun required | PENDING |
 | BS-09 | Boundary | toArray with capacity smaller than size() | copies exactly 'capacity' items, no overflow | 4/4 CHECKs passed on earlier head; rerun required | PENDING |
 | BS-10 | Normal | insert INV-002, INV-001, INV-003; print traversals | inorder 001,002,003; preorder 002,001,003; postorder 001,003,002 | 5/5 CHECKs passed on earlier head; rerun required | PENDING |
 | BS-11 | Boundary | insert INV-001..INV-010 in order (chain) | all 10 found; documents the O(n) limitation | 3/3 CHECKs passed on earlier head; rerun required | PENDING |
@@ -149,7 +151,7 @@ Suite total: 10 cases, 14 CHECKs.
 
 ### InvoiceManager Part B: payments, receipts, suppliers, pending view, reports — Hala Mohamed (tests/manager_services_tests.cpp)
 
-Suite total: 24 cases, 101 CHECKs.
+Suite total: 27 cases, 131 CHECKs.
 
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
@@ -171,15 +173,15 @@ Suite total: 24 cases, 101 CHECKs.
 | IM-34 | Empty | all 4 reports on an empty system | each prints a clear 'no data' message | 5/5 CHECKs passed on earlier head; rerun required | PENDING |
 | IM-35 | Normal | Report 4 (Merge Sort) then Report 2 | report 4 largest balance first; report 2 still sorted by ID (BST untouched) | 2/2 CHECKs passed on earlier head; rerun required | PENDING |
 | IM-39 | Normal | PURCHASE invoice, balance 7000, cash 7500 | applied 7000, change 500 (returned to the factory by the supplier), Paid (D4) | 3/3 CHECKs passed on earlier head; rerun required | PENDING |
-| IM-45 | Normal | Queue A,B,C; cash overpayment on A, then partial electronic payment on B | receipts are correct; A is paid and removed; B moves behind C | 10/10 CHECKs passed on earlier head; rerun required | PENDING |
+| IM-40 | Integration | queue A, B, C; attempt electronic overpayment on A | rejected; invoice, queue order, receipt and Undo history unchanged | 4/4 CHECKs (rerun required) | PENDING |\n| IM-41 | Integration | partially pay A in queue A, B, C; then Undo | balance restored; queue remains B, C, A (A stays at rear) | 3/3 CHECKs (rerun required) | PENDING |\n| IM-45 | Normal | Queue A,B,C; cash overpayment on A, then partial electronic payment on B | receipts are correct; A is paid and removed; B moves behind C | 10/10 CHECKs passed on earlier head; rerun required | PENDING |
 | IM-46 | Invalid | After a successful cash payment of 2000 on A (queue B, A): pay 0 (cash), then electronic 99999 | both rejected; lastReceipt is still the earlier successful one (every field); invoice B and queue B, A unchanged; the next undo is the successful payment (A back to balance 7000) | 5/5 CHECKs passed on earlier head; rerun required | PENDING |
 | IM-47 | Normal | Add INV-002, INV-001, INV-003 (in this order); print Report 3 preorder and postorder | preorder INV-002, INV-001, INV-003; postorder INV-001, INV-003, INV-002 | 2/2 CHECKs passed on earlier head; rerun required | PENDING |
 | IM-48 | Integration | Add INV-001 (1000/0), INV-002 (9000/0), INV-003 (500/500, Paid); cash 300 on the front (queue INV-002, INV-001; one undo record); run Reports 1, 2, 3 (pre and post) and 4 | all three invoices unchanged (Report 4 sorted a copy); queue still INV-002, INV-001; lastReceipt unchanged; undo still works (INV-001 back to balance 1000) | 4/4 CHECKs passed on earlier head; rerun required | PENDING |
 | IM-52 | Invalid | NaN, positive infinity and negative infinity payment amounts | all rejected; invoices, queue, receipt and Undo history unchanged | 4/4 CHECKs passed on earlier head; rerun required | PENDING |
-| IM-54 | Invalid | invalid PaymentMethod and DBL_MAX cash amount after a valid payment | both rejected (DBL_MAX is above the 1000000000.00 EGP limit); invoice, queue, receipt and Undo history unchanged | 5/5 CHECKs passed on earlier head; rerun required | PENDING |
+| IM-54 | Invalid | use an invalid PaymentMethod after a valid payment | rejected; invoice, queue, receipt and Undo history unchanged | 5/5 CHECKs (rerun required) | PENDING |\n| IM-55 | Boundary | use DBL_MAX as a cash payment after a valid payment | rejected by the 1000000000.00 EGP limit; invoice, queue, receipt and Undo history unchanged | 5/5 CHECKs (rerun required) | PENDING |
 ### Console menu - manual tests (src/main.cpp)
 
-Owner: Mostafa Mohamed (main.cpp). All nine UI cases were manually tested on the full build (`invoice_desk_test.exe`) on 4 Dec 2026. On 7 Dec 2026, UI-01 to UI-09 were repeated on a Linux build of the final code with scripted input (closing the input instead of Ctrl+Z for UI-04) and gave the same results. UI-10 and UI-11 cover the edit and delete menu changes and were checked the same way.
+Owner: Mostafa Mohamed (main.cpp). Earlier manual runs are historical only. All UI cases must be repeated on the exact final commit after the latest changes; none is marked PASS for this head.
 
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
