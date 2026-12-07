@@ -106,7 +106,7 @@ You need a C++11 compiler such as g++. Open a terminal in the project folder.
 Build:
 
 ```bash
-g++ -std=c++11 src/*.cpp -o invoice_desk
+g++ -std=c++11 -Wall -Wextra -pedantic -Werror src/*.cpp -o invoice_desk
 ```
 
 On Windows, g++ creates `invoice_desk.exe`. Run it with:
@@ -240,10 +240,10 @@ INV-001   SALES     CUST-01        8000.00     3000.00     5000.00  2026-12-01
 | Supplier insert / remove / search / display | O(s) |
 | BST insert / search / remove | O(h) |
 | BST inorder / preorder / postorder / toArray | O(n) |
-| Add invoice (ID check in the BST and the Undo copies) | O(h + u) |
-| Queue update after an edit or Undo | O(p) |
+| Add invoice (BST, Undo history, supplier check and pending Queue check) | O(s + h + u + p) |
+| Queue update after an edit or Undo | O(p) |\n| Undo an invoice change | O(h + p) |
 | View pending invoices | O(p · h) |
-| Check before removing a supplier | O(n + u) |
+| Check before removing a supplier | O(s + n + u) |
 | Merge Sort (Report 4) | O(n log n) time, O(n) extra memory |
 
 n = invoices, p = pending invoices, s = suppliers, u = Undo copies, h = tree height.
