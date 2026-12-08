@@ -78,7 +78,6 @@ GarmentFactorySystem/
 │   ├── REPORT_OUTLINE.md
 │   ├── SUBMISSION.md
 │   └── screenshots/
-├── .github/workflows/cpp-tests.yml   (GitHub Actions: build and run all tests)
 ├── .gitignore
 └── README.md
 ```
