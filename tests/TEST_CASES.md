@@ -1,7 +1,7 @@
 # Test Cases (official testing table: input, expected, actual, outcome)
 
 Every case has an ID that also appears in the CHECK names of its test file.
-The payment-Undo correction is prepared on a working branch based on `1579cc6`; it has not yet been merged or run through GitHub Actions. A local regression run on the corrected working tree (8 Dec 2026) contains **97 automated test cases and 389 CHECKs**, with all suites passing under strict g++ (`-std=c++11 -Wall -Wextra -pedantic -Werror`), under AddressSanitizer + UndefinedBehaviorSanitizer, and with clang++. The 12 console UI scenarios (UI-01…UI-12) also passed against the corrected build. Treat these as local working-tree results until the branch is pushed and CI passes. Case IDs that were removed as duplicates are not reused, so some numbers are skipped.
+The payment-Undo correction is prepared on a working branch based on `1579cc6`; it has not yet been merged. GitHub Actions passed on commit `266f288` (pull request #45): strict build, then all seven suites normally and under AddressSanitizer + UndefinedBehaviorSanitizer, 389 CHECKs passed and 0 failed in each run. A local regression run on the corrected working tree (8 Dec 2026) contains **97 automated test cases and 389 CHECKs**, with all suites passing under strict g++ (`-std=c++11 -Wall -Wextra -pedantic -Werror`), under AddressSanitizer + UndefinedBehaviorSanitizer, and with clang++. The 12 console UI scenarios (UI-01…UI-12) also passed against the corrected build. Case IDs that were removed as duplicates are not reused, so some numbers are skipped.
 Categories follow the official guide, section 09: Normal, Empty, Boundary & single item, Invalid data, Integration, Algorithm.
 
 **H3 (report formatting):** every monetary value displayed in a report has exactly two decimal places (e.g. 100.00, 25.50, 12.35). It is checked by IM-33.
@@ -162,8 +162,8 @@ Suite total: 25 cases, 122 CHECKs (22 assigned cases with 101 CHECKs, plus IM-55
 | IM-20 | Invalid | pay amount -50 (electronic) | rejected; nothing changed | 3/3 CHECKs passed (local run, 7 Dec 2026) | PASS |
 | IM-21 | Invalid | electronic overpayment with three invoices in the queue | rejected; invoice and full queue unchanged; no receipt or Undo record | 3/3 CHECKs passed (local run, 7 Dec 2026) | PASS |
 | IM-22 | Normal | cash 2000 on balance 7000 | applied 2000, change 0, balance 5000, moved to REAR, one undo record | 5/5 CHECKs passed (local run, 7 Dec 2026) | PASS |
-| IM-24 | Normal | electronic 7000 on balance 7000; then Undo | Paid; removed from queue; receipt fullyPaid=true; Undo restores balance 7000 and puts the invoice at the front | 5/5 CHECKs passed (corrected working-tree run; CI pending) | PASS |
-| IM-26 | Integration | partially pay A in queue A,B,C; then Undo | invoice restored to the front; other invoices retain their relative order; receipt unchanged; no extra Undo record | 5/5 CHECKs passed (corrected working-tree run; CI pending) | PASS |
+| IM-24 | Normal | electronic 7000 on balance 7000; then Undo | Paid; removed from queue; receipt fullyPaid=true; Undo restores balance 7000 and puts the invoice at the front | 5/5 CHECKs passed (corrected working-tree run; CI passed on `266f288`) | PASS |
+| IM-26 | Integration | partially pay A in queue A,B,C; then Undo | invoice restored to the front; other invoices retain their relative order; receipt unchanged; no extra Undo record | 5/5 CHECKs passed (corrected working-tree run; CI passed on `266f288`) | PASS |
 | IM-27 | Integration | pending INV-001 then INV-002; partial payment on front | front becomes INV-002; INV-001 now last | 3/3 CHECKs passed (local run, 7 Dec 2026) | PASS |
 | IM-29 | Invalid | remove SUP-01 used by an active PURCHASE | rejected | 2/2 CHECKs passed (local run, 7 Dec 2026) | PASS |
 | IM-30 | Integration | edit INV-001 partyID SUP-01 -> SUP-02; remove SUP-01 | rejected (undo history references SUP-01); undo stack size and top unchanged | 5/5 CHECKs passed (local run, 7 Dec 2026) | PASS |
@@ -179,9 +179,9 @@ Suite total: 25 cases, 122 CHECKs (22 assigned cases with 101 CHECKs, plus IM-55
 | IM-48 | Integration | Add INV-001 (1000/0), INV-002 (9000/0), INV-003 (500/500, Paid); cash 300 on the front (queue INV-002, INV-001; one undo record); run Reports 1, 2, 3 (pre and post) and 4 | all three invoices unchanged (Report 4 sorted a copy); queue still INV-002, INV-001; lastReceipt unchanged; undo still works (INV-001 back to balance 1000) | 4/4 CHECKs passed (local run, 7 Dec 2026) | PASS |
 | IM-52 | Invalid | NaN, positive infinity and negative infinity payment amounts | all rejected; invoices, queue, receipt and Undo history unchanged | 8/8 CHECKs passed (local run, 7 Dec 2026) | PASS |
 | IM-54 | Invalid | after a valid payment: use an invalid PaymentMethod; then pay DBL_MAX in cash | both rejected (the second by the 1000000000.00 EGP limit); invoice, queue, receipt and Undo history unchanged | 7/7 CHECKs passed (local run, 7 Dec 2026) | PASS |
-| IM-55 | Integration | queue A,B,C; partially pay A; then Undo | balance and invoice fields restored; A returns to front; B,C retain order; no duplicate IDs | 6/6 CHECKs passed (corrected working-tree run; CI pending) | PASS |
-| IM-56 | Integration | queue A,B,C; fully pay A; then Undo | paid invoice is reinserted at front with its original balance; B,C retain order | 7/7 CHECKs passed (corrected working-tree run; CI pending) | PASS |
-| IM-57 | Integration | queue A,B,C,D; partially pay A then B; Undo twice | each payment Undo restores its invoice to its saved front position; final queue and both balances match the original state | 8/8 CHECKs passed (corrected working-tree run; CI pending) | PASS |
+| IM-55 | Integration | queue A,B,C; partially pay A; then Undo | balance and invoice fields restored; A returns to front; B,C retain order; no duplicate IDs | 6/6 CHECKs passed (corrected working-tree run; CI passed on `266f288`) | PASS |
+| IM-56 | Integration | queue A,B,C; fully pay A; then Undo | paid invoice is reinserted at front with its original balance; B,C retain order | 7/7 CHECKs passed (corrected working-tree run; CI passed on `266f288`) | PASS |
+| IM-57 | Integration | queue A,B,C,D; partially pay A then B; Undo twice | each payment Undo restores its invoice to its saved front position; final queue and both balances match the original state | 8/8 CHECKs passed (corrected working-tree run; CI passed on `266f288`) | PASS |
 
 ### Console menu - scripted UI tests (src/main.cpp)
 
