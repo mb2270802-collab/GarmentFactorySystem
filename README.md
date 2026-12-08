@@ -184,9 +184,9 @@ The main menu appears. Type the number of an option and press Enter.
 - Editing an unpaid invoice keeps it in the same place in the Queue.
 - A partial payment moves the invoice to the back of the Queue. A full payment removes it.
 - Undo after an edit restores the invoice to its old place in the Queue.
-- Undo after a payment (partial or full) restores the invoice at the back of the Queue. The other invoices keep
-  their order, and a paid invoice stays out of the Queue. For example: B, C, A, D → undo the payment
-  for A → B, C, D, A.
+- Undo after a payment (partial or full) restores the invoice to the front position it occupied immediately
+  before payment. The other invoices keep their relative order. After a full payment, Undo puts the invoice back into the Queue at the front.
+  For example: A, B, C → pay A → B, C, A → Undo → A, B, C.
 - Editing the paid amount is a correction, not a payment. The program checks `0 ≤ paid ≤ total`,
   recalculates the remaining amount, and does not create a receipt.
 - A supplier cannot be removed while an invoice or a saved Undo copy still uses it.

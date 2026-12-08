@@ -127,7 +127,7 @@ int main() {
         CHECK(pendingOrder(m) == "INV-002,", "IM-24 removed from the queue");
         CHECK(m.getLastReceipt().fullyPaid, "IM-24 receipt fullyPaid = true");
         CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").remainingAmount, 7000) &&
-              pendingOrder(m) == "INV-002,INV-001,", "IM-24 undo of the full payment restores balance 7000 and adds the invoice at the rear");
+              pendingOrder(m) == "INV-001,INV-002,", "IM-24 undo of the full payment restores balance 7000 and returns the invoice to the front");
     }
 
     {
@@ -140,7 +140,7 @@ int main() {
         PaymentReceipt r = m.getLastReceipt();
         CHECK(m.undoLastCorrection(), "IM-26 undo of the payment accepted");
         CHECK(sameInv(m.findInvoice("INV-001"), before), "IM-26 balance back to 7000 (all fields restored)");
-        CHECK(pendingOrder(m) == "INV-002,INV-003,INV-001,", "IM-26 invoice remains at the rear (F5)");
+        CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-26 invoice returns to its previous position at the front");
         CHECK(!m.undoLastCorrection(), "IM-26 undo stack back to its previous size (empty)");
         CHECK(sameReceipt(m.getLastReceipt(), r), "IM-26 undo does not change lastReceipt");
     }
@@ -368,6 +368,53 @@ int main() {
         CHECK(m.undoLastCorrection() && near(m.findInvoice("INV-001").remainingAmount, 7000),
               "IM-54 undo stack unchanged: earlier valid payment is still undoable");
         CHECK(!m.undoLastCorrection(), "IM-54 rejected payments added no undo record");
+    }
+
+    {
+        InvoiceManager m;
+        m.addInvoice(sales("INV-001", 7000, 0));
+        m.addInvoice(sales("INV-002", 4000, 0));
+        m.addInvoice(sales("INV-003", 3000, 0));
+        Invoice before = m.findInvoice("INV-001");
+        CHECK(m.processPendingInvoice(2000, PAYMENT_CASH), "IM-55 partial payment accepted");
+        CHECK(pendingOrder(m) == "INV-002,INV-003,INV-001,", "IM-55 partial payment moves A to rear");
+        CHECK(near(m.findInvoice("INV-001").paidAmount, 2000) && near(m.findInvoice("INV-001").remainingAmount, 5000), "IM-55 partial balance updated");
+        CHECK(m.undoLastCorrection(), "IM-55 Undo accepted");
+        CHECK(sameInv(m.findInvoice("INV-001"), before), "IM-55 all invoice fields restored");
+        CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-55 invoice restored to original front position");
+    }
+
+    {
+        InvoiceManager m;
+        m.addInvoice(sales("INV-001", 7000, 0));
+        m.addInvoice(sales("INV-002", 4000, 0));
+        m.addInvoice(sales("INV-003", 3000, 0));
+        Invoice before = m.findInvoice("INV-001");
+        CHECK(m.processPendingInvoice(7000, PAYMENT_ELECTRONIC), "IM-56 full payment accepted");
+        CHECK(m.getLastReceipt().fullyPaid, "IM-56 receipt marks invoice fully paid");
+        CHECK(pendingOrder(m) == "INV-002,INV-003,", "IM-56 fully paid invoice removed from queue");
+        CHECK(near(m.findInvoice("INV-001").remainingAmount, 0), "IM-56 remaining balance is zero");
+        CHECK(m.undoLastCorrection(), "IM-56 Undo accepted");
+        CHECK(sameInv(m.findInvoice("INV-001"), before), "IM-56 full invoice restored");
+        CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,", "IM-56 fully paid invoice restored to front");
+    }
+
+    {
+        InvoiceManager m;
+        m.addInvoice(sales("INV-001", 5000, 0));
+        m.addInvoice(sales("INV-002", 4000, 0));
+        m.addInvoice(sales("INV-003", 3000, 0));
+        m.addInvoice(sales("INV-004", 2000, 0));
+        Invoice beforeA = m.findInvoice("INV-001");
+        Invoice beforeB = m.findInvoice("INV-002");
+        CHECK(m.processPendingInvoice(1000, PAYMENT_CASH), "IM-57 first payment accepted");
+        CHECK(m.processPendingInvoice(500, PAYMENT_CASH), "IM-57 second payment accepted");
+        CHECK(pendingOrder(m) == "INV-003,INV-004,INV-001,INV-002,", "IM-57 queue after two partial payments");
+        CHECK(m.undoLastCorrection(), "IM-57 Undo of second payment accepted");
+        CHECK(pendingOrder(m) == "INV-002,INV-003,INV-004,INV-001,", "IM-57 second invoice restored to its saved front position");
+        CHECK(m.undoLastCorrection(), "IM-57 Undo of first payment accepted");
+        CHECK(pendingOrder(m) == "INV-001,INV-002,INV-003,INV-004,", "IM-57 first invoice restored to original front");
+        CHECK(sameInv(m.findInvoice("INV-001"), beforeA) && sameInv(m.findInvoice("INV-002"), beforeB), "IM-57 both invoice records fully restored");
     }
 
     return testSummary();
