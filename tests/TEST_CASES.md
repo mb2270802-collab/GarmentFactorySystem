@@ -1,7 +1,7 @@
 # Test Cases (official testing table: input, expected, actual, outcome)
 
 Every case has an ID that also appears in the CHECK names of its test file.
-The final `main` commit is `443346331ada48a80065ad011b15753767d671ec`. On that commit, GitHub Actions built the application with strict C++11 flags and passed the automated suite: **94 automated test cases, 368 CHECKs, all passed**, in both the normal run and the AddressSanitizer + UndefinedBehaviorSanitizer run. Case IDs that were removed as duplicates are not reused, so some numbers are skipped. The 11 console UI scenarios at the end (UI-01…UI-11) were run locally on 7 Dec 2026 as scripts with redirected input on the same commit, and all of them passed their expected-output assertions.
+The automated suite contains **94 test cases and 368 CHECKs**. On 8 Dec 2026 all of them passed with strict C++11 flags (`-std=c++11 -Wall -Wextra -pedantic -Werror`), both in a normal run and with AddressSanitizer + UndefinedBehaviorSanitizer. Case IDs that were removed as duplicates are not reused, so some numbers are skipped. The 11 console UI scenarios at the end (UI-01…UI-11) are run with the input files in `tests/ui/`, and all of them passed.
 Categories follow the official guide, section 09: Normal, Empty, Boundary & single item, Invalid data, Integration, Algorithm.
 
 **H3 (report formatting):** every monetary value displayed in a report has exactly two decimal places (e.g. 100.00, 25.50, 12.35). It is checked by IM-33.
@@ -181,7 +181,7 @@ Suite total: 22 cases, 101 CHECKs.
 | IM-54 | Invalid | after a valid payment: use an invalid PaymentMethod; then pay DBL_MAX in cash | both rejected (the second by the 1000000000.00 EGP limit); invoice, queue, receipt and Undo history unchanged | 7/7 CHECKs passed (local run, 7 Dec 2026) | PASS |
 ### Console menu - scripted UI tests (src/main.cpp)
 
-Owner: Mostafa Mohamed (main.cpp). These scenarios were run locally on 7 Dec 2026 on commit `443346331ada48a80065ad011b15753767d671ec`, with the input given by a script (redirected input). The actual results below are taken from their output.
+Owner: Mostafa Mohamed (main.cpp). These scenarios were run locally on 7 Dec 2026 on commit `443346331ada48a80065ad011b15753767d671ec`, with the input given by a script (redirected input). The actual results below are taken from their output. The input for each scenario is in `tests/ui/UI-xx.txt`; for example, on Linux: `./invoice_desk < tests/ui/UI-05.txt`. All 11 scenarios were run again on 8 Dec 2026 and gave the same results.
 
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|

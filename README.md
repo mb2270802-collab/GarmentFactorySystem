@@ -64,6 +64,7 @@ GarmentFactorySystem/
 ├── tests/
 │   ├── TEST_CASES.md
 │   ├── test_utils.h
+│   ├── ui/                   (input files for the console tests UI-01 to UI-11)
 │   ├── bst_tests.cpp
 │   ├── integration_tests.cpp
 │   ├── linkedlist_tests.cpp
@@ -72,6 +73,8 @@ GarmentFactorySystem/
 │   ├── sorting_tests.cpp
 │   └── stack_tests.cpp
 ├── docs/
+│   ├── project_report.docx   (final report, Word)
+│   ├── project_report.pdf    (final report, PDF)
 │   ├── REPORT_OUTLINE.md
 │   ├── SUBMISSION.md
 │   └── screenshots/
@@ -255,9 +258,15 @@ INV-001   SALES     CUST-01        8000.00     3000.00     5000.00  2026-12-01
 ## Limitations
 
 - All data is stored in memory while the program is running. Nothing is saved to a file, so all
-  invoices and suppliers are lost when the program closes.
+  invoices, suppliers and Undo history are lost when the program closes.
+- The BST is not balanced. Invoice IDs are usually added in increasing order, which makes the tree a
+  chain, so search, insert and delete can take O(n) time.
 - Only the last payment receipt is kept. There is no payment history, so older receipts cannot be
   shown again.
+- Undo has no redo, and the Undo history has no size limit.
+- Finding or removing an invoice in the middle of the Queue goes through the whole Queue, which takes
+  O(p) time for p pending invoices.
+- Customers are not registered. A sales invoice accepts any customer ID that is not empty.
 
 ## Tests
 

@@ -4,8 +4,10 @@ Audit date: 2026-12-07.
 Repository: `mb2270802-collab/GarmentFactorySystem`.
 Screenshots taken from commit: `03fb95580f50edcad7bd22100a9d6e11e6d832c8`.
 
-Commits on `main` after `03fb955` changed `README.md` only. The program, the code shown in `code/` and the tests are
-the same, so the screenshots still match the current project.
+Commits after `03fb955` changed only documentation (the README, the report, the test-case tables and the UI
+input files in `tests/ui/`). The program code (`src/`, `include/`), the code shown in `code/` and the test
+programs (`tests/*.cpp`) are the same, so the screenshots still match the final project (checked again on
+8 Dec 2026).
 
 ## 0. What is in this folder
 

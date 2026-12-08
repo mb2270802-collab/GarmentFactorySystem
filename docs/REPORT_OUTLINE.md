@@ -29,5 +29,6 @@ actual implementation.
     realistic improvements (AVL tree, saving to files, payment history).
 
 Also required somewhere in the report (official sections 05 and 13): the separate searching/sorting
-algorithm and why we chose it, annotated execution screenshots, and an acknowledgement of AI-assisted
-material in line with university policy.
+algorithm and why we chose it, and annotated execution screenshots. Follow the instructor's current
+directions for acknowledgements; do not include an acknowledgement section the instructor has
+explicitly instructed the team to omit.
