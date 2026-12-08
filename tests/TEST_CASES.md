@@ -1,7 +1,7 @@
 # Test Cases (official testing table: input, expected, actual, outcome)
 
 Every case has an ID that also appears in the CHECK names of its test file.
-After the payment-Undo correction, the full regression run (8 Dec 2026) contains **97 automated test cases and 389 CHECKs**. All suites passed with strict g++ (`-std=c++11 -Wall -Wextra -pedantic -Werror`), with AddressSanitizer + UndefinedBehaviorSanitizer, and with clang++. The 12 console UI scenarios (UI-01…UI-12) also passed. Case IDs that were removed as duplicates are not reused, so some numbers are skipped.
+The automated suite contains **94 test cases and 368 CHECKs**. On 8 Dec 2026 all of them passed with strict C++11 flags (`-std=c++11 -Wall -Wextra -pedantic -Werror`), both in a normal run and with AddressSanitizer + UndefinedBehaviorSanitizer. Case IDs that were removed as duplicates are not reused, so some numbers are skipped. The 11 console UI scenarios at the end (UI-01…UI-11) are run with the input files in `tests/ui/`, and all of them passed.
 Categories follow the official guide, section 09: Normal, Empty, Boundary & single item, Invalid data, Integration, Algorithm.
 
 **H3 (report formatting):** every monetary value displayed in a report has exactly two decimal places (e.g. 100.00, 25.50, 12.35). It is checked by IM-33.
@@ -26,16 +26,16 @@ program prints one line per CHECK and ends with `N passed, 0 failed.` when every
 
 ## Ownership of the IM cases
 
-Every IM case belongs to exactly **one** file (49 in total):
+Every IM case belongs to exactly **one** file (46 in total):
 
 | File | Owner | IM cases |
 |---|---|---|
 | `tests/integration_tests.cpp` | Mostafa Mohamed (Part A) | IM-01…IM-10, IM-12…IM-17, IM-36…IM-38, IM-42, IM-43, IM-49, IM-50, IM-53 (24 cases) |
-| `tests/manager_services_tests.cpp` | Hala Mohamed (Part B) | IM-18…IM-22, IM-24, IM-26, IM-27, IM-29…IM-35, IM-39, IM-45…IM-48, IM-52, IM-54 (22 cases); plus IM-55…IM-57, cross-module regression cases added in the final correction and not assigned to one member (3 cases) |
+| `tests/manager_services_tests.cpp` | Hala Mohamed (Part B) | IM-18…IM-22, IM-24, IM-26, IM-27, IM-29…IM-35, IM-39, IM-45…IM-48, IM-52, IM-54 (22 cases) |
 
 Cross-part dependencies. These cases can pass only when **both** parts work:
 - Part A cases that also call Part B: IM-17 (process on an empty system), IM-37 (`getLastReceipt`).
-- Part B cases that need Part A for setup or Undo: almost all of them use `addInvoice`; IM-24, IM-26 and IM-55…IM-57 use `undoLastCorrection`; IM-30 uses `editInvoice`.
+- Part B cases that need Part A for setup or Undo: almost all of them use `addInvoice`; IM-24 and IM-26 use `undoLastCorrection`; IM-30 uses `editInvoice`.
 
 ### Stack — Wadaa Mahmoud (tests/stack_tests.cpp)
 
@@ -153,7 +153,7 @@ Suite total: 24 cases, 100 CHECKs.
 
 ### InvoiceManager Part B: payments, receipts, suppliers, pending view, reports — Hala Mohamed (tests/manager_services_tests.cpp)
 
-Suite total: 25 cases, 122 CHECKs (22 assigned cases with 101 CHECKs, plus IM-55…IM-57 with 21 CHECKs).
+Suite total: 22 cases, 101 CHECKs.
 
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
@@ -162,8 +162,8 @@ Suite total: 25 cases, 122 CHECKs (22 assigned cases with 101 CHECKs, plus IM-55
 | IM-20 | Invalid | pay amount -50 (electronic) | rejected; nothing changed | 3/3 CHECKs passed (local run, 7 Dec 2026) | PASS |
 | IM-21 | Invalid | electronic overpayment with three invoices in the queue | rejected; invoice and full queue unchanged; no receipt or Undo record | 3/3 CHECKs passed (local run, 7 Dec 2026) | PASS |
 | IM-22 | Normal | cash 2000 on balance 7000 | applied 2000, change 0, balance 5000, moved to REAR, one undo record | 5/5 CHECKs passed (local run, 7 Dec 2026) | PASS |
-| IM-24 | Normal | electronic 7000 on balance 7000; then Undo | Paid; removed from queue; receipt fullyPaid=true; Undo restores balance 7000 and puts the invoice at the front | 5/5 CHECKs passed (local run, 8 Dec 2026) | PASS |
-| IM-26 | Integration | partially pay A in queue A,B,C; then Undo | invoice restored to the front; other invoices retain their relative order; receipt unchanged; no extra Undo record | 5/5 CHECKs passed (local run, 8 Dec 2026) | PASS |
+| IM-24 | Normal | electronic 7000 on balance 7000; then Undo | Paid; removed from queue; receipt fullyPaid=true; Undo restores balance 7000 and puts the invoice at the rear | 5/5 CHECKs passed (local run, 7 Dec 2026) | PASS |
+| IM-26 | Integration | partially pay A in queue A,B,C; then Undo | invoice restored; A remains at the rear; receipt unchanged; no extra Undo record | 5/5 CHECKs passed (local run, 7 Dec 2026) | PASS |
 | IM-27 | Integration | pending INV-001 then INV-002; partial payment on front | front becomes INV-002; INV-001 now last | 3/3 CHECKs passed (local run, 7 Dec 2026) | PASS |
 | IM-29 | Invalid | remove SUP-01 used by an active PURCHASE | rejected | 2/2 CHECKs passed (local run, 7 Dec 2026) | PASS |
 | IM-30 | Integration | edit INV-001 partyID SUP-01 -> SUP-02; remove SUP-01 | rejected (undo history references SUP-01); undo stack size and top unchanged | 5/5 CHECKs passed (local run, 7 Dec 2026) | PASS |
@@ -179,13 +179,9 @@ Suite total: 25 cases, 122 CHECKs (22 assigned cases with 101 CHECKs, plus IM-55
 | IM-48 | Integration | Add INV-001 (1000/0), INV-002 (9000/0), INV-003 (500/500, Paid); cash 300 on the front (queue INV-002, INV-001; one undo record); run Reports 1, 2, 3 (pre and post) and 4 | all three invoices unchanged (Report 4 sorted a copy); queue still INV-002, INV-001; lastReceipt unchanged; undo still works (INV-001 back to balance 1000) | 4/4 CHECKs passed (local run, 7 Dec 2026) | PASS |
 | IM-52 | Invalid | NaN, positive infinity and negative infinity payment amounts | all rejected; invoices, queue, receipt and Undo history unchanged | 8/8 CHECKs passed (local run, 7 Dec 2026) | PASS |
 | IM-54 | Invalid | after a valid payment: use an invalid PaymentMethod; then pay DBL_MAX in cash | both rejected (the second by the 1000000000.00 EGP limit); invoice, queue, receipt and Undo history unchanged | 7/7 CHECKs passed (local run, 7 Dec 2026) | PASS |
-| IM-55 | Integration | queue A,B,C; partially pay A; then Undo | balance and invoice fields restored; A returns to front; B,C retain order; no duplicate IDs | 6/6 CHECKs passed (local run, 8 Dec 2026) | PASS |
-| IM-56 | Integration | queue A,B,C; fully pay A; then Undo | paid invoice is reinserted at front with its original balance; B,C retain order | 7/7 CHECKs passed (local run, 8 Dec 2026) | PASS |
-| IM-57 | Integration | queue A,B,C,D; partially pay A then B; Undo twice | each payment Undo restores its invoice to its saved front position; final queue and both balances match the original state | 8/8 CHECKs passed (local run, 8 Dec 2026) | PASS |
-
 ### Console menu - scripted UI tests (src/main.cpp)
 
-Owner: Mostafa Mohamed (main.cpp). These scenarios were run locally on 7 Dec 2026 on commit `443346331ada48a80065ad011b15753767d671ec`, with the input given by a script (redirected input). The actual results below are taken from their output. UI-12 was added with the payment-Undo correction; UI-01…UI-12 were all rerun on the corrected working tree on 8 Dec 2026 and passed.
+Owner: Mostafa Mohamed (main.cpp). These scenarios were run locally on 7 Dec 2026 on commit `443346331ada48a80065ad011b15753767d671ec`, with the input given by a script (redirected input). The actual results below are taken from their output. The input for each scenario is in `tests/ui/UI-xx.txt`; for example, on Linux: `./invoice_desk < tests/ui/UI-05.txt`. All 11 scenarios were run again on 8 Dec 2026 and gave the same results.
 
 | ID | Category | Input / steps | Expected result | Actual result | Outcome |
 |---|---|---|---|---|---|
@@ -200,4 +196,3 @@ Owner: Mostafa Mohamed (main.cpp). These scenarios were run locally on 7 Dec 202
 | UI-09 | Normal | edit flow: change paid amount, answer n at confirmation | shows old -> new values; 'Cancelled. Nothing was changed.' | INV-109: Enter kept type, party, date and total; paid 30 showed 'Paid amount : 20.00 -> 30.00'; answering 'n' printed 'Cancelled. Nothing was changed.' | PASS |
 | UI-10 | Normal | edit flow: press Enter for every field (no changes), then Undo | prints '(none)' and 'Nothing was changed.'; no Undo record is saved, so the next Undo prints '[FAILED] Nothing to undo.' | keeping every field printed '(none)' and 'Nothing was changed.'; the next Undo printed '[FAILED] Nothing to undo.' as expected | PASS |
 | UI-11 | Invalid | delete flow on an unpaid invoice | shows the invoice, says it is not fully paid and cannot be deleted; does not ask for confirmation | INV-111 (with a remaining balance) was shown, then 'This invoice is not fully paid, so it cannot be deleted.' was printed; no confirmation question appeared | PASS |
-| UI-12 | Integration | pay the front invoice, then Undo, then view pending invoices | the paid invoice is restored to the front position it occupied before payment | after paying 4000 on INV-101 the pending view was INV-102, INV-103, INV-101; Undo printed 'INV-101 restored (remaining 10000.00 EGP)' and the pending view was INV-101, INV-102, INV-103 (corrected working tree, 8 Dec 2026) | PASS |

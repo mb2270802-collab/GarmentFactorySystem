@@ -77,7 +77,7 @@ bool InvoiceManager::processPendingInvoice(double amount, PaymentMethod method) 
     newInv.paidAmount = roundMoney(oldInv.paidAmount + applied);
     newInv.remainingAmount = roundMoney(oldInv.totalAmount - newInv.paidAmount);
 
-    undoStack.push(oldInv, 0);
+    undoStack.push(oldInv);
     invoices.remove(frontID);
     invoices.insert(newInv);
 

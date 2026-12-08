@@ -64,6 +64,7 @@ GarmentFactorySystem/
 ├── tests/
 │   ├── TEST_CASES.md
 │   ├── test_utils.h
+│   ├── ui/                   (input files for the console tests UI-01 to UI-11)
 │   ├── bst_tests.cpp
 │   ├── integration_tests.cpp
 │   ├── linkedlist_tests.cpp
@@ -72,6 +73,8 @@ GarmentFactorySystem/
 │   ├── sorting_tests.cpp
 │   └── stack_tests.cpp
 ├── docs/
+│   ├── project_report.docx   (final report, Word)
+│   ├── project_report.pdf    (final report, PDF)
 │   ├── REPORT_OUTLINE.md
 │   ├── SUBMISSION.md
 │   └── screenshots/
@@ -184,9 +187,9 @@ The main menu appears. Type the number of an option and press Enter.
 - Editing an unpaid invoice keeps it in the same place in the Queue.
 - A partial payment moves the invoice to the back of the Queue. A full payment removes it.
 - Undo after an edit restores the invoice to its old place in the Queue.
-- Undo after a payment (partial or full) restores the invoice to the front position it occupied immediately
-  before payment. The other invoices keep their relative order. After a full payment, Undo puts the invoice back into the Queue at the front.
-  For example: A, B, C → pay A → B, C, A → Undo → A, B, C.
+- Undo after a payment (partial or full) restores the invoice at the back of the Queue. The other invoices keep
+  their order, and a paid invoice stays out of the Queue. For example: B, C, A, D → undo the payment
+  for A → B, C, D, A.
 - Editing the paid amount is a correction, not a payment. The program checks `0 ≤ paid ≤ total`,
   recalculates the remaining amount, and does not create a receipt.
 - A supplier cannot be removed while an invoice or a saved Undo copy still uses it.
@@ -255,9 +258,15 @@ INV-001   SALES     CUST-01        8000.00     3000.00     5000.00  2026-12-01
 ## Limitations
 
 - All data is stored in memory while the program is running. Nothing is saved to a file, so all
-  invoices and suppliers are lost when the program closes.
+  invoices, suppliers and Undo history are lost when the program closes.
+- The BST is not balanced. Invoice IDs are usually added in increasing order, which makes the tree a
+  chain, so search, insert and delete can take O(n) time.
 - Only the last payment receipt is kept. There is no payment history, so older receipts cannot be
   shown again.
+- Undo has no redo, and the Undo history has no size limit.
+- Finding or removing an invoice in the middle of the Queue goes through the whole Queue, which takes
+  O(p) time for p pending invoices.
+- Customers are not registered. A sales invoice accepts any customer ID that is not empty.
 
 ## Tests
 
